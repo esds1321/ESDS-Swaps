@@ -1,0 +1,53 @@
+"use client";
+
+import { Database } from "lucide-react";
+
+export default function EmptyPool() {
+  return (
+    <div
+      className="
+        flex
+        flex-col
+        items-center
+        justify-center
+        rounded-3xl
+        border
+        border-dashed
+        border-slate-300 dark:border-white/10
+        bg-slate-50 dark:bg-slate-900/40
+        py-24
+        text-center
+        transition-colors
+        duration-300
+      "
+    >
+      <div
+        className="
+          mb-5
+          flex
+          h-16
+          w-16
+          items-center
+          justify-center
+          rounded-full
+          bg-cyan-50 dark:bg-cyan-500/10
+          transition-colors
+        "
+      >
+        <Database
+          className="text-cyan-600 dark:text-cyan-400 transition-colors"
+          size={30}
+        />
+      </div>
+
+      <h3 className="text-xl font-semibold text-slate-900 dark:text-white transition-colors">
+        No Liquidity Pools
+      </h3>
+
+      <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400 transition-colors">
+        There are currently no liquidity pools
+        available for the selected filter.
+      </p>
+    </div>
+  );
+}

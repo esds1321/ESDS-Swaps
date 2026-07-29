@@ -1,0 +1,243 @@
+"use client";
+
+import { useEffect, type ReactNode } from "react";
+
+import {
+  BrainCircuit,
+  Wallet,
+  Sparkles,
+  ShieldCheck,
+  ArrowRight,
+  X,
+} from "lucide-react";
+
+import { useAccount } from "wagmi";
+import { useConnectModal } from "@rainbow-me/rainbowkit";
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+}
+
+export default function ConnectWalletModal({
+  open,
+  onClose,
+}: Props) {
+  const { openConnectModal } = useConnectModal();
+  const { isConnected } = useAccount();
+
+  // Tutup modal AI ini otomatis begitu wallet terhubung
+  useEffect(() => {
+    if (isConnected) {
+      onClose();
+    }
+  }, [isConnected, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="
+        fixed inset-0
+        z-[99999]
+        flex items-center justify-center
+        bg-slate-900/40 dark:bg-[#050816]/80
+        backdrop-blur-sm
+        p-4 sm:p-5
+      "
+    >
+      <div
+        className="
+          relative
+          w-full
+          max-w-lg
+          overflow-hidden
+          rounded-3xl
+          border
+          border-slate-200 dark:border-slate-800
+          bg-white dark:bg-[#0B1121]
+          shadow-2xl dark:shadow-none
+          transition-all
+        "
+      >
+        {/* Glow */}
+        <div
+          className="
+            absolute
+            -top-20
+            left-1/2
+            h-52
+            w-52
+            -translate-x-1/2
+            rounded-full
+            bg-cyan-500/10 dark:bg-cyan-500/20
+            blur-[100px] sm:blur-[120px]
+          "
+        />
+
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="
+            absolute
+            right-4 top-4 sm:right-5 sm:top-5
+            z-10
+            rounded-lg
+            p-2
+            text-slate-500 dark:text-slate-400
+            transition
+            hover:bg-slate-100 dark:hover:bg-white/5
+            hover:text-slate-900 dark:hover:text-white
+          "
+        >
+          <X size={18} />
+        </button>
+
+        <div className="relative p-6 sm:p-10">
+          <div
+            className="
+              mb-6 sm:mb-8
+              flex
+              h-16 w-16 sm:h-20 sm:w-20
+              items-center
+              justify-center
+              rounded-2xl sm:rounded-3xl
+              bg-cyan-500
+              shadow-lg shadow-cyan-500/20
+            "
+          >
+            <BrainCircuit
+              className="text-white h-8 w-8 sm:h-10 sm:w-10"
+            />
+          </div>
+
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+            Connect your wallet
+          </h2>
+
+          <p className="mt-3 sm:mt-5 text-sm sm:text-base leading-relaxed text-slate-500 dark:text-slate-400">
+            ESDS AI requires a connected wallet to identify your AI
+            quota, securely process premium requests, and unlock
+            advanced blockchain tools.
+          </p>
+
+          <div className="mt-6 sm:mt-10 space-y-3 sm:space-y-4">
+            <Item
+              icon={<ShieldCheck size={18} />}
+              title="Secure Identity"
+              text="Wallet address is used as your AI account."
+            />
+
+            <Item
+              icon={<Sparkles size={18} />}
+              title="100 Free Messages"
+              text="Every wallet receives 100 AI requests for free."
+            />
+
+            <Item
+              icon={<Wallet size={18} />}
+              title="Premium Access"
+              text="Continue using AI by paying only $0.10 per 100 messages."
+            />
+          </div>
+
+          <button
+            onClick={() => openConnectModal?.()}
+            className="
+              mt-6 sm:mt-10
+              flex
+              w-full
+              items-center
+              justify-center
+              gap-3
+              rounded-2xl
+              bg-cyan-500
+              py-3.5 sm:py-4
+              text-sm sm:text-base
+              font-semibold
+              text-white
+              shadow-lg shadow-cyan-500/20
+              transition-all
+              hover:scale-[1.02]
+              hover:bg-cyan-400
+              hover:shadow-cyan-500/30
+            "
+          >
+            Connect Wallet
+            <ArrowRight size={18} />
+          </button>
+
+          <button
+            onClick={onClose}
+            className="
+              mt-3 sm:mt-4
+              w-full
+              rounded-2xl
+              border
+              border-slate-200 dark:border-slate-800
+              bg-slate-50 dark:bg-transparent
+              py-3.5 sm:py-4
+              text-sm
+              font-medium
+              text-slate-600 dark:text-slate-400
+              transition
+              hover:bg-slate-100 dark:hover:bg-white/5
+              hover:text-slate-900 dark:hover:text-white
+            "
+          >
+            Maybe Later
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface ItemProps {
+  icon: ReactNode;
+  title: string;
+  text: string;
+}
+
+function Item({ icon, title, text }: ItemProps) {
+  return (
+    <div
+      className="
+        flex
+        items-start
+        gap-3 sm:gap-4
+        rounded-2xl
+        border
+        border-slate-200 dark:border-slate-800
+        bg-slate-50 dark:bg-white/[0.02]
+        p-3 sm:p-4
+      "
+    >
+      <div
+        className="
+          flex
+          h-10
+          w-10
+          shrink-0
+          items-center
+          justify-center
+          rounded-xl
+          bg-cyan-100 dark:bg-cyan-500/10
+          text-cyan-600 dark:text-cyan-400
+        "
+      >
+        {icon}
+      </div>
+
+      <div>
+        <h4 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+          {title}
+        </h4>
+
+        <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          {text}
+        </p>
+      </div>
+    </div>
+  );
+}
