@@ -4,7 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 
 import "./globals.css";
-
+import { Analytics } from "@vercel/analytics/next";
 import Web3Provider from "./providers/Web3Provider";
 
 
@@ -71,6 +71,7 @@ export default function RootLayout({
          
           </Web3Provider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
