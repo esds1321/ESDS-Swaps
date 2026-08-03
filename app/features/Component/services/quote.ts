@@ -274,6 +274,18 @@ export async function getQuote(
 
   console.log("===============================");
 
+  console.log("===== DELORA CALLDATA =====");
+  console.log(response.calldata);
+  console.log("to:", response.calldata?.to);
+  console.log("value:", response.calldata?.value);
+  console.log("selector:", response.calldata?.data.slice(0,10));
+  console.log("===========================");
+  console.log("===== DELORA REQUEST =====");
+  console.log(query.toString());
+  console.log("==========================");
+
+    
+
   if (!response.outputAmount) {
     throw new Error(
       "Invalid quote response."
