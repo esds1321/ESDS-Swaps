@@ -13,18 +13,26 @@ export async function GET() {
         "qNZMze8y9Z9C0RU9pmRXEBrtiOBSriB2MMCX6XEz9uoQ07g6vGuMQUMxgzuTijqGR63uebKJepvYa5x1JN/98Bw=",
     },
 
-    frame: {
-      name: "ESDS Swap",
+    miniapp: {
       version: "1",
-      iconUrl: "https://esds-swaps.vercel.app/icon.png",
-      homeUrl: "https://esds-swaps.vercel.app/swap",
-      imageUrl: "https://esds-swaps.vercel.app/image.png",
-      splashImageUrl: "https://esds-swaps.vercel.app/splash.png",
-      splashBackgroundColor: "#000000",
+      name: "ESDS Swap",
       subtitle: "Cross-chain swaps made simple",
       description:
         "ESDS Swap is a cross-chain DEX aggregator powered by Delora Protocol.",
+
+      iconUrl: "https://esds-swaps.vercel.app/icon.png",
+
+      homeUrl: "https://esds-swaps.vercel.app/swap",
+
+      imageUrl: "https://esds-swaps.vercel.app/image.png",
+
+      splashImageUrl: "https://esds-swaps.vercel.app/splash.png",
+
+      splashBackgroundColor: "#000000",
+
       primaryCategory: "finance",
+
+      tags: ["swap", "defi", "cross-chain", "base", "dex"],
     },
   });
 }
