@@ -20,3 +20,9 @@ export const config = getDefaultConfig({
 
   ssr: true,
 });
+
+declare module "wagmi" {
+  interface Register {
+    config: typeof config;
+  }
+}

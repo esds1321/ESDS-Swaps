@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@base-org/account": "^2.5.9",
     "@base-ui/react": "^1.6.0",
     "@farcaster/miniapp-sdk": "^0.3.0",
     "@google/genai": "^2.12.0",
