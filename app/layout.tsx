@@ -6,7 +6,7 @@ import { Toaster } from "sonner";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import Web3Provider from "./providers/Web3Provider";
-
+import FarcasterInit from "@/app/features/Component/Farcaster/FarcasterInit";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -57,6 +57,7 @@ export default function RootLayout({
           enableSystem
         >
           <Web3Provider>
+            <FarcasterInit />
         
               {children}
 
