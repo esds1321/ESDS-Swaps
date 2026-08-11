@@ -78,13 +78,15 @@ export function useApproveAI(): ApproveAIResult {
       try {
         const hash =
           await writeContractAsync({
-            ...USDC,
-            functionName: "approve",
+            address: USDC.address,
+            abi: USDC.abi,
+            chainId: USDC.chainId,
+            functionName: "approve" as const,
             args: [
               AI_PAYMENT.address,
               amount,
-            ],
-          });
+            ] as const,
+          } as never);
 
         const receipt =
           await publicClient.waitForTransactionReceipt({
