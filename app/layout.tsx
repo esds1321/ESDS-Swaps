@@ -8,6 +8,15 @@ import { Analytics } from "@vercel/analytics/next";
 import Web3Provider from "./providers/Web3Provider";
 import FarcasterInit from "@/app/features/Component/Farcaster/FarcasterInit";
 
+
+export const metadata: Metadata = {
+  title: "ESDS SWAP",
+  description: "Decentralized Swap powered by Delora Protocol",
+  other: {
+    "base:app_id": "69a5c22c77bc7576330f4b15",
+  },
+};
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -18,13 +27,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "ESDS SWAP",
-  description: "Decentralized Swap powered by Delora Protocol",
-  other: {
-    "base:app_id": "69a5c22c77bc7576330f4b15",
-  },
-};
+
 
 export default function RootLayout({
   children,
