@@ -65,7 +65,7 @@ export function useBuyCredits(): BuyCreditsResult {
               ...AI_PAYMENT,
               functionName: "buyCredits",
               args: [],
-            });
+            } as any);
 
           const receipt =
             await publicClient.waitForTransactionReceipt(
