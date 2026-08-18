@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   title: "ESDS SWAP",
   other: {
     "base:app_id": "69a5c22c77bc7576330f4b15",
+    "fc:frame": "vNext",
+    "fc:frame:image": "https://esds-swaps.vercel.app/og.png",
+    "fc:frame:button:1": "Launch App",
+    "fc:frame:button:1:action": "link",
+    "fc:frame:button:1:target": "https://esds-swaps.vercel.app",
   },
 };
 
