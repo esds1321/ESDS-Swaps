@@ -11,7 +11,6 @@ import FarcasterInit from "@/app/features/Component/Farcaster/FarcasterInit";
 
 export const metadata: Metadata = {
   title: "ESDS SWAP",
-  description: "Decentralized Swap powered by Delora Protocol",
   other: {
     "base:app_id": "69a5c22c77bc7576330f4b15",
   },
