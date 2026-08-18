@@ -7,7 +7,7 @@ import Statistics from "@/app/features/Component/landing/Statistics";
 import FAQ from "@/app/features/Component/landing/FAQ";
 import Footer from "@/app/features/Component/landing/Footer";
 import LandingNavbar from "@/app/features/Component/landing/LandingNavbar";
-import type { Metadata } from "next";
+
 
 export default function Home() {
   return (
@@ -21,7 +21,7 @@ export default function Home() {
       <Statistics />
       <FAQ />
       <Footer />
-      <meta/>
+   
     </>
   );
 }
