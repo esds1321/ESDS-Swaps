@@ -7,17 +7,10 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import Web3Provider from "./providers/Web3Provider";
 
-
-
 export const metadata: Metadata = {
   title: "ESDS SWAP",
   other: {
     "base:app_id": "69a5c22c77bc7576330f4b15",
-    "fc:frame": "vNext",
-    "fc:frame:image": "https://esds-swaps.vercel.app/og.png",
-    "fc:frame:button:1": "Launch App",
-    "fc:frame:button:1:action": "link",
-    "fc:frame:button:1:target": "https://esds-swaps.vercel.app",
   },
 };
 
@@ -30,8 +23,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-
 
 export default function RootLayout({
   children,
@@ -67,19 +58,16 @@ export default function RootLayout({
           enableSystem
         >
           <Web3Provider>
-          
-        
-              {children}
+            {children}
 
-              <Toaster
-                position="top-right"
-                richColors
-                closeButton
-                duration={4000}
-                expand
-                theme="system"
-              />
-         
+            <Toaster
+              position="top-right"
+              richColors
+              closeButton
+              duration={4000}
+              expand
+              theme="system"
+            />
           </Web3Provider>
         </ThemeProvider>
         <Analytics />
