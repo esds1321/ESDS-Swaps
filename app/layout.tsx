@@ -10,7 +10,7 @@ import Web3Provider from "./providers/Web3Provider";
 export const metadata: Metadata = {
   title: "ESDS SWAP",
   other: {
-    "base:app_id": "69a5c22c77bc7576330f4b15",
+    "base:app_id": "6a856d926ea1f57fed3338b8",
   },
 };
 
