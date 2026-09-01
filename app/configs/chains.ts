@@ -6,21 +6,15 @@ export const CHAINS: ChainInfo[] = [
     name: "Ethereum",
     shortName: "ETH",
     symbol: "ETH",
-
     explorer: "https://etherscan.io",
 
     rpc:
       process.env.NEXT_PUBLIC_MAINNET_RPC ??
-      "https://eth.llamarpc.com",
-      
+      "https://ethereum-rpc.publicnode.com",
 
-    logo:
-      "/chains/ethereum.svg",
-
+    logo: "/chains/ethereum.svg",
     color: "#627EEA",
-
     coingeckoId: "ethereum",
-
     nativeCurrency: {
       name: "Ether",
       symbol: "ETH",
