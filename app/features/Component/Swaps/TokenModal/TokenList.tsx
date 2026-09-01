@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useMemo } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
 import TokenItem from "./TokenItem";
@@ -25,8 +25,30 @@ export default function TokenList({
 }: TokenListProps) {
   const parentRef = useRef<HTMLDivElement>(null);
 
+  // Logika pengurutan: Tarik ETH/Native ke paling atas
+  const sortedTokens = useMemo(() => {
+    if (!tokens || tokens.length === 0) return [];
+
+    return [...tokens].sort((a, b) => {
+      const isANative =
+        (a as any).isNative || 
+        a.symbol?.toUpperCase() === "ETH" ||
+        a.address?.toLowerCase() === "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+      const isBNative =
+        (b as any).isNative ||
+        b.symbol?.toUpperCase() === "ETH" ||
+        b.address?.toLowerCase() === "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+      if (isANative && !isBNative) return -1; // A naik ke atas
+      if (!isANative && isBNative) return 1;  // B naik ke atas
+      
+      return 0; // Sisanya biarkan sesuai urutan awal
+    });
+  }, [tokens]);
+
   const rowVirtualizer = useVirtualizer({
-    count: tokens.length,
+    count: sortedTokens.length, // Gunakan panjang dari array yang sudah diurutkan
     getScrollElement: () => parentRef.current,
     estimateSize: () => 72,
     overscan: 10,
@@ -42,7 +64,7 @@ export default function TokenList({
   }
 
   // State: Empty / Not Found
-  if (tokens.length === 0) {
+  if (sortedTokens.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center text-center">
         <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -73,7 +95,8 @@ export default function TokenList({
         }}
       >
         {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-          const token = tokens[virtualRow.index];
+          // Ambil token dari array yang sudah diurutkan
+          const token = sortedTokens[virtualRow.index];
 
           return (
             <div

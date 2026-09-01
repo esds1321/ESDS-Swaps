@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next"; // 1. Import SpeedInsights
 import Web3Provider from "./providers/Web3Provider";
 
 export const metadata: Metadata = {
@@ -70,7 +71,10 @@ export default function RootLayout({
             />
           </Web3Provider>
         </ThemeProvider>
+        
+        {/* Vercel Metrics */}
         <Analytics />
+        <SpeedInsights /> {/* 2. Tambahkan komponen di sini */}
       </body>
     </html>
   );
