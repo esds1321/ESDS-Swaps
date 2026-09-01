@@ -10,7 +10,7 @@ export const CHAINS: ChainInfo[] = [
 
     rpc:
       process.env.NEXT_PUBLIC_MAINNET_RPC ??
-      "https://ethereum-rpc.publicnode.com",
+      "https://eth.drpc.org",
 
     logo: "/chains/ethereum.svg",
     color: "#627EEA",
