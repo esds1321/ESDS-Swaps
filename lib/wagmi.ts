@@ -1,5 +1,5 @@
 import { getDefaultConfig } from "@rainbow-me/rainbowkit";
-import { http } from "wagmi";
+import { http, fallback } from "wagmi";
 
 import { wagmiChains } from "@/app/configs/wagmiChains";
 
@@ -9,16 +9,24 @@ export const config = getDefaultConfig({
   appUrl: "https://esds-swaps.vercel.app",
   appIcon: "https://esds-swaps.vercel.app/logo/esdsNews.svg",
 
-  projectId:
-    process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
+  projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
 
   chains: wagmiChains,
 
-  // Menggunakan http() tanpa RPC manual agar terhindar dari error CORS RPC publik
   transports: Object.fromEntries(
     wagmiChains.map((chain) => [
       chain.id,
-      http(),
+      // Khusus Ethereum Mainnet (ID: 1), gunakan fallback multi-RPC bebas CORS
+      chain.id === 1
+        ? fallback([
+            ...(process.env.NEXT_PUBLIC_MAINNET_RPC
+              ? [http(process.env.NEXT_PUBLIC_MAINNET_RPC)]
+              : []),
+            http("https://eth.drpc.org"),
+            http("https://rpc.mevblocker.io"),
+            http("https://public.1rpc.io/eth"),
+          ])
+        : http(),
     ])
   ),
 
