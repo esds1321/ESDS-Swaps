@@ -3,10 +3,11 @@
 import { useCallback, useState, useMemo } from "react";
 import {
   useAccount,
-  useWriteContract,
+  useSendTransaction,
   useWaitForTransactionReceipt,
 } from "wagmi";
-import { Address, parseUnits } from "viem";
+import { Address, concatHex, encodeFunctionData, parseUnits } from "viem";
+import { BUILDER_DATA_SUFFIX } from "@/app/configs/builderCode";
 
 /* ==========================================================
    ABI
@@ -71,25 +72,6 @@ export interface RemoveLiquidityArgs {
   deadlineMinutes?: number;
 }
 
-type RemoveLiquidityArgsTuple = readonly [
-  Address, // tokenA
-  Address, // tokenB
-  bigint,  // liquidity
-  bigint,  // amountAMin
-  bigint,  // amountBMin
-  Address, // to
-  bigint   // deadline
-];
-
-type RemoveLiquidityETHArgsTuple = readonly [
-  Address, // token
-  bigint,  // liquidity
-  bigint,  // amountTokenMin
-  bigint,  // amountETHMin
-  Address, // to
-  bigint   // deadline
-];
-
 /* ==========================================================
    HOOK
 ========================================================== */
@@ -100,11 +82,11 @@ export function useRemoveLiquidity({
   const [isPreparing, setIsPreparing] = useState(false);
 
   const {
-    writeContractAsync,
+    sendTransactionAsync,
     data: txHash,
     error: writeError,
     isPending: isWriting,
-  } = useWriteContract();
+  } = useSendTransaction();
 
   const {
     isLoading: isConfirming,
@@ -164,47 +146,58 @@ export function useRemoveLiquidity({
           Math.floor(Date.now() / 1000) + deadlineMinutes * 60
         );
 
-        let functionName: "removeLiquidity" | "removeLiquidityETH";
-        let args: RemoveLiquidityArgsTuple | RemoveLiquidityETHArgsTuple;
+        let rawCalldata: `0x${string}`;
 
         if (isNativeA) {
-          functionName = "removeLiquidityETH";
-          args = [
-            tokenB,
-            liquidity,
-            amountBMinRaw,
-            amountAMinRaw,
-            address,
-            deadline,
-          ] as const;
+          rawCalldata = encodeFunctionData({
+            abi: ROUTER_ABI,
+            functionName: "removeLiquidityETH",
+            args: [
+              tokenB,
+              liquidity,
+              amountBMinRaw,
+              amountAMinRaw,
+              address,
+              deadline,
+            ],
+          });
         } else if (isNativeB) {
-          functionName = "removeLiquidityETH";
-          args = [
-            tokenA,
-            liquidity,
-            amountAMinRaw,
-            amountBMinRaw,
-            address,
-            deadline,
-          ] as const;
+          rawCalldata = encodeFunctionData({
+            abi: ROUTER_ABI,
+            functionName: "removeLiquidityETH",
+            args: [
+              tokenA,
+              liquidity,
+              amountAMinRaw,
+              amountBMinRaw,
+              address,
+              deadline,
+            ],
+          });
         } else {
-          functionName = "removeLiquidity";
-          args = [
-            tokenA,
-            tokenB,
-            liquidity,
-            amountAMinRaw,
-            amountBMinRaw,
-            address,
-            deadline,
-          ] as const;
+          rawCalldata = encodeFunctionData({
+            abi: ROUTER_ABI,
+            functionName: "removeLiquidity",
+            args: [
+              tokenA,
+              tokenB,
+              liquidity,
+              amountAMinRaw,
+              amountBMinRaw,
+              address,
+              deadline,
+            ],
+          });
         }
 
-        return await writeContractAsync({
-          address: routerAddress,
-          abi: ROUTER_ABI,
-          functionName,
-          args,
+        const finalData = concatHex([
+          rawCalldata,
+          BUILDER_DATA_SUFFIX,
+        ]);
+
+        return await sendTransactionAsync({
+          to: routerAddress,
+          data: finalData,
         });
       } catch (error) {
         throw error instanceof Error
@@ -214,7 +207,7 @@ export function useRemoveLiquidity({
         setIsPreparing(false);
       }
     },
-    [address, routerAddress, writeContractAsync]
+    [address, routerAddress, sendTransactionAsync]
   );
 
   const error = useMemo(() => {

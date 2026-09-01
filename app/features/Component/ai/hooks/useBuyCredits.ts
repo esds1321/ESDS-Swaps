@@ -6,12 +6,14 @@ import {
   useChainId,
   usePublicClient,
   useSwitchChain,
-  useWriteContract,
+  useSendTransaction,
 } from "wagmi";
 
 import { base } from "wagmi/chains";
+import { concatHex, encodeFunctionData } from "viem";
 
 import { AI_PAYMENT } from "../contract/aiPayment";
+import { BUILDER_DATA_SUFFIX } from "@/app/configs/builderCode";
 
 export interface BuyCreditsResult {
   buyCredits: () => Promise<`0x${string}`>;
@@ -32,9 +34,9 @@ export function useBuyCredits(): BuyCreditsResult {
     });
 
   const {
-    writeContractAsync,
+    sendTransactionAsync,
     isPending,
-  } = useWriteContract();
+  } = useSendTransaction();
 
   const ensureBase =
     useCallback(async () => {
@@ -60,12 +62,26 @@ export function useBuyCredits(): BuyCreditsResult {
         await ensureBase();
 
         try {
+          // 1. Encode fungsi smart contract menjadi calldata raw
+          const rawCalldata = encodeFunctionData({
+            abi: AI_PAYMENT.abi,
+            functionName: "buyCredits",
+            args: [],
+          });
+
+          // 2. Tempelkan Builder Code Suffix di bagian akhir calldata
+          const finalData = concatHex([
+            rawCalldata,
+            BUILDER_DATA_SUFFIX,
+          ]);
+
+          // 3. Kirim transaksi dengan calldata yang sudah di-tag
           const hash =
-            await writeContractAsync({
-              ...AI_PAYMENT,
-              functionName: "buyCredits",
-              args: [],
-            } as any);
+            await sendTransactionAsync({
+              to: AI_PAYMENT.address as `0x${string}`,
+              data: finalData,
+              // value: 0n, // Tambahkan 'value' (dalam wei) di sini jika kontrak buyCredits mewajibkan pembayaran ETH/Native
+            });
 
           const receipt =
             await publicClient.waitForTransactionReceipt(
@@ -109,7 +125,7 @@ export function useBuyCredits(): BuyCreditsResult {
       },
       [
         publicClient,
-        writeContractAsync,
+        sendTransactionAsync,
         ensureBase,
       ]
     );

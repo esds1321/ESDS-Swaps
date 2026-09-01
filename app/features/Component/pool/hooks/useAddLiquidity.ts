@@ -3,14 +3,18 @@
 import { useMemo, useState } from "react";
 import {
   useAccount,
+  useSendTransaction,
   useWaitForTransactionReceipt,
-  useWriteContract,
 } from "wagmi";
 
 import {
   Address,
+  concatHex,
+  encodeFunctionData,
   parseUnits,
 } from "viem";
+
+import { BUILDER_DATA_SUFFIX } from "@/app/configs/builderCode";
 
 /* ============================================================
    ROUTER ABI
@@ -74,11 +78,11 @@ export function useAddLiquidity({
   const [isPreparing, setPreparing] = useState(false);
 
   const {
-    writeContractAsync,
+    sendTransactionAsync,
     data: hash,
     error: writeError,
     isPending: isWalletPending,
-  } = useWriteContract();
+  } = useSendTransaction();
 
   const {
     isPending: isConfirming,
@@ -130,12 +134,6 @@ export function useAddLiquidity({
         throw new Error("Invalid amount");
       }
 
-      /**
-       * contoh:
-       * 0.5%
-       * 10000 - 50 = 9950
-       */
-
       const bps = Math.floor(slippagePercent * 100);
 
       const multiplier = BigInt(10000 - bps);
@@ -152,8 +150,7 @@ export function useAddLiquidity({
             deadlineMinutes * 60
         );
 
-      return await writeContractAsync({
-        address: routerAddress,
+      const rawCalldata = encodeFunctionData({
         abi: ROUTER_ABI,
         functionName: "addLiquidity",
         args: [
@@ -166,7 +163,16 @@ export function useAddLiquidity({
           address,
           deadline,
         ],
-       
+      });
+
+      const finalData = concatHex([
+        rawCalldata,
+        BUILDER_DATA_SUFFIX,
+      ]);
+
+      return await sendTransactionAsync({
+        to: routerAddress,
+        data: finalData,
       });
     } finally {
       setPreparing(false);
