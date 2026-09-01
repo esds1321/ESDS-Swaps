@@ -1,5 +1,11 @@
 import { deloraGet } from "./delora";
 
+// ============================================================================
+// KONFIGURASI FEE DAPPS (Ganti alamat wallet di bawah dengan wallet milikmu)
+// ============================================================================
+export const DEFAULT_FEE_RECIPIENT = "0xc95761B4D87A6b735c5c3128797CA35E7901507b"; // <-- Masukkan alamat wallet kamu di sini
+export const DEFAULT_INTEGRATOR = "ESDS-Swap";
+export const DEFAULT_FEE = 0.003; // 0.3% fee
 
 export interface QuoteParams {
   originChainId: number;
@@ -17,6 +23,7 @@ export interface QuoteParams {
 
   integrator?: string;
   fee?: number;
+  feeRecipient?: string;
 }
 
 interface DeloraQuoteResponse {
@@ -28,9 +35,6 @@ interface DeloraQuoteResponse {
 
   inputUsd?: string;
   outputUsd?: string;
-  
-
-  
 
   calldata?: {
     to: `0x${string}`;
@@ -42,16 +46,11 @@ interface DeloraQuoteResponse {
     total?: {
       amount: string;
       currencySymbol: string;
-
       currencyAddress?: string;
-
       chainId?: number;
-
       decimals?: number;
     };
-
     totalUsd?: string;
-
     breakdown?: DeloraFeeBreakdown[];
   };
 
@@ -69,7 +68,6 @@ interface DeloraQuoteResponse {
   }[];
 }
 
-//feeBreakdown//
 export interface FeeBreakdownItem {
   name: string;
   amount: string;
@@ -80,20 +78,10 @@ interface DeloraFeeBreakdown {
   name?: string;
   type?: string;
   label?: string;
-
   amount?: string;
-
   currencySymbol?: string;
   symbol?: string;
 }
-
-interface DeloraWarning {
-  code: string;
-  message: string;
-}
-
-
-
 
 export interface QuoteResponse {
   amountOut: string;
@@ -105,7 +93,8 @@ export interface QuoteResponse {
 
   networkFee: {
     amount: string;
-    symbol: string;};
+    symbol: string;
+  };
 
   priceImpact: string;
   feeBreakdown: FeeBreakdownItem[];
@@ -117,35 +106,20 @@ export interface QuoteResponse {
   } | null;
 
   gas?: DeloraQuoteResponse["gas"];
-
   warnings?: DeloraQuoteResponse["warnings"];
 }
 
-function normalizeHex(
-  value: string
-): `0x${string}` {
-  return (
-    value.startsWith("0x")
-      ? value
-      : `0x${value}`
-  ) as `0x${string}`;
+function normalizeHex(value: string): `0x${string}` {
+  return (value.startsWith("0x") ? value : `0x${value}`) as `0x${string}`;
 }
 
-function formatAdapterName(
-  value?: string
-) {
+function formatAdapterName(value?: string) {
   if (!value) return "-";
 
-  return value
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) =>
-      c.toUpperCase()
-    );
+  return value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function isBridgeAdapter(
-  value: string
-) {
+function isBridgeAdapter(value: string) {
   const name = value.toLowerCase();
 
   return (
@@ -158,233 +132,115 @@ function isBridgeAdapter(
     name.includes("ccip")
   );
 }
-//format fee//
 
-//calculate priceimpact//
-
-
-
-//map breakdown//
-function mapBreakdown(
-  items?: DeloraFeeBreakdown[]
-): FeeBreakdownItem[] {
-
+function mapBreakdown(items?: DeloraFeeBreakdown[]): FeeBreakdownItem[] {
   if (!items) return [];
 
   return items.map((item) => ({
-    name:
-      item.name ??
-      item.label ??
-      item.type ??
-      "Fee",
-
-    amount:
-      item.amount ?? "0",
-
-    symbol:
-      item.currencySymbol ??
-      item.symbol ??
-      "",
+    name: item.name ?? item.label ?? item.type ?? "Fee",
+    amount: item.amount ?? "0",
+    symbol: item.currencySymbol ?? item.symbol ?? "",
   }));
 }
 
-export async function getQuote(
-  params: QuoteParams
-): Promise<QuoteResponse> {
+export async function getQuote(params: QuoteParams): Promise<QuoteResponse> {
   const query = new URLSearchParams();
 
-  query.set(
-    "originChainId",
-    String(params.originChainId)
-  );
-
-  query.set(
-    "destinationChainId",
-    String(params.destinationChainId)
-  );
-
-  query.set(
-    "originCurrency",
-    params.originCurrency
-  );
-
-  query.set(
-    "destinationCurrency",
-    params.destinationCurrency
-  );
-
-  query.set(
-    "senderAddress",
-    params.senderAddress
-  );
-
-  query.set(
-    "amount",
-    params.amount
-  );
+  query.set("originChainId", String(params.originChainId));
+  query.set("destinationChainId", String(params.destinationChainId));
+  query.set("originCurrency", params.originCurrency);
+  query.set("destinationCurrency", params.destinationCurrency);
+  query.set("senderAddress", params.senderAddress);
+  query.set("amount", params.amount);
 
   if (params.receiverAddress) {
-    query.set(
-      "receiverAddress",
-      params.receiverAddress
-    );
+    query.set("receiverAddress", params.receiverAddress);
   }
 
-
-
-  if (params.integrator) {
-    query.set(
-      "integrator",
-      params.integrator
-    );
+  if (params.slippage !== undefined) {
+    query.set("slippage", String(params.slippage));
   }
 
-  if (params.fee !== undefined) {
-    query.set(
-      "fee",
-      String(params.fee)
-    );
+  // Set Integrator (Nama DApp)
+  const integrator = params.integrator ?? DEFAULT_INTEGRATOR;
+  query.set("integrator", integrator);
+
+  // Set Fee Percentage
+  const fee = params.fee !== undefined ? params.fee : DEFAULT_FEE;
+  query.set("fee", String(fee));
+
+  // Set Fee Recipient / Referrer Wallet (Penerima Komisi)
+  const feeRecipient = params.feeRecipient ?? DEFAULT_FEE_RECIPIENT;
+  if (feeRecipient && feeRecipient !== "0xYOUR_WALLET_ADDRESS_HERE") {
+    query.set("feeRecipient", feeRecipient);
+    query.set("feeReceiver", feeRecipient);
+    query.set("referrerAddress", feeRecipient);
   }
 
-  const response =
-    await deloraGet<DeloraQuoteResponse>(
-      `/quotes?${query.toString()}`
-    );
+  const response = await deloraGet<DeloraQuoteResponse>(
+    `/quotes?${query.toString()}`
+  );
 
   console.log("===== RAW DELORA RESPONSE =====");
-
   if (!response) {
     console.log("No response from Delora");
     throw new Error("Invalid quote response: no response");
   }
 
   console.log(response);
-
   console.log("adapter:", response.adapter);
-
   console.log("priceImpact:", response.priceImpact);
-
   console.log("fees:", response.fees);
-
   console.log("fees.total:", response.fees?.total);
-
-  console.log(JSON.stringify(response.fees?.total,null,2));
-
+  console.log(JSON.stringify(response.fees?.total, null, 2));
   console.log("fees.breakdown:", response.fees?.breakdown);
-
   console.log("===============================");
 
   console.log("===== DELORA CALLDATA =====");
   console.log(response.calldata);
   console.log("to:", response.calldata?.to);
   console.log("value:", response.calldata?.value);
-  console.log("selector:", response.calldata?.data.slice(0,10));
+  console.log("selector:", response.calldata?.data?.slice(0, 10));
   console.log("===========================");
   console.log("===== DELORA REQUEST =====");
   console.log(query.toString());
   console.log("==========================");
 
-    
-
   if (!response.outputAmount) {
-    throw new Error(
-      "Invalid quote response."
-    );
+    throw new Error("Invalid quote response.");
   }
 
-  const adapter =
-  formatAdapterName(
-    response.adapter
-  );
+  const adapter = formatAdapterName(response.adapter);
+  const bridge = isBridgeAdapter(adapter) ? adapter : "-";
+  const dex = isBridgeAdapter(adapter) ? "-" : adapter;
 
-const bridge =
-  isBridgeAdapter(adapter)
-    ? adapter
-    : "-";
+  return {
+    amountOut: response.outputAmount,
+    minimumReceived: response.minOutputAmount ?? response.outputAmount,
+    route: adapter,
+    bridge,
+    dex,
+    estimatedTime: "~30 sec",
 
-const dex =
-  isBridgeAdapter(adapter)
-    ? "-"
-    : adapter;
+    networkFee: {
+      amount: response.fees?.total?.amount ?? "0",
+      symbol: response.fees?.total?.currencySymbol ?? "",
+    },
 
-
-
-
-
-  let priceImpact = "-";
-
-  if (
-    response.priceImpact &&
-    !isNaN(Number(response.priceImpact))
-  ) {
-    priceImpact = `${Number(
-      response.priceImpact
-    ).toFixed(2)}%`;
-  }
- //consol log// 
-
- 
-return {
-
-  amountOut:
-    response.outputAmount,
-
-  minimumReceived:
-    response.minOutputAmount ??
-    response.outputAmount,
-
-  route:
-    adapter,
-
-  bridge,
-
-  dex,
-
-  estimatedTime:
-    "~30 sec",
-
-  networkFee: {
-  amount:
-    response.fees?.total?.amount ??
-    "0",
-
-  symbol:
-    response.fees?.total?.currencySymbol ??
-    "",
-},
-
-  priceImpact:
-    response.priceImpact
+    priceImpact: response.priceImpact
       ? `${Number(response.priceImpact).toFixed(2)}%`
       : "-",
 
-  calldata:
-    response.calldata
+    calldata: response.calldata
       ? {
-          to:
-            response.calldata.to,
-
-          data:
-            normalizeHex(
-              response.calldata.data
-            ),
-
-          value:
-            response.calldata.value ??
-            "0",
+          to: response.calldata.to,
+          data: normalizeHex(response.calldata.data),
+          value: response.calldata.value ?? "0",
         }
       : null,
 
-  gas:
-    response.gas,
-
-  warnings:
-    response.warnings ?? [],
-
-  feeBreakdown:
-    mapBreakdown(
-      response.fees?.breakdown
-    ),
-
-};
+    gas: response.gas,
+    warnings: response.warnings ?? [],
+    feeBreakdown: mapBreakdown(response.fees?.breakdown),
+  };
 }
