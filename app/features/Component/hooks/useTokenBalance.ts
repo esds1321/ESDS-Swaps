@@ -1,13 +1,10 @@
 "use client";
 
 import { useAccount, useBalance } from "wagmi";
-
 import { TokenInfo } from "@/app/types/token";
 import { isNativeToken } from "@/app/utills/token";
 
-export function useTokenBalance(
-  token?: TokenInfo
-) {
+export function useTokenBalance(token?: TokenInfo) {
   const { address } = useAccount();
 
   // Native Coin
@@ -15,10 +12,8 @@ export function useTokenBalance(
     address,
     chainId: token?.chainId,
     query: {
-      enabled:
-        !!address &&
-        !!token &&
-        isNativeToken(token),
+      enabled: !!address && !!token && isNativeToken(token),
+      refetchInterval: 5000, // Otomatis refetch saldo setiap 5 detik
     },
   });
 
@@ -28,25 +23,17 @@ export function useTokenBalance(
     chainId: token?.chainId,
     token: token?.address as `0x${string}`,
     query: {
-      enabled:
-        !!address &&
-        !!token &&
-        !isNativeToken(token),
+      enabled: !!address && !!token && !isNativeToken(token),
+      refetchInterval: 5000, // Otomatis refetch saldo setiap 5 detik
     },
   });
 
-  const data = isNativeToken(token)
-    ? nativeBalance.data
-    : tokenBalance.data;
+  const data = isNativeToken(token) ? nativeBalance.data : tokenBalance.data;
 
   return {
     balance: data?.formatted ?? "0",
     symbol: data?.symbol ?? "",
-    refetch: isNativeToken(token)
-      ? nativeBalance.refetch
-      : tokenBalance.refetch,
-    isLoading:
-      nativeBalance.isLoading ||
-      tokenBalance.isLoading,
+    refetch: isNativeToken(token) ? nativeBalance.refetch : tokenBalance.refetch,
+    isLoading: nativeBalance.isLoading || tokenBalance.isLoading,
   };
 }
