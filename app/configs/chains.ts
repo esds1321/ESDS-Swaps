@@ -11,7 +11,8 @@ export const CHAINS: ChainInfo[] = [
 
     rpc:
       process.env.NEXT_PUBLIC_MAINNET_RPC ??
-      "https://ethereum-rpc.publicnode.com",
+      "https://eth.llamarpc.com",
+      
 
     logo:
       "/chains/ethereum.svg",
@@ -64,6 +65,7 @@ export const CHAINS: ChainInfo[] = [
     rpc:
       process.env.NEXT_PUBLIC_BSC_RPC ??
       "https://bsc-dataseed.binance.org",
+
 
     logo:
       "/chains/bnb.svg",
