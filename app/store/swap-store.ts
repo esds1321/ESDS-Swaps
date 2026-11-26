@@ -1,3 +1,4 @@
+
 import { create } from "zustand";
 
 export interface FeeItem {
@@ -8,15 +9,10 @@ export interface FeeItem {
 
 export interface QuoteData {
   amountOut: string;
-
   minimumReceived: string;
-
   route: string;
-
   bridge: string;
-
   dex: string;
-
   estimatedTime: string;
 
   networkFee: {
@@ -56,15 +52,10 @@ interface SwapStore {
   // ========================
 
   loading: boolean;
-
   valid: boolean;
-
   slippage: number;
-
   quoteUpdatedAt: number;
-
   quoteExpiresAt: number;
-
   quote: QuoteData;
 
   // ========================
@@ -75,37 +66,28 @@ interface SwapStore {
 
   swapHash: `0x${string}` | null;
 
-  explorerUrl: string;
+  // Chain ID saat transaksi dikirim.
+  // Digunakan oleh Rewards dan transaction receipt.
+  submittedChainId: number | null;
 
+  explorerUrl: string;
   error: string | null;
 
   // ========================
   // Quote Actions
   // ========================
 
-  setLoading: (
-    loading: boolean
-  ) => void;
+  setLoading: (loading: boolean) => void;
 
-  setValid: (
-    valid: boolean
-  ) => void;
+  setValid: (valid: boolean) => void;
 
-  setSlippage: (
-    value: number
-  ) => void;
+  setSlippage: (value: number) => void;
 
-  setQuote: (
-    quote: Partial<QuoteData>
-  ) => void;
+  setQuote: (quote: Partial<QuoteData>) => void;
 
-  setQuoteUpdatedAt: (
-    timestamp: number
-  ) => void;
+  setQuoteUpdatedAt: (timestamp: number) => void;
 
-  setQuoteExpiresAt: (
-    timestamp: number
-  ) => void;
+  setQuoteExpiresAt: (timestamp: number) => void;
 
   isQuoteExpired: () => boolean;
 
@@ -113,36 +95,25 @@ interface SwapStore {
   // Transaction Actions
   // ========================
 
-  setStatus: (
-    status: SwapStatus
-  ) => void;
+  setStatus: (status: SwapStatus) => void;
 
-  setSwapHash: (
-    hash: `0x${string}` | null
-  ) => void;
+  setSwapHash: (hash: `0x${string}` | null) => void;
 
-  setExplorerUrl: (
-    url: string
-  ) => void;
+  setSubmittedChainId: (chainId: number | null) => void;
 
-  setError: (
-    error: string | null
-  ) => void;
+  setExplorerUrl: (url: string) => void;
+
+  setError: (error: string | null) => void;
 
   resetQuote: () => void;
 }
 
 const emptyQuote: QuoteData = {
   amountOut: "",
-
   minimumReceived: "-",
-
   route: "-",
-
   bridge: "-",
-
   dex: "-",
-
   estimatedTime: "-",
 
   networkFee: {
@@ -159,119 +130,104 @@ const emptyQuote: QuoteData = {
   feeBreakdown: [],
 };
 
-export const useSwapStore =
-  create<SwapStore>((set, get) => ({
-    // ========================
-    // Quote
-    // ========================
+export const useSwapStore = create<SwapStore>((set, get) => ({
+  // ========================
+  // Quote
+  // ========================
 
-    loading: false,
+  loading: false,
 
-    valid: false,
+  valid: false,
 
-    slippage: 0.5,
+  slippage: 0.5,
 
-    quoteUpdatedAt: 0,
+  quoteUpdatedAt: 0,
 
-    quoteExpiresAt: 0,
+  quoteExpiresAt: 0,
 
-    quote: emptyQuote,
+  quote: emptyQuote,
 
-    // ========================
-    // Transaction
-    // ========================
+  // ========================
+  // Transaction
+  // ========================
 
-    status: "idle",
+  status: "idle",
 
-    swapHash: null,
+  swapHash: null,
 
-    explorerUrl: "",
+  submittedChainId: null,
 
-    error: null,
+  explorerUrl: "",
 
-    // ========================
-    // Quote Actions
-    // ========================
+  error: null,
 
-    setLoading: (loading) =>
-      set({ loading }),
+  // ========================
+  // Quote Actions
+  // ========================
 
-    setValid: (valid) =>
-      set({ valid }),
+  setLoading: (loading) =>
+    set({ loading }),
 
-    setSlippage: (slippage) =>
-      set({ slippage }),
+  setValid: (valid) =>
+    set({ valid }),
 
-    setQuote: (quote) =>
-      set((state) => ({
-        quote: {
-          ...state.quote,
-          ...quote,
-        },
-      })),
+  setSlippage: (slippage) =>
+    set({ slippage }),
 
-    setQuoteUpdatedAt: (
-      quoteUpdatedAt
-    ) =>
-      set({
-        quoteUpdatedAt,
-      }),
+  setQuote: (quote) =>
+    set((state) => ({
+      quote: {
+        ...state.quote,
+        ...quote,
+      },
+    })),
 
-    setQuoteExpiresAt: (
-      quoteExpiresAt
-    ) =>
-      set({
-        quoteExpiresAt,
-      }),
+  setQuoteUpdatedAt: (quoteUpdatedAt) =>
+    set({ quoteUpdatedAt }),
 
-    isQuoteExpired: () =>
-      Date.now() >
-      get().quoteExpiresAt,
+  setQuoteExpiresAt: (quoteExpiresAt) =>
+    set({ quoteExpiresAt }),
 
-    // ========================
-    // Transaction Actions
-    // ========================
+  isQuoteExpired: () =>
+    Date.now() > get().quoteExpiresAt,
 
-    setStatus: (status) =>
-      set({
-        status,
-      }),
+  // ========================
+  // Transaction Actions
+  // ========================
 
-    setSwapHash: (
-      swapHash
-    ) =>
-      set({
-        swapHash,
-      }),
+  setStatus: (status) =>
+    set({ status }),
 
-    setExplorerUrl: (
-      explorerUrl
-    ) =>
-      set({
-        explorerUrl,
-      }),
+  setSwapHash: (swapHash) =>
+    set({ swapHash }),
 
-    setError: (error) =>
-      set({
-        error,
-      }),
+  setSubmittedChainId: (submittedChainId) =>
+    set({ submittedChainId }),
 
-    resetQuote: () =>
-      set({
-        quote: emptyQuote,
+  setExplorerUrl: (explorerUrl) =>
+    set({ explorerUrl }),
 
-        quoteUpdatedAt: 0,
+  setError: (error) =>
+    set({ error }),
 
-        quoteExpiresAt: 0,
+  resetQuote: () =>
+    set({
+      quote: emptyQuote,
 
-        valid: false,
+      quoteUpdatedAt: 0,
 
-        status: "idle",
+      quoteExpiresAt: 0,
 
-        swapHash: null,
+      valid: false,
 
-        explorerUrl: "",
+      status: "idle",
 
-        error: null,
-      }),
-  }));
+      swapHash: null,
+
+      submittedChainId: null,
+
+      explorerUrl: "",
+
+      error: null,
+    }),
+}));

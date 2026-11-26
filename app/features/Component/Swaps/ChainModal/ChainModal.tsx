@@ -20,8 +20,8 @@ import type { ChainInfo } from "@/app/types/chain";
 import type { ChainModalBaseProps } from "../ChainModal/types";
 
 const POPULAR_CHAIN_IDS = [
-  1,      // Ethereum
   8453,   // Base
+  1,      // Ethereum
   56,     // BNB
   42161,  // Arbitrum
   137,    // Polygon

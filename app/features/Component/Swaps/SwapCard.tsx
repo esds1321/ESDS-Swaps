@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAccount, useSwitchChain } from "wagmi";
-import Link from "next/link";
 import AmountInput from "./AmountInput";
 import AssetSelector from "./AssetSelector";
 import RoutePreview from "./RoutePreview";
@@ -148,42 +147,8 @@ export default function SwapCard() {
       <div className="mb-5 flex items-center justify-between">
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white transition-colors duration-300">
-            Cross-chain
+            Stock & Crypto Swaps
           </h2>
-
-          <div className="mt-1.5">
-            <Link
-              href="https://delora.build"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="
-                inline-flex
-                items-center
-                gap-1.5
-                rounded-full
-                border
-                border-slate-200 dark:border-blue-500/20
-                bg-slate-50 dark:bg-blue-500/5
-                px-2.5
-                py-1
-                transition-all
-                duration-200
-                hover:border-slate-300 dark:hover:border-blue-400/50
-                hover:bg-slate-100 dark:hover:bg-blue-500/10
-                hover:scale-105
-              "
-            >
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                Powered by
-              </span>
-
-              <img
-                src="/logo/DeloraLogo.svg"
-                alt="Delora"
-                className="h-4 w-auto object-contain dark:brightness-100 brightness-0"
-              />
-            </Link>
-          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -279,7 +244,10 @@ export default function SwapCard() {
               hover:bg-slate-50 dark:hover:bg-[#20293a]
             "
           >
-            <ArrowDown size={18} className="text-slate-500 dark:text-slate-400 group-hover:rotate-180 group-hover:text-slate-900 dark:group-hover:text-blue-400 transition-all duration-300" />
+            <ArrowDown
+              size={18}
+              className="text-slate-500 dark:text-slate-400 group-hover:rotate-180 group-hover:text-slate-900 dark:group-hover:text-blue-400 transition-all duration-300"
+            />
           </button>
         </div>
 
@@ -374,7 +342,7 @@ export default function SwapCard() {
           setFromToken(token);
         }}
       />
-      
+
       <TokenModal
         open={toModalOpen}
         onClose={() => setToModalOpen(false)}
@@ -384,7 +352,7 @@ export default function SwapCard() {
 
           if (!chain) return;
 
-          setToChain(chain);
+          handleToChainChange(chain);
           setToToken(token);
         }}
       />

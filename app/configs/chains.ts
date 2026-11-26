@@ -1,28 +1,8 @@
 import { ChainInfo } from "@/app/types/chain";
 
 export const CHAINS: ChainInfo[] = [
-  {
-    id: 1,
-    name: "Ethereum",
-    shortName: "ETH",
-    symbol: "ETH",
-    explorer: "https://etherscan.io",
 
-    rpc:
-      process.env.NEXT_PUBLIC_MAINNET_RPC ??
-      "https://eth.drpc.org",
-
-    logo: "/chains/ethereum.svg",
-    color: "#627EEA",
-    coingeckoId: "ethereum",
-    nativeCurrency: {
-      name: "Ether",
-      symbol: "ETH",
-      decimals: 18,
-    },
-  },
-
-  {
+    {
     id: 8453,
     name: "Base",
     shortName: "BASE",
@@ -47,6 +27,29 @@ export const CHAINS: ChainInfo[] = [
       decimals: 18,
     },
   },
+
+  {
+    id: 1,
+    name: "Ethereum",
+    shortName: "ETH",
+    symbol: "ETH",
+    explorer: "https://etherscan.io",
+
+    rpc:
+      process.env.NEXT_PUBLIC_MAINNET_RPC ??
+      "https://eth.drpc.org",
+
+    logo: "/chains/ethereum.svg",
+    color: "#627EEA",
+    coingeckoId: "ethereum",
+    nativeCurrency: {
+      name: "Ether",
+      symbol: "ETH",
+      decimals: 18,
+    },
+  },
+
+
 
   {
     id: 56,

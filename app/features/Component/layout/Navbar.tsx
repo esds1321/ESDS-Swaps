@@ -33,13 +33,28 @@ const NAV_ITEMS = [
   { name: "Liquidity", href: "/pool", icon: Layers },
   { name: "Pay", href: "/pay", icon: QrCode },
   { name: "AI Agency", href: "/ai", icon: Bot },
-  { name: "Rewards", href: "/rewards", icon: Award },
+  { name: "Rewards", href: "/reward", icon: Award },
 ];
 
 const SOCIAL_LINKS = [
-  { name: "X (Twitter)", href: "https://www.x.com/esds1321", icon: XIcon, hoverClass: "hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800" },
-  { name: "Discord", href: "#", icon: DiscordIcon, hoverClass: "hover:text-[#5865F2] hover:bg-[#5865F2]/10 dark:hover:bg-[#5865F2]/20" },
-  { name: "Telegram", href: "#", icon: TelegramIcon, hoverClass: "hover:text-[#2AABEE] hover:bg-[#2AABEE]/10 dark:hover:bg-[#2AABEE]/20" },
+  {
+    name: "X (Twitter)",
+    href: "https://www.x.com/esds1321",
+    icon: XIcon,
+    hoverClass: "hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800",
+  },
+  {
+    name: "Discord",
+    href: "https://discord.gg/esds1321",
+    icon: DiscordIcon,
+    hoverClass: "hover:text-[#5865F2] hover:bg-[#5865F2]/10 dark:hover:bg-[#5865F2]/20",
+  },
+  {
+    name: "Telegram",
+    href: "http://t.me/Esds1321",
+    icon: TelegramIcon,
+    hoverClass: "hover:text-[#2AABEE] hover:bg-[#2AABEE]/10 dark:hover:bg-[#2AABEE]/20",
+  },
 ];
 
 export default function Navbar() {
@@ -134,8 +149,8 @@ export default function Navbar() {
             </button>
 
             {/* Logo scaling dinamis: Sembunyi di HP (hidden), normal di Desktop (md:flex) */}
-            <Link 
-              href="/" 
+            <Link
+              href="/"
               className="hidden md:flex shrink-0 items-center transform scale-[0.75] sm:scale-90 md:scale-110 origin-left transition-all"
             >
               <Logo />
@@ -152,7 +167,8 @@ export default function Navbar() {
               items-center
               gap-1
               lg:gap-2
-              px-4
+              px-2
+              lg:px-4
             "
           >
             {NAV_ITEMS.map((item) => {
@@ -172,7 +188,7 @@ export default function Navbar() {
                     font-medium
                     transition-all
                     duration-200
-                    px-3.5
+                    px-3
                     lg:px-4
                     py-2
                     lg:py-2.5
@@ -192,8 +208,50 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* RIGHT: Theme Toggle & Tombol Connect Wallet */}
-          <div className="flex items-center justify-end shrink-0 gap-1.5 sm:gap-3 lg:w-[260px]">
+          {/* RIGHT: Sosial Media (Desktop), Theme Toggle & Tombol Connect Wallet */}
+          <div className="flex items-center justify-end shrink-0 gap-1.5 sm:gap-2.5 lg:w-auto">
+            {/* Social Media Links di Desktop */}
+            <div className="hidden md:flex items-center gap-1 mr-0.5">
+              {SOCIAL_LINKS.map((social) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={social.name}
+                    aria-label={social.name}
+                    className={`
+                      flex
+                      h-9
+                      w-9
+                      lg:h-10
+                      lg:w-10
+                      items-center
+                      justify-center
+                      rounded-xl
+                      border
+                      border-slate-200
+                      dark:border-slate-800/60
+                      bg-slate-50
+                      dark:bg-[#131823]
+                      text-slate-500
+                      dark:text-slate-400
+                      transition-all
+                      duration-200
+                      ${social.hoverClass}
+                      hover:border-slate-300
+                      dark:hover:border-slate-700
+                      active:scale-95
+                    `}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                );
+              })}
+            </div>
+
             {mounted && (
               <button
                 onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -224,10 +282,14 @@ export default function Navbar() {
                 "
                 aria-label="Toggle Dark Mode"
               >
-                {theme === "dark" ? <Sun size={16} className="sm:w-[18px] sm:h-[18px]" /> : <Moon size={16} className="sm:w-[18px] sm:h-[18px]" />}
+                {theme === "dark" ? (
+                  <Sun size={16} className="sm:w-[18px] sm:h-[18px]" />
+                ) : (
+                  <Moon size={16} className="sm:w-[18px] sm:h-[18px]" />
+                )}
               </button>
             )}
-            
+
             <NavbarWallet />
           </div>
         </div>
@@ -283,8 +345,8 @@ export default function Navbar() {
               justify-between
             "
           >
-            <Link 
-              href="/" 
+            <Link
+              href="/"
               onClick={() => setMobileOpen(false)}
               className="flex items-center cursor-pointer transform scale-90 origin-left"
             >
@@ -398,7 +460,6 @@ export default function Navbar() {
               })}
             </div>
           </div>
-
         </div>
       </div>
     </>

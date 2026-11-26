@@ -22,7 +22,7 @@ import HistoryDialog from "./HistoryDialog";
 import PaymentSummary from "./PaymentSummary";
 import NetworkSelector from "./NetworkSelector";
 // 1. TAMBAHKAN IMPORT INI
-import CurrencySelector from "./CurrencySelector"; 
+import CurrencySelector from "./CurrencySelector";
 
 interface PayCardProps {
   onGenerateQr: (qr: QRCodeData) => void;
@@ -31,7 +31,7 @@ interface PayCardProps {
 export default function PayCard({ onGenerateQr }: PayCardProps) {
   const [amount, setAmount] = useState("");
   // 2. TAMBAHKAN setCurrency AGAR BISA DIUBAH OLEH SELECTOR
-  const [currency, setCurrency] = useState("IDR"); 
+  const [currency, setCurrency] = useState("IDR");
   const [network, setNetwork] = useState("Base");
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -115,12 +115,12 @@ export default function PayCard({ onGenerateQr }: PayCardProps) {
   return (
     <>
       <Card className="w-full overflow-hidden rounded-2xl border-gray-200 bg-white shadow-xl dark:border-white/5 dark:bg-[#0B0E14] sm:rounded-3xl">
-        
+
         {/* Header */}
         <div className="flex flex-row items-center justify-between p-4 sm:p-5">
           <div>
             <p className="text-lg font-bold text-gray-900 dark:text-zinc-100 sm:text-xl">
-              ESDS Pay Depeloyer Test
+              ESDS Pay
             </p>
           </div>
 

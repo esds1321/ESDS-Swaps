@@ -13,13 +13,14 @@ interface ChainSidebarProps {
 }
 
 const POPULAR_CHAIN_IDS = [
-  1,
-  8453,
-  56,
-  42161,
-  137,
-  10,
+  8453,   // Base
+  1,      // Ethereum
+  56,     // BNB
+  42161,  // Arbitrum
+  137,    // Polygon
+  10,     // Optimism
 ];
+
 
 export default function ChainSidebar({
   chains,
