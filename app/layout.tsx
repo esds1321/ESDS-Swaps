@@ -5,11 +5,20 @@ import { Toaster } from "sonner";
 
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next"; // 1. Import SpeedInsights
+import { SpeedInsights } from "@vercel/speed-insights/next";
+
 import Web3Provider from "./providers/Web3Provider";
 
 export const metadata: Metadata = {
   title: "ESDS SWAP",
+  description: "Decentralized Swap powered by Delora Protocol",
+
+  icons: {
+    icon: "/logo/NewESDS.png",
+    shortcut: "/logo/NewESDS.png",
+    apple: "/logo/NewESDS.png",
+  },
+
   other: {
     "base:app_id": "6a856d926ea1f57fed3338b8",
   },
@@ -47,10 +56,10 @@ export default function RootLayout({
           min-h-screen
           bg-slate-50
           text-slate-900
-          dark:bg-[#050816]
-          dark:text-white
           transition-colors
           duration-300
+          dark:bg-[#050816]
+          dark:text-white
         "
       >
         <ThemeProvider
@@ -71,10 +80,9 @@ export default function RootLayout({
             />
           </Web3Provider>
         </ThemeProvider>
-        
-        {/* Vercel Metrics */}
+
         <Analytics />
-        <SpeedInsights /> {/* 2. Tambahkan komponen di sini */}
+        <SpeedInsights />
       </body>
     </html>
   );

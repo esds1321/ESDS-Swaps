@@ -49,57 +49,73 @@ const TelegramIcon = ({ className }: { className?: string }) => (
 function BrandLogo({
   sizeClass = "h-14 sm:h-16 md:h-24 lg:h-28",
   zoomClass = "scale-125 md:scale-150 origin-left",
+  interactive = true,
 }: {
   sizeClass?: string;
   zoomClass?: string;
+  interactive?: boolean;
 }) {
   return (
-    <span className="group relative inline-flex items-center justify-center rounded-xl px-1.5 py-0.5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
-      {/* Glow biru lembut saat hover */}
-      <span
-        aria-hidden="true"
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          rounded-xl
-          bg-blue-500/0
-          blur-xl
-          transition-all
-          duration-300
-          group-hover:scale-110
-          group-hover:bg-blue-500/20
-          dark:group-hover:bg-blue-400/25
-        "
-      />
+    <span
+      className={`
+        relative inline-flex items-center justify-center rounded-xl px-1.5 py-0.5
+        ${
+          interactive
+            ? "group transition-transform duration-300 ease-out group-hover:-translate-y-0.5"
+            : "pointer-events-none select-none"
+        }
+      `}
+    >
+      {/* Glow biru lembut saat hover (hanya untuk mode interaktif) */}
+      {interactive && (
+        <span
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            inset-0
+            rounded-xl
+            bg-blue-500/0
+            blur-xl
+            transition-all
+            duration-300
+            group-hover:scale-110
+            group-hover:bg-blue-500/20
+            dark:group-hover:bg-blue-400/25
+          "
+        />
+      )}
 
-      {/* Kilau diagonal menyapu saat hover */}
-      <span
-        aria-hidden="true"
-        className="
-          pointer-events-none
-          absolute
-          inset-y-0
-          -left-1/3
-          z-10
-          w-1/3
-          -skew-x-12
-          bg-gradient-to-r
-          from-transparent
-          via-white/40
-          to-transparent
-          opacity-0
-          transition-all
-          duration-500
-          ease-out
-          group-hover:left-[125%]
-          group-hover:opacity-100
-        "
-      />
+      {/* Kilau diagonal menyapu saat hover (hanya untuk mode interaktif) */}
+      {interactive && (
+        <span
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute
+            inset-y-0
+            -left-1/3
+            z-10
+            w-1/3
+            -skew-x-12
+            bg-gradient-to-r
+            from-transparent
+            via-white/40
+            to-transparent
+            opacity-0
+            transition-all
+            duration-500
+            ease-out
+            group-hover:left-[125%]
+            group-hover:opacity-100
+          "
+        />
+      )}
 
       <img
         src="/logo/NewESDS.png"
         alt="ESDS"
+        draggable={false}
         style={{ maxWidth: "none" }}
         className={`
           relative
@@ -107,14 +123,12 @@ function BrandLogo({
           shrink-0
           object-contain
           brightness-0
-          transition-all
-          duration-300
-          ease-out
-          group-hover:scale-[1.06]
-          group-hover:-rotate-1
-          group-active:scale-95
           dark:brightness-100
-          dark:group-hover:drop-shadow-[0_0_14px_rgba(96,165,250,0.5)]
+          ${
+            interactive
+              ? "transition-all duration-300 ease-out group-hover:scale-[1.06] group-hover:-rotate-1 group-active:scale-95 dark:group-hover:drop-shadow-[0_0_14px_rgba(96,165,250,0.5)]"
+              : ""
+          }
           ${sizeClass}
           ${zoomClass}
         `}
@@ -281,14 +295,25 @@ export default function Navbar() {
               <Menu size={20} />
             </button>
 
+            {/* Mobile Logo: non-link (tidak bisa di-href) */}
+            <div className="flex shrink-0 items-center md:hidden">
+              <BrandLogo
+                sizeClass="h-12 sm:h-14"
+                zoomClass="scale-125 origin-left"
+                interactive={false}
+              />
+            </div>
+
+            {/* Desktop Logo: link ke beranda */}
             <Link
               href="/"
               aria-label="ESDS Home"
-              className="group flex shrink-0 items-center"
+              className="group hidden shrink-0 items-center md:flex"
             >
               <BrandLogo
-                sizeClass="h-12 sm:h-14 md:h-20 lg:h-24"
-                zoomClass="scale-125 md:scale-150 origin-left"
+                sizeClass="md:h-20 lg:h-24"
+                zoomClass="md:scale-150 origin-left"
+                interactive={true}
               />
             </Link>
           </div>
@@ -408,11 +433,10 @@ export default function Navbar() {
           ${
             mobileOpen
               ? "visible bg-slate-950/50 opacity-100 dark:bg-black/75"
-              : "invisible bg-transparent opacity-0"
+              : "pointer-events-none invisible bg-transparent opacity-0"
           }
         `}
         onClick={() => setMobileOpen(false)}
-        aria-hidden={!mobileOpen}
       >
         {/* Drawer */}
         <aside
@@ -439,7 +463,7 @@ export default function Navbar() {
           {/* Drawer Background Decoration */}
           <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-blue-500/10 blur-[90px]" />
 
-          {/* Drawer Header */}
+          {/* Drawer Header: logo di drawer mobile juga non-link */}
           <div
             className="
               relative flex items-center justify-between
@@ -448,17 +472,13 @@ export default function Navbar() {
               dark:border-slate-800/60
             "
           >
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              aria-label="ESDS Home"
-              className="group flex items-center"
-            >
+            <div className="flex items-center">
               <BrandLogo
                 sizeClass="h-14"
                 zoomClass="scale-125 origin-left"
+                interactive={false}
               />
-            </Link>
+            </div>
 
             <button
               type="button"
