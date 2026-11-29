@@ -9,18 +9,19 @@ export default function RiskContent() {
         space-y-10
         text-[15px]
         leading-8
-        text-zinc-300
+        text-slate-600
+        transition-colors
+        dark:text-slate-300
       "
     >
       {/* Introduction */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           1. General Risk Notice
         </h3>
 
         <p className="mt-4">
-          Digital assets, decentralized finance ("DeFi"), blockchain
+          Digital assets, decentralized finance (&quot;DeFi&quot;), blockchain
           technology, and smart contracts involve substantial financial,
           operational, and technical risks. By accessing ESDS Swap, you
           acknowledge that you understand these risks and voluntarily choose
@@ -35,9 +36,8 @@ export default function RiskContent() {
       </section>
 
       {/* Market */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           2. Market Volatility
         </h3>
 
@@ -48,7 +48,7 @@ export default function RiskContent() {
           unexpected events.
         </p>
 
-        <ul className="mt-5 list-disc space-y-2 pl-6">
+        <ul className="mt-5 list-disc space-y-2 pl-6 marker:text-blue-600 dark:marker:text-blue-400">
           <li>Token prices may fluctuate rapidly.</li>
           <li>Liquidity may become unavailable.</li>
           <li>Trading losses may occur without warning.</li>
@@ -57,9 +57,8 @@ export default function RiskContent() {
       </section>
 
       {/* Wallet */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           3. Self-Custody Responsibility
         </h3>
 
@@ -75,9 +74,8 @@ export default function RiskContent() {
       </section>
 
       {/* Smart Contracts */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           4. Smart Contract Risks
         </h3>
 
@@ -94,9 +92,8 @@ export default function RiskContent() {
       </section>
 
       {/* Blockchain */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           5. Blockchain Transactions
         </h3>
 
@@ -106,7 +103,7 @@ export default function RiskContent() {
           refunded.
         </p>
 
-        <ul className="mt-5 list-disc space-y-2 pl-6">
+        <ul className="mt-5 list-disc space-y-2 pl-6 marker:text-blue-600 dark:marker:text-blue-400">
           <li>Verify recipient addresses carefully.</li>
           <li>Review token amounts before signing.</li>
           <li>Confirm network selection before submitting.</li>
@@ -115,9 +112,8 @@ export default function RiskContent() {
       </section>
 
       {/* Security */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           6. Wallet Security
         </h3>
 
@@ -133,9 +129,8 @@ export default function RiskContent() {
       </section>
 
       {/* Third Party */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           7. Third-Party Services
         </h3>
 
@@ -152,9 +147,8 @@ export default function RiskContent() {
       </section>
 
       {/* Regulatory */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           8. Regulatory Risks
         </h3>
 
@@ -171,20 +165,19 @@ export default function RiskContent() {
       </section>
 
       {/* Disclaimer */}
-
-      <section className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6">
-        <h3 className="text-xl font-semibold text-amber-300">
+      <section className="rounded-2xl border border-blue-600/20 bg-blue-50/80 p-6 transition-colors dark:border-blue-400/20 dark:bg-blue-500/10">
+        <h3 className="text-xl font-semibold text-blue-600 transition-colors dark:text-blue-400">
           9. Important Disclaimer
         </h3>
 
-        <p className="mt-4 text-zinc-300">
+        <p className="mt-4 text-slate-700 transition-colors dark:text-slate-300">
           ESDS Swap does not provide investment, legal, accounting, financial,
           or tax advice. Nothing contained within the protocol should be
           interpreted as a recommendation to buy, sell, or hold any digital
           asset.
         </p>
 
-        <p className="mt-4 text-zinc-300">
+        <p className="mt-4 text-slate-700 transition-colors dark:text-slate-300">
           By continuing to use ESDS Swap, you acknowledge that all blockchain
           transactions and investment decisions are made solely at your own
           risk, and you accept full responsibility for any resulting gains,

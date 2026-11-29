@@ -38,7 +38,7 @@ export default function LiquidityPreview() {
 
   // ✅ MENGGUNAKAN DATA MATANG (Tanpa Parsing String)
   const liveTVL = preview.realtime?.tvlUsd ?? preview.tvlValue ?? 0;
-  
+
   // ✅ PENGAMAN NUMBER (Agar .toFixed() tidak error)
   const liveAPR = Number(preview.realtime?.totalApr ?? preview.apr ?? 0);
   const liveVolume = Number(preview.realtime?.volume24h ?? preview.volume24h ?? 0);
@@ -53,9 +53,9 @@ export default function LiquidityPreview() {
         md:rounded-3xl
         border
         border-slate-200
-        dark:border-white/10
+        dark:border-slate-800/60
         bg-slate-50
-        dark:bg-slate-900/60
+        dark:bg-[#0b0e14]
         p-4
         md:p-5
         backdrop-blur-xl
@@ -69,7 +69,7 @@ export default function LiquidityPreview() {
 
       <div
         onClick={() => setIsExpanded(!isExpanded)}
-        className="flex items-center justify-between cursor-pointer select-none group"
+        className="flex cursor-pointer select-none items-center justify-between group"
       >
         <div className="flex items-center gap-3">
           <div
@@ -80,18 +80,18 @@ export default function LiquidityPreview() {
               items-center
               justify-center
               rounded-xl
-              bg-cyan-100
-              dark:bg-cyan-500/10
+              bg-blue-50
+              dark:bg-blue-500/15
               transition-colors
-              group-hover:bg-cyan-200
-              dark:group-hover:bg-cyan-500/20
+              group-hover:bg-blue-100
+              dark:group-hover:bg-blue-500/25
             "
           >
-            <Coins size={18} className="text-cyan-600 dark:text-cyan-400" />
+            <Coins size={18} className="text-blue-600 dark:text-blue-400" />
           </div>
 
           <div>
-            <h3 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
               Liquidity Preview
             </h3>
 
@@ -108,8 +108,8 @@ export default function LiquidityPreview() {
               <span className="text-xs font-medium text-green-500">Live</span>
             </div>
           )}
-          
-          <div className="text-slate-400 group-hover:text-cyan-500 transition-colors">
+
+          <div className="text-slate-400 transition-colors group-hover:text-blue-600 dark:group-hover:text-blue-400">
             {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
           </div>
         </div>
@@ -119,22 +119,23 @@ export default function LiquidityPreview() {
       {/* COLLAPSIBLE CONTENT AREA DENGAN SCROLL */}
       {/* ===================================================== */}
       {isExpanded && (
-        <div 
+        <div
           className="
-            mt-4 
+            mt-4
+            max-h-[280px]
             animate-[fadeIn_0.2s_ease-out]
-            max-h-[280px] md:max-h-[320px] 
-            overflow-y-auto 
+            overflow-y-auto
             pb-2
-            [scrollbar-width:none] 
-            [-ms-overflow-style:none] 
+            [scrollbar-width:none]
+            [-ms-overflow-style:none]
             [&::-webkit-scrollbar]:hidden
+            md:max-h-[320px]
           "
         >
           {/* --- LOADING --- */}
           {preview.loading && (
             <div className="py-8 text-center">
-              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
+              <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-blue-600 border-t-transparent dark:border-blue-400" />
               <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
                 Calculating liquidity...
               </p>
@@ -143,7 +144,7 @@ export default function LiquidityPreview() {
 
           {/* --- EMPTY --- */}
           {!preview.loading && !preview.hasInput && (
-            <div className="rounded-2xl border border-dashed border-slate-300 py-8 text-center dark:border-white/10">
+            <div className="rounded-2xl border border-dashed border-slate-300 py-8 text-center dark:border-slate-800/60">
               <Wallet size={26} className="mx-auto mb-3 text-slate-400" />
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Enter token amounts to preview your LP position.
@@ -189,8 +190,8 @@ export default function LiquidityPreview() {
               </div>
 
               {/* LIVE POOL DATA */}
-              <div className="mt-5 rounded-2xl border border-cyan-200 bg-cyan-50 p-4 dark:border-cyan-500/20 dark:bg-cyan-500/5">
-                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-cyan-500">
+              <div className="mt-5 rounded-2xl border border-blue-500/20 bg-blue-50 p-4 dark:bg-blue-500/10">
+                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                   Live Pool Data
                 </h4>
                 <div className="space-y-2">
@@ -224,8 +225,8 @@ export default function LiquidityPreview() {
               </div>
 
               {/* DEPOSIT SUMMARY */}
-              <div className="mt-5 border-t border-slate-200 pt-5 dark:border-white/10">
-                <h4 className="mb-3 text-xs font-semibold text-cyan-500">
+              <div className="mt-5 border-t border-slate-200 pt-5 dark:border-slate-800/60">
+                <h4 className="mb-3 text-xs font-semibold text-blue-600 dark:text-blue-400">
                   Deposit Summary
                 </h4>
                 <div className="space-y-2">
@@ -254,20 +255,19 @@ export default function LiquidityPreview() {
                   mt-5
                   rounded-xl
                   border
-                  border-cyan-200
-                  bg-cyan-50
+                  border-blue-500/20
+                  bg-blue-50
                   p-3
-                  dark:border-cyan-500/20
-                  dark:bg-cyan-500/5
+                  dark:bg-blue-500/10
                 "
               >
-                <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">
+                <p className="text-xs leading-5 text-slate-600 dark:text-slate-300">
                   LP tokens, pool share, APR, TVL, reserves and network fee are
                   estimated values. Live pool statistics automatically update when
                   new blockchain data is available.
                 </p>
                 {preview.realtime && (
-                  <div className="mt-3 flex items-center justify-between border-t border-cyan-200 pt-3 text-[11px] dark:border-cyan-500/20">
+                  <div className="mt-3 flex items-center justify-between border-t border-blue-500/20 pt-3 text-[11px]">
                     <span className="text-slate-500 dark:text-slate-400">
                       Realtime Pool Sync
                     </span>
@@ -305,14 +305,16 @@ function PreviewRow({
   return (
     <div className="flex items-center justify-between rounded-lg py-1">
       <div className="flex items-center gap-2">
-        <span className="text-cyan-500">{icon}</span>
+        <span className="text-blue-600 dark:text-blue-400">{icon}</span>
         <span className="text-sm text-slate-500 dark:text-slate-400">
           {label}
         </span>
       </div>
       <span
         className={`font-semibold ${
-          highlight ? "text-cyan-500" : "text-slate-900 dark:text-white"
+          highlight
+            ? "text-blue-600 dark:text-blue-400"
+            : "text-slate-900 dark:text-white"
         }`}
       >
         {value}

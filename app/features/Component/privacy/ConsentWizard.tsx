@@ -71,7 +71,6 @@ export default function ConsentWizard({
       "
     >
       {/* Scrollable Content */}
-
       <div
         className="
           flex
@@ -91,14 +90,15 @@ export default function ConsentWizard({
       </div>
 
       {/* Footer */}
-
       <footer
         className="
           mt-4
           shrink-0
           border-t
-          border-slate-200 dark:border-slate-800
+          border-slate-200
           pt-5
+          transition-colors
+          dark:border-slate-800/60
         "
       >
         <div className="flex items-center justify-between">
@@ -109,17 +109,31 @@ export default function ConsentWizard({
             className="
               rounded-xl
               border
-              border-slate-300 dark:border-slate-700
+              border-slate-200
+              bg-white
               px-6
               py-3
               text-sm
               font-medium
-              text-slate-700 dark:text-slate-300
-              transition
-              hover:border-slate-400 dark:hover:border-slate-500
-              hover:bg-slate-100 dark:hover:bg-slate-800/60
+              text-slate-700
+              transition-all
+              hover:border-blue-500/40
+              hover:bg-blue-50/70
+              hover:text-blue-600
               disabled:cursor-not-allowed
               disabled:opacity-40
+              disabled:hover:border-slate-200
+              disabled:hover:bg-white
+              disabled:hover:text-slate-700
+              dark:border-slate-800/60
+              dark:bg-[#131823]
+              dark:text-slate-300
+              dark:hover:border-blue-500/40
+              dark:hover:bg-blue-500/15
+              dark:hover:text-blue-400
+              dark:disabled:hover:border-slate-800/60
+              dark:disabled:hover:bg-[#131823]
+              dark:disabled:hover:text-slate-300
             "
           >
             Back
@@ -132,18 +146,27 @@ export default function ConsentWizard({
               disabled={!currentCompleted}
               className="
                 rounded-xl
-                bg-cyan-500
+                bg-gradient-to-r
+                from-blue-600
+                to-blue-400
                 px-6
                 py-3
                 text-sm
                 font-semibold
                 text-white
-                shadow-lg shadow-cyan-500/20
-                transition
-                hover:bg-cyan-400
+                shadow-lg
+                shadow-blue-500/20
+                transition-all
+                duration-300
+                hover:scale-[1.02]
+                hover:shadow-blue-500/35
+                active:scale-[0.98]
                 disabled:cursor-not-allowed
                 disabled:opacity-40
                 disabled:shadow-none
+                disabled:hover:scale-100
+                dark:from-blue-500
+                dark:to-blue-400
               "
             >
               {currentCompleted
@@ -157,21 +180,27 @@ export default function ConsentWizard({
               disabled={!currentCompleted}
               className="
                 rounded-xl
-                bg-cyan-500
+                bg-gradient-to-r
+                from-blue-600
+                to-blue-400
                 px-8
                 py-3
                 text-sm
                 font-semibold
                 text-white
-                shadow-lg shadow-cyan-500/20
-                transition
-                hover:bg-cyan-400
+                shadow-lg
+                shadow-blue-500/20
+                transition-all
+                duration-300
                 hover:scale-[1.02]
-                hover:shadow-cyan-500/30
+                hover:shadow-blue-500/35
+                active:scale-[0.98]
                 disabled:cursor-not-allowed
                 disabled:opacity-40
                 disabled:shadow-none
                 disabled:hover:scale-100
+                dark:from-blue-500
+                dark:to-blue-400
               "
             >
               {currentCompleted

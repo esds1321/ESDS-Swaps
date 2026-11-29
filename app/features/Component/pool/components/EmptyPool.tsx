@@ -13,8 +13,9 @@ export default function EmptyPool() {
         rounded-3xl
         border
         border-dashed
-        border-slate-300 dark:border-white/10
-        bg-slate-50 dark:bg-slate-900/40
+        border-slate-300 dark:border-slate-800/60
+        bg-slate-50 dark:bg-[#0b0e14]/70
+        px-6
         py-24
         text-center
         transition-colors
@@ -30,12 +31,12 @@ export default function EmptyPool() {
           items-center
           justify-center
           rounded-full
-          bg-cyan-50 dark:bg-cyan-500/10
+          bg-blue-50 dark:bg-blue-500/15
           transition-colors
         "
       >
         <Database
-          className="text-cyan-600 dark:text-cyan-400 transition-colors"
+          className="text-blue-600 dark:text-blue-400 transition-colors"
           size={30}
         />
       </div>
@@ -45,8 +46,8 @@ export default function EmptyPool() {
       </h3>
 
       <p className="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400 transition-colors">
-        There are currently no liquidity pools
-        available for the selected filter.
+        There are currently no liquidity pools available for the selected
+        filter.
       </p>
     </div>
   );

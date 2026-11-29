@@ -13,11 +13,11 @@ export default function RoadmapPage() {
       className="
         min-h-screen
         bg-slate-50
-        dark:bg-[#050816]
         text-slate-900
-        dark:text-white
         transition-colors
         duration-300
+        dark:bg-[#0b0e14]
+        dark:text-white
       "
     >
       {/* Navigation */}
@@ -43,11 +43,11 @@ export default function RoadmapPage() {
         className="
           border-y
           border-slate-200
-          dark:border-white/10
           bg-slate-100/70
-          dark:bg-white/[0.02]
           transition-colors
           duration-300
+          dark:border-slate-800/60
+          dark:bg-[#131823]/60
         "
       >
         <div

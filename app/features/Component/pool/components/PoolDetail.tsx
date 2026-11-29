@@ -67,12 +67,12 @@ export default function PoolDetail({
 
   if (!selectedPool || !stats) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 text-center dark:border-white/10 dark:bg-slate-900/60">
-        <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:shadow-none sm:p-10">
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white sm:text-xl">
           Select a Liquidity Pool
         </h3>
 
-        <p className="mt-2 sm:mt-3 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 sm:mt-3 sm:text-base">
           Choose one of the pools above to see complete information.
         </p>
       </div>
@@ -80,27 +80,26 @@ export default function PoolDetail({
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 dark:border-white/10 dark:bg-slate-900/60">
-      
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:shadow-none sm:p-8">
       {/* HEADER */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
             {selectedPool.token0.symbol}/{selectedPool.token1.symbol}
           </h2>
 
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             {selectedPool.dex}
           </p>
         </div>
 
-        <div className="rounded-full bg-cyan-500/10 px-3 py-1.5 sm:px-4 sm:py-2 text-sm sm:text-base font-semibold text-cyan-400">
+        <div className="rounded-full bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400 sm:px-4 sm:py-2 sm:text-base">
           {percent(stats.apr)}
         </div>
       </div>
 
       {/* METRICS GRID - Diubah menjadi grid-cols-2 untuk mobile */}
-      <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 md:grid-cols-3">
         <Metric title="TVL" value={`$${compact(stats.tvl)}`} />
 
         <Metric title="24H Volume" value={`$${compact(stats.volume)}`} />
@@ -127,17 +126,19 @@ export default function PoolDetail({
       </div>
 
       {/* ACTION BUTTONS */}
-      <div className="mt-6 sm:mt-8 flex gap-3 sm:gap-4">
+      <div className="mt-6 flex gap-3 sm:mt-8 sm:gap-4">
         <button
+          type="button"
           onClick={onAddLiquidity}
-          className="flex-1 rounded-xl bg-cyan-600 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white transition-colors hover:bg-cyan-500"
+          className="flex-1 rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400 sm:py-3 sm:text-base"
         >
           Add Liquidity
         </button>
 
         <button
+          type="button"
           onClick={onRemoveLiquidity}
-          className="flex-1 rounded-xl border border-slate-300 py-2.5 sm:py-3 text-sm sm:text-base font-semibold transition-colors hover:bg-slate-50 dark:border-white/10 dark:hover:bg-slate-800"
+          className="flex-1 rounded-xl border border-slate-200 bg-slate-50 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-blue-500/40 hover:bg-blue-50 hover:text-blue-600 dark:border-slate-800/60 dark:bg-[#131823] dark:text-white dark:hover:border-blue-500/40 dark:hover:bg-blue-500/15 dark:hover:text-blue-400 sm:py-3 sm:text-base"
         >
           Remove Liquidity
         </button>
@@ -157,12 +158,12 @@ interface MetricProps {
 
 function Metric({ title, value }: MetricProps) {
   return (
-    <div className="overflow-hidden rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-4 dark:border-white/10">
-      <p className="truncate text-[11px] sm:text-xs text-slate-500">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition-colors dark:border-slate-800/60 dark:bg-[#131823] sm:rounded-2xl sm:p-4">
+      <p className="truncate text-[11px] text-slate-500 dark:text-slate-400 sm:text-xs">
         {title}
       </p>
 
-      <p className="mt-1 sm:mt-2 truncate text-sm sm:text-lg font-semibold text-slate-900 dark:text-white">
+      <p className="mt-1 truncate text-sm font-semibold text-slate-900 dark:text-white sm:mt-2 sm:text-lg">
         {value}
       </p>
     </div>

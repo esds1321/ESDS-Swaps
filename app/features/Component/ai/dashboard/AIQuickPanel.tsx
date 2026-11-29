@@ -40,9 +40,11 @@ export default function AIQuickPanel({
           border-slate-200
           bg-white
           shadow-sm
-
-          dark:border-slate-800
-          dark:bg-[#0B1121]
+          transition-colors
+          duration-300
+          dark:border-slate-800/60
+          dark:bg-[#0b0e14]
+          dark:shadow-none
         "
       >
         {/* ---------------------------------------------------------------- */}
@@ -58,9 +60,11 @@ export default function AIQuickPanel({
             cursor-pointer
             items-center
             justify-between
-
             px-4
             py-3
+            transition-colors
+            hover:bg-blue-50/40
+            dark:hover:bg-[#131823]/60
           "
         >
           <CreditBadge />
@@ -73,40 +77,53 @@ export default function AIQuickPanel({
                 flex
                 items-center
                 gap-2
-
                 rounded-lg
-
-                px-2
-                py-1
-
+                border
+                border-slate-200
+                bg-slate-50
+                p-1.5
                 text-sm
                 font-medium
-
                 text-slate-600
                 transition-colors
-
-                hover:bg-slate-100
-
+                hover:border-blue-500/40
+                hover:bg-blue-50
+                hover:text-blue-600
+                dark:border-slate-800/60
+                dark:bg-[#131823]
                 dark:text-slate-300
-                dark:hover:bg-slate-800
+                dark:hover:border-blue-500/40
+                dark:hover:bg-blue-500/15
+                dark:hover:text-blue-400
               "
+              aria-label="Open menu"
             >
               <Menu size={16} />
-
-              <span></span>
             </button>
 
-            {expanded ? (
-              <ChevronUp
-                size={18}
-                className="text-slate-500"
-              />
-            ) : (
-              <ChevronDown
-                size={18}
-                className="text-slate-500"
-              />
-            )}
+            <span
+              className="
+                flex
+                h-8
+                w-8
+                items-center
+                justify-center
+                rounded-lg
+                border
+                border-slate-200
+                bg-slate-50
+                text-blue-600
+                dark:border-slate-800/60
+                dark:bg-[#131823]
+                dark:text-blue-400
+              "
+            >
+              {expanded ? (
+                <ChevronUp size={18} />
+              ) : (
+                <ChevronDown size={18} />
+              )}
+            </span>
           </div>
         </div>
 
@@ -118,13 +135,12 @@ export default function AIQuickPanel({
           <div
             className="
               space-y-4
-
               border-t
               border-slate-200
-
+              bg-slate-50/60
               p-4
-
-              dark:border-slate-800
+              dark:border-slate-800/60
+              dark:bg-[#131823]/50
             "
           >
             <div>
@@ -132,7 +148,6 @@ export default function AIQuickPanel({
                 className="
                   text-sm
                   font-semibold
-
                   text-slate-900
                   dark:text-white
                 "
@@ -143,10 +158,8 @@ export default function AIQuickPanel({
               <p
                 className="
                   mt-1
-
                   text-xs
                   leading-5
-
                   text-slate-500
                   dark:text-slate-400
                 "

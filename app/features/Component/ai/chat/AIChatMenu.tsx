@@ -14,15 +14,15 @@ import {
 } from "lucide-react";
 
 interface AIChatMenuProps {
-  onRename: () =>void;
+  onRename: () => void;
 
-  onDelete: () =>void;
+  onDelete: () => void;
 
-  onPin?: () =>void;
+  onPin?: () => void;
 
-  onDuplicate?: () =>void;
+  onDuplicate?: () => void;
 
-  onExport?: () =>void;
+  onExport?: () => void;
 }
 
 interface MenuItemProps {
@@ -36,7 +36,7 @@ interface MenuItemProps {
 
   disabled?: boolean;
 
-  onClick?: () =>void;
+  onClick?: () => void;
 }
 
 export default function AIChatMenu({
@@ -68,8 +68,10 @@ export default function AIChatMenu({
         ring-1
         ring-black/5
         transition-all
-        dark:border-slate-800
-        dark:bg-slate-900
+        duration-300
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]
+        dark:ring-white/5
       "
     >
       <MenuItem
@@ -98,7 +100,7 @@ export default function AIChatMenu({
         onClick={onExport}
       />
 
-      <div className="my-2 border-t border-slate-200 dark:border-slate-800" />
+      <div className="my-2 border-t border-slate-200 dark:border-slate-800/60" />
 
       <MenuItem
         danger
@@ -137,6 +139,7 @@ function MenuItem({
       disabled={disabled}
       onClick={handleClick}
       className={`
+        group
         flex
         w-full
         items-center
@@ -159,15 +162,17 @@ function MenuItem({
               `
             : `
                 text-slate-700
-                hover:bg-slate-100
+                hover:bg-blue-50
+                hover:text-blue-600
                 dark:text-slate-300
-                dark:hover:bg-slate-800
+                dark:hover:bg-blue-500/15
+                dark:hover:text-blue-400
               `
         }
       `}
     >
       <div className="flex items-center gap-3">
-        <span className="opacity-80">
+        <span className="opacity-85">
           {icon}
         </span>
 
@@ -188,9 +193,14 @@ function MenuItem({
             text-[10px]
             font-medium
             text-slate-500
-            dark:border-slate-700
-            dark:bg-slate-800
+            transition-colors
+            group-hover:border-blue-500/30
+            group-hover:text-blue-600
+            dark:border-slate-800/60
+            dark:bg-[#131823]
             dark:text-slate-400
+            dark:group-hover:border-blue-500/30
+            dark:group-hover:text-blue-400
           "
         >
           {shortcut}

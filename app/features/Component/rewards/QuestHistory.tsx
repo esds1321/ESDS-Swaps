@@ -181,7 +181,7 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
               </div>
 
               <h2 className="text-lg font-bold tracking-tight">
-                Reward History
+                Quest History
               </h2>
             </div>
 
@@ -366,14 +366,14 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
 
             <h3 className="mt-4 text-sm font-semibold">
               {history.length === 0
-                ? "No reward history yet"
+                ? "No quest history yet"
                 : "No activities found"}
             </h3>
 
             <p className="mt-1 max-w-[240px] text-xs leading-relaxed text-muted-foreground">
               {history.length === 0
-                ? "Your verified reward transactions will appear here when you start earning XP."
-                : "There are no reward activities in this category yet."}
+                ? "Your verified quest transactions will appear here when you start earning XP."
+                : "There are no quest activities in this category yet."}
             </p>
           </div>
         )}

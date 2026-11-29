@@ -87,19 +87,20 @@ export default function RemoveLiquidityModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/60">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 p-5">
-          <h2 className="text-xl font-semibold text-white">
+        <div className="flex items-center justify-between border-b border-slate-200 p-5 dark:border-slate-800/60">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
             Remove Liquidity
           </h2>
 
           <button
+            type="button"
             onClick={onClose}
             disabled={loading} // 3. Disable close button saat loading
-            className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-800 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+            className="rounded-lg p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:bg-[#131823] dark:hover:text-white"
+            aria-label="Close modal"
           >
             <X size={20} />
           </button>
@@ -107,15 +108,14 @@ export default function RemoveLiquidityModal({
 
         {/* Body */}
         <div className="space-y-6 p-5">
-          
           {/* Slider */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm text-slate-400">
+              <span className="text-sm text-slate-500 dark:text-slate-400">
                 Remove Amount
               </span>
 
-              <span className="font-semibold text-white">
+              <span className="font-semibold text-blue-600 dark:text-blue-400">
                 {percent}%
               </span>
             </div>
@@ -127,7 +127,7 @@ export default function RemoveLiquidityModal({
               value={percent}
               disabled={loading}
               onChange={(e) => handlePercentChange(Number(e.target.value))} // 1. Trigger callback
-              className="h-2 w-full cursor-pointer accent-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-2 w-full cursor-pointer accent-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:accent-blue-400"
             />
 
             <div className="mt-4 grid grid-cols-4 gap-2">
@@ -140,8 +140,8 @@ export default function RemoveLiquidityModal({
                   onClick={() => handlePercentChange(value)} // 1. Trigger callback
                   className={
                     percent === value
-                      ? "border-cyan-500 bg-cyan-600 text-white"
-                      : ""
+                      ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700 hover:text-white dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-400"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-500/40 hover:bg-blue-50 hover:text-blue-600 dark:border-slate-800/60 dark:bg-[#131823] dark:text-slate-300 dark:hover:border-blue-500/40 dark:hover:bg-blue-500/15 dark:hover:text-blue-400"
                   }
                 >
                   {value}%
@@ -151,40 +151,40 @@ export default function RemoveLiquidityModal({
           </div>
 
           {/* LP */}
-          <div className="rounded-xl border border-slate-800 bg-slate-800/60 p-4">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823]">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-400">
+              <span className="text-sm text-slate-500 dark:text-slate-400">
                 LP Tokens Burned
               </span>
 
-              <span className="font-semibold text-white">
+              <span className="font-semibold text-slate-900 dark:text-white">
                 {withdraw.lp}
               </span>
             </div>
           </div>
 
           {/* Receive */}
-          <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-800/60 p-4">
-            <p className="text-sm text-slate-400">
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823]">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               You will receive
             </p>
 
             <div className="flex items-center justify-between">
-              <span className="font-medium text-white">
+              <span className="font-medium text-slate-900 dark:text-white">
                 {withdraw.token0}
               </span>
 
-              <span className="text-slate-400">
+              <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
                 {pool.token0.symbol}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="font-medium text-white">
+              <span className="font-medium text-slate-900 dark:text-white">
                 {withdraw.token1}
               </span>
 
-              <span className="text-slate-400">
+              <span className="text-sm font-medium text-blue-600 dark:text-blue-400">
                 {pool.token1.symbol}
               </span>
             </div>
@@ -195,7 +195,7 @@ export default function RemoveLiquidityModal({
             type="button"
             disabled={loading || lpBalance <= 0 || percent <= 0} // 6. Disable jika percent <= 0
             onClick={handleRemove}
-            className="h-12 w-full bg-cyan-600 text-base font-semibold hover:bg-cyan-500 disabled:opacity-50"
+            className="h-12 w-full bg-blue-600 text-base font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-400"
           >
             {loading ? "Removing..." : "Remove Liquidity"}
           </Button>

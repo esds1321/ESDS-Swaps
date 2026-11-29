@@ -32,26 +32,21 @@ export default function BuyCreditsButton() {
           items-center
           justify-center
           gap-2
-
           rounded-xl
-
-          bg-cyan-500
-
+          bg-blue-600
           px-5
           py-3
-
           font-semibold
           text-white
-
           shadow-lg
-
+          shadow-blue-500/20
           transition-all
-
-          hover:bg-cyan-400
+          duration-300
           hover:scale-[1.02]
-          hover:shadow-cyan-500/30
-
+          hover:bg-blue-700
           active:scale-95
+          dark:bg-blue-500
+          dark:hover:bg-blue-400
         "
       >
         <Plus size={18} />

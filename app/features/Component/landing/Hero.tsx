@@ -1,43 +1,99 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/app/features/Component/Swaps/ui/button";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-slate-50 dark:bg-[#050816] transition-colors duration-300">
-      {/* Background (Moved slightly up with content) */}
-      <div className="absolute left-1/2 top-10 h-96 w-96 -translate-x-1/2 rounded-full bg-blue-400/30 dark:bg-blue-600/20 blur-[140px]" />
-      <div className="absolute right-0 top-20 h-80 w-80 rounded-full bg-violet-400/30 dark:bg-violet-600/20 blur-[140px]" />
-      <div className="absolute bottom-0 left-0 h-80 w-80 rounded-full bg-cyan-400/30 dark:bg-cyan-500/10 blur-[140px]" />
+    <section className="relative overflow-hidden bg-slate-50 transition-colors duration-300 dark:bg-[#0b0e14]">
+      {/* Background Glow */}
+      <div className="pointer-events-none absolute left-1/2 top-10 h-96 w-96 -translate-x-1/2 rounded-full bg-blue-400/25 blur-[140px] dark:bg-blue-600/20" />
+      <div className="pointer-events-none absolute right-0 top-20 h-80 w-80 rounded-full bg-blue-300/25 blur-[140px] dark:bg-blue-500/15" />
+      <div className="pointer-events-none absolute bottom-0 left-0 h-80 w-80 rounded-full bg-sky-300/25 blur-[140px] dark:bg-blue-400/10" />
 
-      {/* PERBAIKAN: Padding top dikurangi (pt-12 dari pt-24), py dikurangi agar konten naik */}
-      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-6 pt-12 pb-24 lg:pt-16">
-        
-        {/* Gap diperkecil di mobile, normal di desktop */}
+      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-6 pb-24 pt-12 lg:pt-16">
         <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          
           {/* LEFT */}
-          <div className="flex flex-col items-center lg:items-start text-center lg:text-left">
-            {/* LOGO */}
-            {/* PERBAIKAN: Menghapus margin bottom dari container logo untuk lifting yang lebih presisi */}
-            <div className="mb-0 flex items-center">
-              <Image
-                src="logo/esdsNews.svg"
-                alt="ESDS"
-                width={500}
-                height={500} // PERBAIKAN: Nilai height ditingkatkan agar logo besar
-                className="w-[250px] sm:w-[280px] md:w-[320px] lg:w-[350px] h-auto block" // PERBAIKAN: Responsif width untuk logo besar di semua layar, h-auto untuk aspect ratio
-                priority
-              />
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            {/* LOGO: besar, sejajar kiri dengan Cross-Chain, dan beranimasi saat hover */}
+            <div className="mb-1 flex w-full items-center justify-center lg:justify-start">
+              <div className="group relative inline-flex cursor-pointer items-center justify-center rounded-3xl p-2 transition-transform duration-300 ease-out hover:-translate-y-1">
+                {/* Glow biru halus saat cursor mengarah ke logo */}
+                <div
+                  className="
+                    pointer-events-none
+                    absolute
+                    inset-2
+                    rounded-3xl
+                    bg-blue-500/0
+                    blur-2xl
+                    transition-all
+                    duration-500
+                    group-hover:scale-110
+                    group-hover:bg-blue-500/20
+                    dark:group-hover:bg-blue-400/25
+                  "
+                />
+
+                {/* Garis kilau menyapu saat hover */}
+                <span
+                  aria-hidden="true"
+                  className="
+                    pointer-events-none
+                    absolute
+                    inset-y-2
+                    -left-1/3
+                    z-10
+                    w-1/3
+                    -skew-x-12
+                    bg-gradient-to-r
+                    from-transparent
+                    via-white/35
+                    to-transparent
+                    opacity-0
+                    transition-all
+                    duration-700
+                    ease-out
+                    group-hover:left-[125%]
+                    group-hover:opacity-100
+                  "
+                />
+
+                <img
+                  src="/logo/NewESDS.png"
+                  alt="ESDS"
+                  style={{ maxWidth: "none" }}
+                  className="
+                    relative
+                    block
+                    h-auto
+                    w-[300px]
+                    shrink-0
+                    object-contain
+                    object-center
+                    brightness-0
+                    transition-all
+                    duration-300
+                    ease-out
+                    group-hover:scale-[1.05]
+                    group-hover:-rotate-1
+                    group-active:scale-[0.98]
+                    dark:brightness-100
+                    dark:group-hover:drop-shadow-[0_0_24px_rgba(96,165,250,0.45)]
+                    sm:w-[380px]
+                    md:w-[440px]
+                    lg:w-[520px]
+                    lg:object-left
+                  "
+                />
+              </div>
             </div>
 
-            {/* Ukuran teks disesuaikan, ditambahkan mt-6 untuk jarak yang rapi dari logo setelah lifting */}
-            <h1 className="mt-6 text-4xl font-black leading-tight text-slate-900 dark:text-white sm:text-5xl md:text-6xl lg:text-7xl">
+            {/* Ukuran teks disesuaikan, ditambahkan mt-4 untuk jarak yang rapi dari logo */}
+            <h1 className="mt-4 text-4xl font-black leading-tight text-slate-900 dark:text-white sm:text-5xl md:text-6xl lg:text-7xl">
               Cross-Chain
               <br />
-              <span className="bg-gradient-to-r from-blue-600 via-cyan-500 to-violet-600 dark:from-blue-400 dark:via-cyan-400 dark:to-violet-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent dark:from-blue-400 dark:to-blue-300">
                 Liquidity
               </span>
               <br />
@@ -45,32 +101,18 @@ export default function Hero() {
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg sm:leading-8">
-               ESDS Swap is a cross-chain DEX aggregator that enables you to swap assets across blockchains quickly and securely, 
-               with low fees and optimal liquidity
+              ESDS Swap is a cross-chain DEX aggregator that enables you to swap
+              assets across blockchains quickly and securely, with low fees and
+              optimal liquidity
             </p>
 
-            {/* Tombol dibuat stack (menumpuk) di layar sangat kecil, berjajar di layar besar */}
-            <div className="mt-10 flex flex-col sm:flex-row flex-wrap gap-4">
+            {/* Tombol dibuat stack di layar sangat kecil, berjajar di layar besar */}
+            <div className="mt-10 flex flex-col flex-wrap gap-4 sm:flex-row">
               <Link href="/swap" className="w-full sm:w-auto">
                 <Button
                   variant="outline"
                   size="lg"
-                  className="
-                    h-12
-                    w-full
-                    sm:w-auto
-                    px-8
-                    border-slate-300
-                    dark:border-white/20
-                    bg-transparent
-                    text-slate-900
-                    dark:text-white
-                    hover:bg-slate-900
-                    hover:text-white
-                    dark:hover:bg-white
-                    dark:hover:text-slate-900
-                    transition-colors
-                  "
+                  className="h-12 w-full border-slate-300 bg-transparent px-8 text-slate-900 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-slate-800/60 dark:text-white dark:hover:border-blue-500 dark:hover:bg-blue-500 dark:hover:text-white sm:w-auto"
                 >
                   Launch App
                 </Button>
@@ -80,22 +122,7 @@ export default function Hero() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="
-                    h-12
-                    w-full
-                    sm:w-auto
-                    px-8
-                    border-slate-300
-                    dark:border-white/20
-                    bg-transparent
-                    text-slate-900
-                    dark:text-white
-                    hover:bg-slate-900
-                    hover:text-white
-                    dark:hover:bg-white
-                    dark:hover:text-slate-900
-                    transition-colors
-                  "
+                  className="h-12 w-full border-slate-300 bg-transparent px-8 text-slate-900 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-slate-800/60 dark:text-white dark:hover:border-blue-500 dark:hover:bg-blue-500 dark:hover:text-white sm:w-auto"
                 >
                   Learn More
                 </Button>
@@ -104,8 +131,7 @@ export default function Hero() {
           </div>
 
           {/* RIGHT */}
-          {/* PERBAIKAN: 1 kolom di mobile (HP), 2 kolom mulai dari ukuran layar sm. Jarak mt diperkecil. */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 mt-6 lg:mt-0">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:mt-0">
             <StatCard title="Liquidity" value="$12.4M" />
             <StatCard title="Supported Chains" value="10+" />
             <StatCard title="Transactions" value="154K+" />
@@ -127,28 +153,30 @@ function StatCard({ title, value }: StatCardProps) {
     <div
       className="
         rounded-2xl
-        sm:rounded-3xl
         border
         border-slate-200
-        dark:border-white/10
-        bg-white/60
-        dark:bg-white/5
+        bg-white/80
         p-5
-        sm:p-8
+        shadow-sm
         backdrop-blur-xl
         transition-all
         duration-300
         hover:-translate-y-2
         hover:border-blue-500/60
-        dark:hover:border-blue-500/40
         hover:bg-white
-        dark:hover:bg-white/10
-        shadow-sm
+        dark:border-slate-800/60
+        dark:bg-[#131823]/80
         dark:shadow-none
+        dark:hover:border-blue-500/40
+        dark:hover:bg-[#131823]
+        sm:rounded-3xl
+        sm:p-8
       "
     >
-      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">{title}</p>
-      <h2 className="mt-2 sm:mt-4 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+      <p className="text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+        {title}
+      </p>
+      <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white sm:mt-4 sm:text-3xl">
         {value}
       </h2>
     </div>

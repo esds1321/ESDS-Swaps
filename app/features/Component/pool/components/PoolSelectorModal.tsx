@@ -87,8 +87,8 @@ export default function PoolSelectorModal({
         items-center
         justify-center
         bg-slate-900/40
-        backdrop-blur-sm
         p-4
+        backdrop-blur-sm
         dark:bg-black/60
       "
     >
@@ -102,14 +102,16 @@ export default function PoolSelectorModal({
           border-slate-200
           bg-white
           shadow-2xl
-          dark:border-slate-800
-          dark:bg-[#07111f]
+          transition-colors
+          duration-300
+          dark:border-slate-800/60
+          dark:bg-[#0b0e14]
         "
       >
         {/* ====================================================== */}
         {/* HEADER */}
         {/* ====================================================== */}
-        <div className="flex items-center justify-between border-b border-slate-100 p-6 dark:border-slate-800/50">
+        <div className="flex items-center justify-between border-b border-slate-200 p-6 dark:border-slate-800/60">
           <div>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
               Create Position
@@ -121,18 +123,27 @@ export default function PoolSelectorModal({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             className="
-              rounded-full
+              rounded-xl
+              border
+              border-slate-200
+              bg-slate-50
               p-2
               text-slate-500
               transition-colors
-              hover:bg-slate-100
-              hover:text-slate-900
+              hover:border-blue-500/40
+              hover:bg-blue-50
+              hover:text-blue-600
+              dark:border-slate-800/60
+              dark:bg-[#131823]
               dark:text-slate-400
-              dark:hover:bg-slate-800
-              dark:hover:text-white
+              dark:hover:border-blue-500/40
+              dark:hover:bg-blue-500/15
+              dark:hover:text-blue-400
             "
+            aria-label="Close modal"
           >
             <X size={20} />
           </button>
@@ -153,13 +164,18 @@ export default function PoolSelectorModal({
               bg-slate-50
               px-4
               py-3
-              dark:border-slate-800
-              dark:bg-slate-900/60
+              transition-all
+              focus-within:border-blue-500
+              focus-within:ring-2
+              focus-within:ring-blue-500/20
+              dark:border-slate-800/60
+              dark:bg-[#131823]
+              dark:focus-within:border-blue-400
             "
           >
             <Search
               size={18}
-              className="text-slate-400 dark:text-slate-500"
+              className="text-blue-600 dark:text-blue-400"
             />
 
             <input
@@ -192,7 +208,7 @@ export default function PoolSelectorModal({
           "
         >
           {pools.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 dark:border-slate-800 dark:text-slate-400">
+            <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 dark:border-slate-800/60 dark:text-slate-400">
               No Pool Found
             </div>
           )}

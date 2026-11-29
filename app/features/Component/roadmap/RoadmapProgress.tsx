@@ -15,22 +15,22 @@ export default function RoadmapProgress() {
       title: "Completed",
       value: "5",
       icon: CheckCircle2,
-      color: "text-emerald-600 dark:text-emerald-400",
-      bg: "bg-emerald-100 dark:bg-emerald-500/10",
+      color: "text-blue-600 dark:text-blue-400",
+      bg: "bg-blue-50 dark:bg-blue-500/15",
     },
     {
       title: "In Progress",
       value: "2",
       icon: Clock3,
-      color: "text-amber-600 dark:text-amber-400",
-      bg: "bg-amber-100 dark:bg-amber-500/10",
+      color: "text-sky-600 dark:text-sky-400",
+      bg: "bg-sky-50 dark:bg-sky-500/15",
     },
     {
       title: "Planned",
       value: "5",
       icon: Rocket,
-      color: "text-cyan-600 dark:text-cyan-400",
-      bg: "bg-cyan-100 dark:bg-cyan-500/10",
+      color: "text-indigo-600 dark:text-indigo-400",
+      bg: "bg-indigo-50 dark:bg-indigo-500/15",
     },
   ];
 
@@ -38,15 +38,15 @@ export default function RoadmapProgress() {
     <section className="space-y-12">
       {/* Header */}
       <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-emerald-600 dark:text-emerald-400 transition-colors">
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600 transition-colors dark:text-blue-400">
           Progress
         </p>
 
-        <h2 className="mt-3 text-4xl font-bold text-slate-900 dark:text-white transition-colors">
+        <h2 className="mt-3 text-4xl font-bold text-slate-900 transition-colors dark:text-white">
           Development Progress
         </h2>
 
-        <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600 dark:text-slate-400 transition-colors">
+        <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-slate-600 transition-colors dark:text-slate-400">
           ESDS Swap is continuously evolving. Our roadmap is designed to
           deliver secure infrastructure, AI-powered tools, liquidity
           solutions, and a complete decentralized trading ecosystem.
@@ -59,38 +59,41 @@ export default function RoadmapProgress() {
           rounded-3xl
           border
           border-slate-200
-          dark:border-white/10
           bg-white
-          dark:bg-white/[0.03]
           p-8
           shadow-sm
-          dark:shadow-none
           transition-all
           duration-300
+          dark:border-slate-800/60
+          dark:bg-[#131823]
+          dark:shadow-none
         "
       >
         <div className="mb-5 flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-600 dark:text-slate-400 transition-colors">
+          <span className="text-sm font-medium text-slate-600 transition-colors dark:text-slate-400">
             Overall Completion
           </span>
 
-          <span className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 transition-colors">
+          <span className="text-3xl font-bold text-blue-600 transition-colors dark:text-blue-400">
             {progress}%
           </span>
         </div>
 
         {/* Progress Bar Track */}
-        <div className="h-4 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10 transition-colors">
+        <div className="h-4 overflow-hidden rounded-full bg-slate-200 transition-colors dark:bg-slate-800/80">
           <div
             className="
               h-full
               rounded-full
               bg-gradient-to-r
-              from-emerald-500
-              via-cyan-500
-              to-blue-500
+              from-blue-600
+              via-blue-500
+              to-sky-400
               transition-all
               duration-1000
+              dark:from-blue-500
+              dark:via-blue-400
+              dark:to-sky-300
             "
             style={{
               width: `${progress}%`,
@@ -98,10 +101,10 @@ export default function RoadmapProgress() {
           />
         </div>
 
-        <div className="mt-6 flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400 transition-colors">
+        <div className="mt-6 flex items-center gap-3 text-sm text-slate-600 transition-colors dark:text-slate-400">
           <TrendingUp
             size={18}
-            className="text-emerald-600 dark:text-emerald-400 shrink-0"
+            className="shrink-0 text-blue-600 dark:text-blue-400"
           />
 
           <span>
@@ -124,18 +127,19 @@ export default function RoadmapProgress() {
                 rounded-3xl
                 border
                 border-slate-200
-                dark:border-white/10
                 bg-white
-                dark:bg-white/[0.03]
                 p-7
                 shadow-sm
-                dark:shadow-none
                 transition-all
                 duration-300
                 hover:-translate-y-1
-                hover:border-emerald-500/40
-                hover:shadow-md
-                dark:hover:shadow-none
+                hover:border-blue-500/40
+                hover:shadow-lg
+                hover:shadow-blue-500/10
+                dark:border-slate-800/60
+                dark:bg-[#131823]
+                dark:shadow-none
+                dark:hover:border-blue-500/40
               "
             >
               <div
@@ -157,11 +161,11 @@ export default function RoadmapProgress() {
                 />
               </div>
 
-              <h3 className="text-4xl font-bold text-slate-900 dark:text-white transition-colors">
+              <h3 className="text-4xl font-bold text-slate-900 transition-colors dark:text-white">
                 {item.value}
               </h3>
 
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 transition-colors">
+              <p className="mt-2 text-sm text-slate-600 transition-colors dark:text-slate-400">
                 {item.title}
               </p>
             </div>

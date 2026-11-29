@@ -43,12 +43,93 @@ const TelegramIcon = ({ className }: { className?: string }) => (
 );
 
 // --------------------------------------------------
+// LOGO COMPONENT
+// --------------------------------------------------
+
+function BrandLogo({
+  sizeClass = "h-14 sm:h-16 md:h-24 lg:h-28",
+  zoomClass = "scale-125 md:scale-150 origin-left",
+}: {
+  sizeClass?: string;
+  zoomClass?: string;
+}) {
+  return (
+    <span className="group relative inline-flex items-center justify-center rounded-xl px-1.5 py-0.5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
+      {/* Glow biru lembut saat hover */}
+      <span
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute
+          inset-0
+          rounded-xl
+          bg-blue-500/0
+          blur-xl
+          transition-all
+          duration-300
+          group-hover:scale-110
+          group-hover:bg-blue-500/20
+          dark:group-hover:bg-blue-400/25
+        "
+      />
+
+      {/* Kilau diagonal menyapu saat hover */}
+      <span
+        aria-hidden="true"
+        className="
+          pointer-events-none
+          absolute
+          inset-y-0
+          -left-1/3
+          z-10
+          w-1/3
+          -skew-x-12
+          bg-gradient-to-r
+          from-transparent
+          via-white/40
+          to-transparent
+          opacity-0
+          transition-all
+          duration-500
+          ease-out
+          group-hover:left-[125%]
+          group-hover:opacity-100
+        "
+      />
+
+      <img
+        src="/logo/NewESDS.png"
+        alt="ESDS"
+        style={{ maxWidth: "none" }}
+        className={`
+          relative
+          w-auto
+          shrink-0
+          object-contain
+          brightness-0
+          transition-all
+          duration-300
+          ease-out
+          group-hover:scale-[1.06]
+          group-hover:-rotate-1
+          group-active:scale-95
+          dark:brightness-100
+          dark:group-hover:drop-shadow-[0_0_14px_rgba(96,165,250,0.5)]
+          ${sizeClass}
+          ${zoomClass}
+        `}
+      />
+    </span>
+  );
+}
+
+// --------------------------------------------------
 // NAVIGATION
 // --------------------------------------------------
 
 const NAV_ITEMS = [
   {
-    name: "Swap",
+    name: "Swaps",
     href: "/swap",
     icon: ArrowRightLeft,
     description: "Exchange digital assets",
@@ -72,8 +153,8 @@ const NAV_ITEMS = [
     description: "Explore AI services",
   },
   {
-    name: "Rewards",
-    href: "/reward",
+    name: "Quest",
+    href: "/quest",
     icon: Award,
     description: "Earn XP and achievements",
   },
@@ -158,7 +239,7 @@ export default function Navbar() {
 
       <header
         className="
-          sticky top-0 z-50 w-full
+          sticky top-0 z-50 w-full overflow-visible
           border-b border-slate-200
           bg-white/90 backdrop-blur-xl
           transition-colors duration-300
@@ -168,15 +249,16 @@ export default function Navbar() {
       >
         <div
           className="
-            mx-auto flex h-16 w-full max-w-7xl
+            relative flex h-16 w-full
             items-center justify-between
-            gap-2 px-3
-            sm:gap-4 sm:px-5
-            md:h-20 md:px-8
+            gap-2 pl-2 pr-3
+            sm:gap-4 sm:pl-3 sm:pr-5
+            md:h-24 md:pl-4 md:pr-6
+            lg:pl-5 lg:pr-8
           "
         >
-          {/* LEFT: Mobile Menu Trigger */}
-          <div className="flex min-w-0 shrink-0 items-center gap-2 md:hidden">
+          {/* LEFT: Mobile Menu + Logo (paling kiri) */}
+          <div className="relative z-10 flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -193,17 +275,31 @@ export default function Navbar() {
                 dark:bg-[#131823] dark:text-slate-300
                 dark:hover:bg-[#1a2130]
                 sm:h-10 sm:w-10
+                md:hidden
               "
             >
               <Menu size={20} />
             </button>
+
+            <Link
+              href="/"
+              aria-label="ESDS Home"
+              className="group flex shrink-0 items-center"
+            >
+              <BrandLogo
+                sizeClass="h-12 sm:h-14 md:h-20 lg:h-24"
+                zoomClass="scale-125 md:scale-150 origin-left"
+              />
+            </Link>
           </div>
 
-          {/* CENTER: Desktop Navigation */}
+          {/* CENTER: Desktop Navigation (tepat di tengah layar) */}
           <nav
+            aria-label="Main navigation"
             className="
-              hidden flex-1 items-center justify-center
-              gap-1 px-2 md:flex lg:gap-2 lg:px-4
+              hidden items-center justify-center
+              gap-1 md:flex
+              lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:gap-2
             "
           >
             {NAV_ITEMS.map((item) => {
@@ -235,7 +331,7 @@ export default function Navbar() {
           </nav>
 
           {/* RIGHT: Social + Theme + Wallet */}
-          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
+          <div className="relative z-10 flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
             {/* Desktop Social Links */}
             <div className="mr-0.5 hidden items-center gap-1 md:flex">
               {SOCIAL_LINKS.map((social) => {
@@ -352,12 +448,17 @@ export default function Navbar() {
               dark:border-slate-800/60
             "
           >
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-blue-500" />
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                Navigation
-              </span>
-            </div>
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              aria-label="ESDS Home"
+              className="group flex items-center"
+            >
+              <BrandLogo
+                sizeClass="h-14"
+                zoomClass="scale-125 origin-left"
+              />
+            </Link>
 
             <button
               type="button"
@@ -381,9 +482,12 @@ export default function Navbar() {
 
           {/* Drawer Intro */}
           <div className="relative px-5 pb-3 pt-4">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-              Explore
-            </span>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-blue-500" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                Explore
+              </span>
+            </div>
             <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               Your gateway to decentralized finance.
             </p>

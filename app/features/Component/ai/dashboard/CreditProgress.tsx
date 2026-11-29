@@ -31,16 +31,14 @@ export default function CreditProgress() {
           flex
           items-center
           justify-between
-
           text-xs
-
           text-slate-500
           dark:text-slate-400
         "
       >
         <span>Remaining Credits</span>
 
-        <span>
+        <span className="font-medium text-blue-600 dark:text-blue-400">
           {loading ? "Loading..." : credits.toLocaleString()}
         </span>
       </div>
@@ -50,23 +48,21 @@ export default function CreditProgress() {
           h-2
           overflow-hidden
           rounded-full
-
           bg-slate-200
-          dark:bg-slate-800
+          dark:bg-[#131823]
         "
       >
         <div
           className="
             h-full
             rounded-full
-
             bg-gradient-to-r
-            from-emerald-500
-            via-cyan-500
-            to-sky-500
-
+            from-blue-600
+            to-blue-400
             transition-all
             duration-500
+            dark:from-blue-500
+            dark:to-blue-400
           "
           style={{
             width: `${percent}%`,
@@ -79,10 +75,9 @@ export default function CreditProgress() {
           mt-2
           flex
           justify-between
-
           text-[11px]
-
           text-slate-400
+          dark:text-slate-500
         "
       >
         <span>0</span>

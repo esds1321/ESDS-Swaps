@@ -60,8 +60,8 @@ export default function AIInput({
       {/* Badge Agent */}
       {currentAgent && (
         <div className="flex items-center gap-2">
-          <Bot size={14} className="text-cyan-600 dark:text-cyan-400" />
-          <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-700 dark:text-cyan-400">
+          <Bot size={14} className="text-blue-600 dark:text-blue-400" />
+          <span className="rounded-full border border-blue-600/20 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600 dark:border-blue-400/20 dark:bg-blue-500/15 dark:text-blue-400">
             {currentAgent}
           </span>
         </div>
@@ -69,7 +69,7 @@ export default function AIInput({
 
       {/* Warning Message Saat Disabled */}
       {disabled && disabledMessage && (
-        <div className="flex items-center gap-2 rounded-2xl border border-amber-500/30 dark:border-yellow-500/20 bg-amber-500/10 dark:bg-yellow-500/10 px-4 py-3 text-sm text-amber-800 dark:text-yellow-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:border-yellow-500/20 dark:bg-yellow-500/10 dark:text-yellow-300">
           <AlertCircle size={16} />
           <span>{disabledMessage}</span>
         </div>
@@ -77,12 +77,11 @@ export default function AIInput({
 
       {/* Container Input & Tombol Send */}
       <div
-       className={`flex items-end gap-3 rounded-3xl border p-3 shadow-sm dark:shadow-none transition-all duration-300 ${
+        className={`flex items-end gap-3 rounded-3xl border p-3 shadow-sm transition-all duration-300 dark:shadow-none ${
           disabled
-            ? "border-slate-200 dark:border-slate-800/50 bg-slate-50 dark:bg-[#050816] opacity-60"
-            : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1121] focus-within:border-cyan-500/60 dark:focus-within:border-cyan-500/50 focus-within:ring-2 focus-within:ring-cyan-500/20"
+            ? "border-slate-200 bg-slate-50 opacity-60 dark:border-slate-800/60 dark:bg-[#131823]"
+            : "border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:focus-within:border-blue-400"
         }`}
-
       >
         <textarea
           ref={textareaRef}
@@ -96,7 +95,7 @@ export default function AIInput({
           }
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          className="min-h-[28px] max-h-[220px] flex-1 resize-none overflow-y-auto bg-transparent text-sm leading-6 text-zinc-900 dark:text-white outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500 disabled:cursor-not-allowed disabled:opacity-70"
+          className="max-h-[220px] min-h-[28px] flex-1 resize-none overflow-y-auto bg-transparent text-sm leading-6 text-slate-900 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-70 dark:text-white dark:placeholder:text-slate-500"
         />
 
         {/* Tombol Send Disamakan Dengan Warna Tombol "New Chat" */}
@@ -104,7 +103,7 @@ export default function AIInput({
           type="button"
           onClick={handleSend}
           disabled={disabled || isThinking || value.trim().length === 0}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-white transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/30 disabled:cursor-not-allowed disabled:scale-100 disabled:opacity-30 disabled:hover:bg-cyan-500"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-500/20 transition-all duration-300 hover:scale-105 hover:bg-blue-700 disabled:cursor-not-allowed disabled:scale-100 disabled:opacity-30 disabled:hover:bg-blue-600 dark:bg-blue-500 dark:hover:bg-blue-400 dark:disabled:hover:bg-blue-500"
         >
           {isThinking ? (
             <Loader2 size={18} className="animate-spin" />
@@ -115,7 +114,7 @@ export default function AIInput({
       </div>
 
       {/* Info Footer */}
-      <div className="flex items-center justify-between px-2 text-xs text-zinc-500 dark:text-zinc-400">
+      <div className="flex items-center justify-between px-2 text-xs text-slate-500 dark:text-slate-400">
         <span>Enter to send • Shift + Enter for new line</span>
         {value.length > 0 && <span>{value.length} characters</span>}
       </div>

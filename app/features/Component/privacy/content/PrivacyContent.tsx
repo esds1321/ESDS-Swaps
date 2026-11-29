@@ -9,13 +9,14 @@ export default function PrivacyContent() {
         space-y-10
         text-[15px]
         leading-8
-        text-zinc-300
+        text-slate-600
+        transition-colors
+        dark:text-slate-300
       "
     >
       {/* Introduction */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           1. Introduction
         </h3>
 
@@ -36,9 +37,8 @@ export default function PrivacyContent() {
       </section>
 
       {/* Information */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           2. Information We Collect
         </h3>
 
@@ -48,7 +48,7 @@ export default function PrivacyContent() {
           to access the protocol.
         </p>
 
-        <ul className="mt-5 list-disc space-y-2 pl-6">
+        <ul className="mt-5 list-disc space-y-2 pl-6 marker:text-blue-600 dark:marker:text-blue-400">
           <li>Connected wallet address.</li>
           <li>Blockchain transaction hashes.</li>
           <li>Network and chain identifiers.</li>
@@ -62,9 +62,8 @@ export default function PrivacyContent() {
       </section>
 
       {/* Wallet */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           3. Wallet & Self-Custody
         </h3>
 
@@ -81,9 +80,8 @@ export default function PrivacyContent() {
       </section>
 
       {/* Blockchain */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           4. Public Blockchain Data
         </h3>
 
@@ -101,9 +99,8 @@ export default function PrivacyContent() {
       </section>
 
       {/* Cookies */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           5. Cookies & Local Storage
         </h3>
 
@@ -121,9 +118,8 @@ export default function PrivacyContent() {
       </section>
 
       {/* Security */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           6. Security
         </h3>
 
@@ -140,9 +136,8 @@ export default function PrivacyContent() {
       </section>
 
       {/* Third Parties */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           7. Third-Party Services
         </h3>
 
@@ -159,9 +154,8 @@ export default function PrivacyContent() {
       </section>
 
       {/* Changes */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           8. Changes to this Privacy Policy
         </h3>
 
@@ -177,15 +171,14 @@ export default function PrivacyContent() {
       </section>
 
       {/* Contact */}
-
-      <section className="border-t border-white/10 pt-8">
-        <h3 className="text-xl font-semibold text-white">
+      <section className="border-t border-slate-200 pt-8 transition-colors dark:border-slate-800/60">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           9. Contact
         </h3>
 
         <p className="mt-4">
           If you have questions regarding this Privacy Policy, please contact
-          the ESDS Swap development team through the project's official support
+          the ESDS Swap development team through the project&apos;s official support
           channels.
         </p>
       </section>

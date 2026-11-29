@@ -48,17 +48,17 @@ export default function PoolPage() {
   /* ==========================================================
       HOOKS
   ========================================================== */
-useLoadPools({
-  enabled: !!publicClient,
-  refreshInterval: 30000,
-});
+  useLoadPools({
+    enabled: !!publicClient,
+    refreshInterval: 30000,
+  });
 
-const {
-  executeRemove,
-  isLoading: removing,
-} = useRemoveExecution({
-  routerAddress: routerAddress ?? undefined,
-});
+  const {
+    executeRemove,
+    isLoading: removing,
+  } = useRemoveExecution({
+    routerAddress: routerAddress ?? undefined,
+  });
 
   /* ==========================================================
       HANDLERS
@@ -105,19 +105,19 @@ const {
         return;
       }
 
-await executeRemove({
-  tokenA: selectedPool.token0.address as Address,
-  tokenB: selectedPool.token1.address as Address,
+      await executeRemove({
+        tokenA: selectedPool.token0.address as Address,
+        tokenB: selectedPool.token1.address as Address,
 
-  isNativeA: selectedPool.token0.isNative,
-  isNativeB: selectedPool.token1.isNative,
+        isNativeA: selectedPool.token0.isNative,
+        isNativeB: selectedPool.token1.isNative,
 
-  lpAmount,
-  lpDecimals: 18,
+        lpAmount,
+        lpDecimals: 18,
 
-  amountAMinRaw: 0n,
-  amountBMinRaw: 0n,
-});
+        amountAMinRaw: 0n,
+        amountBMinRaw: 0n,
+      });
 
       // Tutup modal setelah selesai trigger execute
       setShowRemoveLiquidity(false);
@@ -130,24 +130,24 @@ await executeRemove({
   ========================================================== */
   return (
     <>
-      <main className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#050816] dark:text-white">
+      <main className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-[#050816] dark:text-white">
         <Navbar />
 
         <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8">
           {/* ===================================================== */}
           {/* HERO */}
           {/* ===================================================== */}
-          <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-slate-900/60">
-            <div className="absolute right-0 top-0 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl" />
+          <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:shadow-none">
+            <div className="pointer-events-none absolute right-0 top-0 h-56 w-56 rounded-full bg-blue-500/10 blur-3xl" />
 
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-cyan-100 px-4 py-2 text-sm font-medium text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-400">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
                   <Droplets size={16} />
                   Liquidity Management
                 </div>
 
-                <h1 className="text-4xl font-bold tracking-tight">
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
                   Liquidity Pools
                 </h1>
 
@@ -160,7 +160,7 @@ await executeRemove({
               <button
                 type="button"
                 onClick={handleCreatePosition}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-6 py-3 font-semibold text-white transition-all hover:bg-cyan-600 hover:shadow-lg hover:shadow-cyan-500/30"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400"
               >
                 <Plus size={18} />
                 Create Position

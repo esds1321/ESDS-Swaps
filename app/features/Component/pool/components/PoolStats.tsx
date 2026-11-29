@@ -127,61 +127,61 @@ export default function PoolStats() {
       {
         title: "Chains",
         icon: Network,
-content: (
-  <div className="flex items-center gap-2">
-    {chainIds.slice(0, 4).map((id) => (
-      <div
-        key={id}
-        className="
-          flex
-          h-8
-          w-8
-          items-center
-          justify-center
-          rounded-full
-          border
-          border-slate-200
-          bg-white
-          dark:border-slate-700
-          dark:bg-slate-800
-        "
-      >
-        <Image
-          src={getChainLogo(id)}
-          alt={`Chain ${id}`}
-          width={22}
-          height={22}
-          className="object-contain"
-        />
-      </div>
-    ))}
+        content: (
+          <div className="flex items-center gap-2">
+            {chainIds.slice(0, 4).map((id) => (
+              <div
+                key={id}
+                className="
+                  flex
+                  h-8
+                  w-8
+                  items-center
+                  justify-center
+                  rounded-full
+                  border
+                  border-slate-200
+                  bg-white
+                  dark:border-slate-800/60
+                  dark:bg-[#131823]
+                "
+              >
+                <Image
+                  src={getChainLogo(id)}
+                  alt={`Chain ${id}`}
+                  width={22}
+                  height={22}
+                  className="object-contain"
+                />
+              </div>
+            ))}
 
-    {chainIds.length > 4 && (
-      <div
-        className="
-          flex
-          h-8
-          min-w-8
-          items-center
-          justify-center
-          rounded-full
-          border
-          border-slate-200
-          bg-slate-100
-          px-2
-          text-xs
-          font-semibold
-          text-slate-600
-          dark:border-slate-700
-          dark:bg-slate-800
-          dark:text-slate-300
-        "
-      >
-        +{chainIds.length - 4}
-      </div>
-    )}
-  </div>
-),
+            {chainIds.length > 4 && (
+              <div
+                className="
+                  flex
+                  h-8
+                  min-w-8
+                  items-center
+                  justify-center
+                  rounded-full
+                  border
+                  border-slate-200
+                  bg-blue-50
+                  px-2
+                  text-xs
+                  font-semibold
+                  text-blue-600
+                  dark:border-slate-800/60
+                  dark:bg-blue-500/15
+                  dark:text-blue-400
+                "
+              >
+                +{chainIds.length - 4}
+              </div>
+            )}
+          </div>
+        ),
       },
     ];
   }, [pools, realtimePools]);
@@ -222,27 +222,29 @@ function StatCard({
         border-slate-200
         bg-white
         p-4
+        shadow-sm
         transition-all
         duration-300
         hover:-translate-y-1
-        hover:border-cyan-400
+        hover:border-blue-500/40
         hover:shadow-lg
-        dark:border-white/10
-        dark:bg-slate-900/60
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]
+        dark:shadow-none
       "
     >
       <div
         className="
           absolute
           inset-0
+          bg-gradient-to-br
+          from-blue-500/10
+          via-transparent
+          to-blue-600/10
           opacity-0
           transition-opacity
           duration-300
           group-hover:opacity-100
-          bg-gradient-to-br
-          from-cyan-500/10
-          via-transparent
-          to-blue-500/10
         "
       />
 
@@ -273,10 +275,10 @@ function StatCard({
             items-center
             justify-center
             rounded-2xl
-            bg-cyan-100
-            text-cyan-600
-            dark:bg-cyan-500/10
-            dark:text-cyan-400
+            bg-blue-50
+            text-blue-600
+            dark:bg-blue-500/15
+            dark:text-blue-400
           "
         >
           <Icon size={22} />

@@ -23,34 +23,33 @@ export default function AIChat() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
 
-
   const guard = useAIChatGuard();
   const { signMessage, isSigning } = useAISignature();
 
-const {
-  sessions,
-  activeSessionId,
-  messages,
-  input,
-  currentAgent,
-  isThinking,
+  const {
+    sessions,
+    activeSessionId,
+    messages,
+    input,
+    currentAgent,
+    isThinking,
 
-  paymentRequired,
-  closePaymentModal,
+    paymentRequired,
+    closePaymentModal,
 
-  createNewChat,
-  setActiveSessionId,
-  renameSession,
-  deleteSession,
-  duplicateSession,
-  pinSession,
-  exportSession,
+    createNewChat,
+    setActiveSessionId,
+    renameSession,
+    deleteSession,
+    duplicateSession,
+    pinSession,
+    exportSession,
 
-  setInput,
-  setCurrentAgent,
+    setInput,
+    setCurrentAgent,
 
-  handleSend,
-} = useChat();
+    handleSend,
+  } = useChat();
 
   const loading = guard.loading || isSigning || isThinking;
 
@@ -123,9 +122,9 @@ const {
         return;
       }
 
-if (guard.needsCredits) {
-  return;
-}
+      if (guard.needsCredits) {
+        return;
+      }
 
       if (!guard.canChat) return;
 
@@ -157,12 +156,15 @@ if (guard.needsCredits) {
         w-full
         overflow-hidden
         bg-white
-        dark:bg-[#0B1121]
+        transition-colors
+        duration-300
+        dark:bg-[#0b0e14]
         md:rounded-2xl
         md:border
         md:border-slate-200
-        dark:md:border-slate-800
+        dark:md:border-slate-800/60
         md:shadow-xl
+        dark:md:shadow-none
       "
     >
       {sidebarOpen && (
@@ -171,8 +173,9 @@ if (guard.needsCredits) {
             fixed
             inset-0
             z-40
-            bg-black/50
+            bg-slate-900/40
             backdrop-blur-sm
+            dark:bg-black/60
             md:hidden
           "
           onClick={closeSidebar}
@@ -189,11 +192,11 @@ if (guard.needsCredits) {
           w-[290px]
           border-r
           border-slate-200
-          dark:border-slate-800
           bg-slate-50
-          dark:bg-[#060913]
           transition-transform
           duration-300
+          dark:border-slate-800/60
+          dark:bg-[#131823]
           md:static
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
         `}
@@ -221,17 +224,18 @@ if (guard.needsCredits) {
           flex-col
           overflow-hidden
           bg-white
-          dark:bg-[#0B1121]
+          transition-colors
+          duration-300
+          dark:bg-[#0b0e14]
         "
       >
         {/* Konten Utama disusun Vertikal secara Bersih */}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          
           {/* Panel Atas */}
           <AIQuickPanel onOpenAgents={openSidebar} />
 
           {/* Hanya Ada SATU Chat Window */}
-          <div className="flex-1 min-h-0 overflow-hidden">
+          <div className="min-h-0 flex-1 overflow-hidden">
             <AIChatWindow
               messages={messages}
               input={input}
@@ -243,7 +247,6 @@ if (guard.needsCredits) {
               onSend={handleProtectedSend}
             />
           </div>
-          
         </div>
       </main>
 
@@ -253,10 +256,10 @@ if (guard.needsCredits) {
         onClose={() => setConnectModalOpen(false)}
       />
 
-<PaymentModal
-  open={paymentRequired}
-  onClose={closePaymentModal}
-/>
+      <PaymentModal
+        open={paymentRequired}
+        onClose={closePaymentModal}
+      />
     </section>
   );
 }

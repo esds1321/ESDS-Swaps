@@ -40,22 +40,21 @@ export default function ConsentTabs({
 
   return (
     <div className="flex h-full flex-col">
-
       {/* Header */}
-
-      <header className="mb-8 border-b border-white/10 pb-6">
-
-<span
-  className="
-    text-xs
-    font-semibold
-    uppercase
-    tracking-[0.25em]
-    text-cyan-400
-  "
->
-  User agreement and privacy policy
-</span>
+      <header className="mb-8 border-b border-slate-200 pb-6 transition-colors dark:border-slate-800/60">
+        <span
+          className="
+            text-xs
+            font-semibold
+            uppercase
+            tracking-[0.25em]
+            text-blue-600
+            transition-colors
+            dark:text-blue-400
+          "
+        >
+          User agreement and privacy policy
+        </span>
 
         <h2
           className="
@@ -63,7 +62,9 @@ export default function ConsentTabs({
             text-3xl
             font-bold
             tracking-tight
-            text-white
+            text-slate-900
+            transition-colors
+            dark:text-white
           "
         >
           {current.title}
@@ -75,18 +76,17 @@ export default function ConsentTabs({
             max-w-3xl
             text-sm
             leading-7
-            text-zinc-400
+            text-slate-600
+            transition-colors
+            dark:text-slate-400
           "
         >
           {current.description}
         </p>
-
       </header>
 
       {/* Content */}
-
       <div className="flex-1">
-
         {active === "privacy" && (
           <PrivacyContent />
         )}
@@ -98,9 +98,7 @@ export default function ConsentTabs({
         {active === "terms" && (
           <TermsContent />
         )}
-
       </div>
-
     </div>
   );
 }

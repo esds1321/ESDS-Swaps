@@ -32,13 +32,10 @@ const networks = [
     label: "Polygon",
     chainId: 137,
   },
-   {
+  {
     label: "Base",
-    chainId:8453
-
-   },
-   
-
+    chainId: 8453,
+  },
 ];
 
 export default function PoolFilter() {
@@ -51,7 +48,6 @@ export default function PoolFilter() {
 
   return (
     <div className="flex flex-col gap-4">
-      
       {/* --- BARIS 1: NETWORK FILTER --- */}
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <div
@@ -68,15 +64,14 @@ export default function PoolFilter() {
             text-sm
             font-medium
             text-slate-600
-
-            dark:border-white/10
-            dark:bg-slate-900/60
+            transition-colors
+            dark:border-slate-800/60
+            dark:bg-[#0b0e14]
             dark:text-slate-300
-
             md:flex
           "
         >
-          <Globe size={16} />
+          <Globe size={16} className="text-blue-600 dark:text-blue-400" />
           Network
         </div>
 
@@ -99,34 +94,33 @@ export default function PoolFilter() {
                 duration-200
                 focus:outline-none
                 focus:ring-2
-                focus:ring-cyan-500/30
+                focus:ring-blue-500/30
                 active:scale-95
 
                 ${
                   active
                     ? `
-                      border-cyan-500 
-                      bg-cyan-500 
-                      text-white 
-                      shadow-lg 
-                      shadow-cyan-500/20
+                      border-blue-600
+                      bg-blue-600
+                      text-white
+                      shadow-lg
+                      shadow-blue-500/20
+                      dark:border-blue-500
+                      dark:bg-blue-500
                     `
                     : `
-                      border-slate-200 
-                      bg-white 
-                      text-slate-700 
-                      
-                      hover:border-cyan-400 
-                      hover:bg-cyan-50 
-                      hover:text-cyan-600 
-                      
-                      dark:border-white/10 
-                      dark:bg-slate-900/60 
-                      dark:text-slate-300 
-                      
-                      dark:hover:border-cyan-500/40 
-                      dark:hover:bg-cyan-500/10 
-                      dark:hover:text-cyan-400
+                      border-slate-200
+                      bg-white
+                      text-slate-700
+                      hover:border-blue-500/40
+                      hover:bg-blue-50
+                      hover:text-blue-600
+                      dark:border-slate-800/60
+                      dark:bg-[#0b0e14]
+                      dark:text-slate-300
+                      dark:hover:border-blue-500/40
+                      dark:hover:bg-blue-500/15
+                      dark:hover:text-blue-400
                     `
                 }
               `}
@@ -138,7 +132,7 @@ export default function PoolFilter() {
       </div>
 
       {/* --- GARIS PEMBATAS (DIVIDER) --- */}
-      <hr className="w-full border-slate-200 dark:border-white/10" />
+      <hr className="w-full border-slate-200 dark:border-slate-800/60" />
 
       {/* --- BARIS 2: POOL TYPE FILTER --- */}
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
@@ -156,15 +150,17 @@ export default function PoolFilter() {
             text-sm
             font-medium
             text-slate-600
-
-            dark:border-white/10
-            dark:bg-slate-900/60
+            transition-colors
+            dark:border-slate-800/60
+            dark:bg-[#0b0e14]
             dark:text-slate-300
-
             md:flex
           "
         >
-          <SlidersHorizontal size={16} />
+          <SlidersHorizontal
+            size={16}
+            className="text-blue-600 dark:text-blue-400"
+          />
           Filters
         </div>
 
@@ -187,34 +183,33 @@ export default function PoolFilter() {
                 duration-200
                 focus:outline-none
                 focus:ring-2
-                focus:ring-cyan-500/30
+                focus:ring-blue-500/30
                 active:scale-95
 
                 ${
                   active
                     ? `
-                      border-cyan-500
-                      bg-cyan-500
+                      border-blue-600
+                      bg-blue-600
                       text-white
                       shadow-lg
-                      shadow-cyan-500/20
+                      shadow-blue-500/20
+                      dark:border-blue-500
+                      dark:bg-blue-500
                     `
                     : `
                       border-slate-200
                       bg-white
                       text-slate-700
-
-                      hover:border-cyan-400
-                      hover:bg-cyan-50
-                      hover:text-cyan-600
-
-                      dark:border-white/10
-                      dark:bg-slate-900/60
+                      hover:border-blue-500/40
+                      hover:bg-blue-50
+                      hover:text-blue-600
+                      dark:border-slate-800/60
+                      dark:bg-[#0b0e14]
                       dark:text-slate-300
-
-                      dark:hover:border-cyan-500/40
-                      dark:hover:bg-cyan-500/10
-                      dark:hover:text-cyan-400
+                      dark:hover:border-blue-500/40
+                      dark:hover:bg-blue-500/15
+                      dark:hover:text-blue-400
                     `
                 }
               `}
@@ -224,7 +219,6 @@ export default function PoolFilter() {
           );
         })}
       </div>
-      
     </div>
   );
 }

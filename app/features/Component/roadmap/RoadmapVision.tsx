@@ -44,15 +44,19 @@ export default function RoadmapVision() {
         rounded-3xl
         border
         border-slate-200
-        dark:border-white/10
         bg-gradient-to-br
-        from-cyan-500/10
-        via-blue-500/5
-        to-slate-50/50
-        dark:to-transparent
+        from-blue-500/10
+        via-sky-500/5
+        to-white
         p-10
+        shadow-sm
         transition-colors
         duration-300
+        dark:border-slate-800/60
+        dark:from-blue-500/10
+        dark:via-[#131823]
+        dark:to-[#131823]
+        dark:shadow-none
       "
     >
       {/* Header */}
@@ -67,30 +71,30 @@ export default function RoadmapVision() {
             items-center
             justify-center
             rounded-2xl
-            bg-cyan-100
-            dark:bg-cyan-500/10
+            bg-blue-50
             transition-colors
+            dark:bg-blue-500/15
           "
         >
           <Rocket
             size={32}
-            className="text-cyan-600 dark:text-cyan-400 transition-colors"
+            className="text-blue-600 transition-colors dark:text-blue-400"
           />
         </div>
 
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-600 dark:text-cyan-400 transition-colors">
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600 transition-colors dark:text-blue-400">
           Long-Term Vision
         </p>
 
-        <h2 className="mt-4 text-4xl font-bold text-slate-900 dark:text-white transition-colors">
+        <h2 className="mt-4 text-4xl font-bold text-slate-900 transition-colors dark:text-white">
           Building the Future of
-          <span className="bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent dark:from-blue-400 dark:to-blue-300">
             {" "}
             AI + DeFi
           </span>
         </h2>
 
-        <p className="mt-6 text-base leading-8 text-slate-600 dark:text-slate-400 transition-colors">
+        <p className="mt-6 text-base leading-8 text-slate-600 transition-colors dark:text-slate-400">
           ESDS Swap is more than a decentralized exchange.
           Our vision is to build a complete ecosystem that
           combines decentralized finance, artificial intelligence,
@@ -111,20 +115,19 @@ export default function RoadmapVision() {
                 rounded-2xl
                 border
                 border-slate-200
-                dark:border-white/10
                 bg-white
-                dark:bg-white/[0.03]
                 p-6
                 shadow-sm
-                dark:shadow-none
                 transition-all
                 duration-300
                 hover:-translate-y-1
-                hover:border-cyan-500/40
-                hover:bg-slate-50
-                dark:hover:bg-white/[0.05]
-                hover:shadow-md
-                dark:hover:shadow-none
+                hover:border-blue-500/40
+                hover:shadow-lg
+                hover:shadow-blue-500/10
+                dark:border-slate-800/60
+                dark:bg-[#0b0e14]/70
+                dark:shadow-none
+                dark:hover:border-blue-500/40
               "
             >
               <div
@@ -136,22 +139,22 @@ export default function RoadmapVision() {
                   items-center
                   justify-center
                   rounded-xl
-                  bg-cyan-100
-                  dark:bg-cyan-500/10
+                  bg-blue-50
                   transition-colors
+                  dark:bg-blue-500/15
                 "
               >
                 <Icon
                   size={24}
-                  className="text-cyan-600 dark:text-cyan-400 transition-colors"
+                  className="text-blue-600 transition-colors dark:text-blue-400"
                 />
               </div>
 
-              <h3 className="text-xl font-semibold text-slate-900 dark:text-white transition-colors">
+              <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
                 {vision.title}
               </h3>
 
-              <p className="mt-4 leading-7 text-slate-600 dark:text-slate-400 transition-colors">
+              <p className="mt-4 leading-7 text-slate-600 transition-colors dark:text-slate-400">
                 {vision.description}
               </p>
             </div>
@@ -165,27 +168,28 @@ export default function RoadmapVision() {
           mt-14
           rounded-2xl
           border
-          border-cyan-500/20
-          bg-cyan-50/80
-          dark:bg-cyan-500/10
+          border-blue-600/20
+          bg-blue-50/80
           p-8
           transition-colors
           duration-300
+          dark:border-blue-400/20
+          dark:bg-blue-500/10
         "
       >
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4">
             <Sparkles
               size={28}
-              className="mt-1 text-cyan-600 dark:text-cyan-400 shrink-0 transition-colors"
+              className="mt-1 shrink-0 text-blue-600 transition-colors dark:text-blue-400"
             />
 
             <div>
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white transition-colors">
+              <h3 className="text-2xl font-bold text-slate-900 transition-colors dark:text-white">
                 The Journey Has Just Begun
               </h3>
 
-              <p className="mt-3 max-w-3xl leading-7 text-slate-700 dark:text-zinc-300 transition-colors">
+              <p className="mt-3 max-w-3xl leading-7 text-slate-700 transition-colors dark:text-slate-300">
                 Every roadmap milestone brings ESDS Swap closer to
                 becoming a complete decentralized ecosystem where
                 users can trade, invest, manage digital assets,

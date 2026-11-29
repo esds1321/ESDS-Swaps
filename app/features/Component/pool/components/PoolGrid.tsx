@@ -140,9 +140,10 @@ export default function PoolGrid({
                 rounded-3xl
                 border
                 border-slate-200
-                bg-slate-100
-                dark:border-white/10
-                dark:bg-slate-900/60
+                bg-blue-50/40
+                transition-colors
+                dark:border-slate-800/60
+                dark:bg-[#0b0e14]
               "
             />
           ),
@@ -157,12 +158,23 @@ export default function PoolGrid({
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 text-center">
-        <h3 className="text-lg font-semibold text-red-500">
+      <div
+        className="
+          rounded-3xl
+          border
+          border-red-500/20
+          bg-red-50
+          p-8
+          text-center
+          transition-colors
+          dark:bg-red-500/10
+        "
+      >
+        <h3 className="text-lg font-semibold text-red-600 dark:text-red-400">
           Failed to load pools
         </h3>
 
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           {error}
         </p>
       </div>

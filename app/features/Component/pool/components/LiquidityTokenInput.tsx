@@ -51,9 +51,12 @@ export default function LiquidityTokenInput({
         border-slate-200
         bg-white
         p-5
-        transition
-        dark:border-white/10
-        dark:bg-slate-900/60
+        shadow-sm
+        transition-colors
+        duration-300
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]
+        dark:shadow-none
       "
     >
       {/* ===================================== */}
@@ -89,9 +92,11 @@ export default function LiquidityTokenInput({
             bg-transparent
             text-3xl
             font-bold
+            text-slate-900
             outline-none
             placeholder:text-slate-400
             dark:text-white
+            dark:placeholder:text-slate-500
           "
         />
 
@@ -101,8 +106,22 @@ export default function LiquidityTokenInput({
           onClick={onSelectToken}
           className="
             h-12
+            shrink-0
             rounded-xl
+            border-slate-200
+            bg-slate-50
             px-4
+            text-slate-900
+            transition-colors
+            hover:border-blue-500/40
+            hover:bg-blue-50
+            hover:text-blue-600
+            dark:border-slate-800/60
+            dark:bg-[#131823]
+            dark:text-white
+            dark:hover:border-blue-500/40
+            dark:hover:bg-blue-500/15
+            dark:hover:text-blue-400
           "
         >
           {token ? (
@@ -118,10 +137,12 @@ export default function LiquidityTokenInput({
                 className="rounded-full"
               />
 
-              <span>{token.symbol}</span>
+              <span className="font-semibold">{token.symbol}</span>
             </div>
           ) : (
-            "Select"
+            <span className="font-semibold text-blue-600 dark:text-blue-400">
+              Select
+            </span>
           )}
         </Button>
       </div>
@@ -144,6 +165,19 @@ export default function LiquidityTokenInput({
           variant="secondary"
           onClick={onMax}
           disabled={disabled}
+          className="
+            rounded-lg
+            bg-blue-50
+            px-3
+            text-xs
+            font-semibold
+            text-blue-600
+            transition-colors
+            hover:bg-blue-100
+            dark:bg-blue-500/15
+            dark:text-blue-400
+            dark:hover:bg-blue-500/25
+          "
         >
           MAX
         </Button>

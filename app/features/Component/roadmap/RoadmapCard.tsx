@@ -12,31 +12,30 @@ interface RoadmapCardProps {
   item: RoadmapQuarter;
 }
 
-// PERBAIKAN: Menambahkan konfigurasi warna untuk light dan dark mode
 const statusConfig = {
   completed: {
     label: "Completed",
     icon: CheckCircle2,
     badge:
-      "border-emerald-500/30 bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+      "border-blue-600/20 bg-blue-50 text-blue-600 dark:border-blue-400/20 dark:bg-blue-500/15 dark:text-blue-400",
     progress:
-      "from-emerald-500 to-emerald-400 dark:to-green-400",
+      "from-blue-600 to-blue-400 dark:from-blue-500 dark:to-blue-400",
   },
   progress: {
     label: "In Progress",
     icon: Clock3,
     badge:
-      "border-cyan-500/30 bg-cyan-100 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400",
+      "border-sky-600/20 bg-sky-50 text-sky-600 dark:border-sky-400/20 dark:bg-sky-500/15 dark:text-sky-400",
     progress:
-      "from-cyan-500 to-cyan-400 dark:to-sky-400",
+      "from-blue-600 via-blue-500 to-sky-400 dark:from-blue-500 dark:via-blue-400 dark:to-sky-300",
   },
   planned: {
     label: "Planned",
     icon: Circle,
     badge:
-      "border-slate-300 dark:border-zinc-600 bg-slate-100 dark:bg-zinc-800/60 text-slate-600 dark:text-zinc-300",
+      "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-800/60 dark:bg-[#131823] dark:text-slate-400",
     progress:
-      "from-slate-400 to-slate-300 dark:from-zinc-500 dark:to-zinc-400",
+      "from-slate-400 to-slate-300 dark:from-slate-600 dark:to-slate-500",
   },
 };
 
@@ -53,34 +52,33 @@ export default function RoadmapCard({
         rounded-3xl
         border
         border-slate-200
-        dark:border-white/10
         bg-white
-        dark:bg-gradient-to-br
-        dark:from-[#0B1220]
-        dark:via-[#0A101C]
-        dark:to-[#070B14]
         p-7
+        shadow-sm
         transition-all
         duration-300
         hover:-translate-y-1
-        hover:border-cyan-500/40
-        dark:hover:border-cyan-500/30
-        hover:shadow-[0_8px_30px_rgba(6,182,212,0.1)]
-        dark:hover:shadow-[0_20px_60px_rgba(0,255,255,0.08)]
+        hover:border-blue-500/40
+        hover:shadow-lg
+        hover:shadow-blue-500/10
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]
+        dark:shadow-none
+        dark:hover:border-blue-500/40
       "
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-5">
         <div>
-          <p className="text-sm font-medium uppercase tracking-[0.25em] text-cyan-600 dark:text-cyan-400 transition-colors">
+          <p className="text-sm font-medium uppercase tracking-[0.25em] text-blue-600 transition-colors dark:text-blue-400">
             {item.quarter} • {item.year}
           </p>
 
-          <h2 className="mt-3 text-2xl font-bold text-slate-900 dark:text-white transition-colors">
+          <h2 className="mt-3 text-2xl font-bold text-slate-900 transition-colors dark:text-white">
             {item.title}
           </h2>
 
-          <p className="mt-3 max-w-xl leading-7 text-slate-600 dark:text-slate-400 transition-colors">
+          <p className="mt-3 max-w-xl leading-7 text-slate-600 transition-colors dark:text-slate-400">
             {item.subtitle}
           </p>
         </div>
@@ -108,15 +106,15 @@ export default function RoadmapCard({
       {/* Progress */}
       <div className="mt-8">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm text-slate-500 dark:text-zinc-400 transition-colors">
+          <span className="text-sm text-slate-500 transition-colors dark:text-slate-400">
             Progress
           </span>
-          <span className="text-sm font-semibold text-slate-900 dark:text-white transition-colors">
+          <span className="text-sm font-semibold text-blue-600 transition-colors dark:text-blue-400">
             {item.progress}%
           </span>
         </div>
 
-        <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10 transition-colors">
+        <div className="h-2 overflow-hidden rounded-full bg-slate-200 transition-colors dark:bg-[#131823]">
           <div
             className={`
               h-full
@@ -135,7 +133,7 @@ export default function RoadmapCard({
 
       {/* Features */}
       <div className="mt-8">
-        <h3 className="mb-5 text-lg font-semibold text-slate-900 dark:text-white transition-colors">
+        <h3 className="mb-5 text-lg font-semibold text-slate-900 transition-colors dark:text-white">
           Features
         </h3>
 
@@ -149,43 +147,43 @@ export default function RoadmapCard({
                 rounded-xl
                 border
                 border-slate-200
-                dark:border-white/5
                 bg-slate-50
-                dark:bg-white/[0.02]
                 p-4
                 transition
                 duration-300
-                hover:border-cyan-500/30
-                dark:hover:border-cyan-500/20
-                hover:bg-cyan-50
-                dark:hover:bg-cyan-500/[0.04]
+                hover:border-blue-500/30
+                hover:bg-blue-50/70
+                dark:border-slate-800/60
+                dark:bg-[#131823]
+                dark:hover:border-blue-500/40
+                dark:hover:bg-blue-500/15
               "
             >
               <div className="mt-1 transition-colors">
                 {item.status === "completed" ? (
                   <CheckCircle2
                     size={18}
-                    className="text-emerald-600 dark:text-emerald-400"
+                    className="text-blue-600 dark:text-blue-400"
                   />
                 ) : item.status === "progress" ? (
                   <Clock3
                     size={18}
-                    className="text-cyan-600 dark:text-cyan-400"
+                    className="text-sky-600 dark:text-sky-400"
                   />
                 ) : (
                   <Circle
                     size={18}
-                    className="text-slate-400 dark:text-zinc-500"
+                    className="text-slate-400 dark:text-slate-500"
                   />
                 )}
               </div>
 
               <div>
-                <h4 className="font-semibold text-slate-900 dark:text-white transition-colors">
+                <h4 className="font-semibold text-slate-900 transition-colors dark:text-white">
                   {feature.title}
                 </h4>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400 transition-colors">
+                <p className="mt-2 text-sm leading-6 text-slate-600 transition-colors dark:text-slate-400">
                   {feature.description}
                 </p>
               </div>

@@ -105,8 +105,8 @@ export default function PoolSelectorCard({
         duration-200
         ${
           selected
-            ? "border-cyan-500 bg-cyan-50 shadow-lg shadow-cyan-200/50 dark:border-cyan-400 dark:bg-cyan-500/10 dark:shadow-cyan-900/20"
-            : "border-slate-200 bg-white hover:border-cyan-400 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-cyan-500/50 dark:hover:bg-slate-800/80"
+            ? "border-blue-600 bg-blue-50 shadow-lg shadow-blue-500/15 dark:border-blue-400 dark:bg-blue-500/15 dark:shadow-blue-950/30"
+            : "border-slate-200 bg-white hover:border-blue-500/40 hover:bg-blue-50/40 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:hover:border-blue-500/40 dark:hover:bg-[#131823]"
         }
       `}
     >
@@ -122,7 +122,7 @@ export default function PoolSelectorCard({
               alt={pool.token0.symbol}
               width={42}
               height={42}
-              className="rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
+              className="rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#131823]"
             />
 
             <Image
@@ -130,7 +130,7 @@ export default function PoolSelectorCard({
               alt={pool.token1.symbol}
               width={42}
               height={42}
-              className="absolute left-6 top-0 rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
+              className="absolute left-6 top-0 rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#131823]"
             />
           </div>
 
@@ -157,8 +157,8 @@ export default function PoolSelectorCard({
             group-hover:translate-x-1
             ${
               selected
-                ? "text-cyan-500 dark:text-cyan-400"
-                : "text-slate-400 group-hover:text-cyan-500 dark:text-slate-500 dark:group-hover:text-cyan-400"
+                ? "text-blue-600 dark:text-blue-400"
+                : "text-slate-400 group-hover:text-blue-600 dark:text-slate-500 dark:group-hover:text-blue-400"
             }
           `}
         />
@@ -169,9 +169,9 @@ export default function PoolSelectorCard({
       {/* ====================================================== */}
 
       <div className="mt-5 grid grid-cols-3 gap-3">
-        <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
+        <div className="rounded-xl bg-slate-100 p-3 dark:bg-[#131823]">
           <div className="mb-1 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <Droplets size={13} />
+            <Droplets size={13} className="text-blue-600 dark:text-blue-400" />
             TVL
           </div>
 
@@ -180,9 +180,9 @@ export default function PoolSelectorCard({
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
+        <div className="rounded-xl bg-slate-100 p-3 dark:bg-[#131823]">
           <div className="mb-1 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <Activity size={13} />
+            <Activity size={13} className="text-blue-600 dark:text-blue-400" />
             Volume
           </div>
 
@@ -191,12 +191,12 @@ export default function PoolSelectorCard({
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800">
+        <div className="rounded-xl bg-slate-100 p-3 dark:bg-[#131823]">
           <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">
             APR
           </div>
 
-          <p className="font-semibold text-cyan-600 dark:text-cyan-400">
+          <p className="font-semibold text-blue-600 dark:text-blue-400">
             {stats.apr.toFixed(2)}%
           </p>
         </div>

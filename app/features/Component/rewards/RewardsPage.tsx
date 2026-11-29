@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -6,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { RewardsHeader } from "./RewardsHeader";
 import { RewardsOverview } from "./RewardsOverview";
 import { RewardsLevel } from "./RewardsLevel";
-import { RewardsHistory } from "./RewardsHistory";
+import { RewardsHistory } from "./QuestHistory";
 import { RewardsLeaderboard } from "./RewardsLeaderboard";
 import { RewardsBadge } from "./RewardsBadge";
 
@@ -226,7 +225,7 @@ export default function RewardsPage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm text-slate-500 dark:text-slate-400">
-                Rewards wallet
+                Quest wallet
               </span>
 
               <span className="font-mono text-xs text-slate-800 dark:text-slate-200 sm:text-sm">
@@ -252,7 +251,7 @@ export default function RewardsPage() {
               dark:text-slate-400
             "
           >
-            Loading your rewards data...
+            Loading your quest data...
           </div>
         )}
 

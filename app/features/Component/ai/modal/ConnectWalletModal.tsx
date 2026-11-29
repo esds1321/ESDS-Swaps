@@ -41,7 +41,7 @@ export default function ConnectWalletModal({
         fixed inset-0
         z-[99999]
         flex items-center justify-center
-        bg-slate-900/40 dark:bg-[#050816]/80
+        bg-slate-900/40 dark:bg-black/60
         backdrop-blur-sm
         p-4 sm:p-5
       "
@@ -54,15 +54,16 @@ export default function ConnectWalletModal({
           overflow-hidden
           rounded-3xl
           border
-          border-slate-200 dark:border-slate-800
-          bg-white dark:bg-[#0B1121]
+          border-slate-200 dark:border-slate-800/60
+          bg-white dark:bg-[#0b0e14]
           shadow-2xl dark:shadow-none
-          transition-all
+          transition-colors duration-300
         "
       >
         {/* Glow */}
         <div
           className="
+            pointer-events-none
             absolute
             -top-20
             left-1/2
@@ -70,25 +71,30 @@ export default function ConnectWalletModal({
             w-52
             -translate-x-1/2
             rounded-full
-            bg-cyan-500/10 dark:bg-cyan-500/20
+            bg-blue-500/10 dark:bg-blue-500/15
             blur-[100px] sm:blur-[120px]
           "
         />
 
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
           className="
             absolute
             right-4 top-4 sm:right-5 sm:top-5
             z-10
-            rounded-lg
+            rounded-xl
+            border
+            border-slate-200 dark:border-slate-800/60
+            bg-slate-50 dark:bg-[#131823]
             p-2
             text-slate-500 dark:text-slate-400
-            transition
-            hover:bg-slate-100 dark:hover:bg-white/5
-            hover:text-slate-900 dark:hover:text-white
+            transition-colors
+            hover:border-blue-500/40 hover:bg-blue-50 hover:text-blue-600
+            dark:hover:border-blue-500/40 dark:hover:bg-blue-500/15 dark:hover:text-blue-400
           "
+          aria-label="Close modal"
         >
           <X size={18} />
         </button>
@@ -102,8 +108,8 @@ export default function ConnectWalletModal({
               items-center
               justify-center
               rounded-2xl sm:rounded-3xl
-              bg-cyan-500
-              shadow-lg shadow-cyan-500/20
+              bg-blue-600 dark:bg-blue-500
+              shadow-lg shadow-blue-500/20
             "
           >
             <BrainCircuit
@@ -142,6 +148,7 @@ export default function ConnectWalletModal({
           </div>
 
           <button
+            type="button"
             onClick={() => openConnectModal?.()}
             className="
               mt-6 sm:mt-10
@@ -151,16 +158,15 @@ export default function ConnectWalletModal({
               justify-center
               gap-3
               rounded-2xl
-              bg-cyan-500
+              bg-blue-600 dark:bg-blue-500
               py-3.5 sm:py-4
               text-sm sm:text-base
               font-semibold
               text-white
-              shadow-lg shadow-cyan-500/20
-              transition-all
+              shadow-lg shadow-blue-500/20
+              transition-all duration-300
               hover:scale-[1.02]
-              hover:bg-cyan-400
-              hover:shadow-cyan-500/30
+              hover:bg-blue-700 dark:hover:bg-blue-400
             "
           >
             Connect Wallet
@@ -168,21 +174,22 @@ export default function ConnectWalletModal({
           </button>
 
           <button
+            type="button"
             onClick={onClose}
             className="
               mt-3 sm:mt-4
               w-full
               rounded-2xl
               border
-              border-slate-200 dark:border-slate-800
-              bg-slate-50 dark:bg-transparent
+              border-slate-200 dark:border-slate-800/60
+              bg-slate-50 dark:bg-[#131823]
               py-3.5 sm:py-4
               text-sm
               font-medium
               text-slate-600 dark:text-slate-400
-              transition
-              hover:bg-slate-100 dark:hover:bg-white/5
-              hover:text-slate-900 dark:hover:text-white
+              transition-colors
+              hover:border-blue-500/40 hover:bg-blue-50 hover:text-blue-600
+              dark:hover:border-blue-500/40 dark:hover:bg-blue-500/15 dark:hover:text-blue-400
             "
           >
             Maybe Later
@@ -208,8 +215,8 @@ function Item({ icon, title, text }: ItemProps) {
         gap-3 sm:gap-4
         rounded-2xl
         border
-        border-slate-200 dark:border-slate-800
-        bg-slate-50 dark:bg-white/[0.02]
+        border-slate-200 dark:border-slate-800/60
+        bg-slate-50 dark:bg-[#131823]
         p-3 sm:p-4
       "
     >
@@ -222,8 +229,8 @@ function Item({ icon, title, text }: ItemProps) {
           items-center
           justify-center
           rounded-xl
-          bg-cyan-100 dark:bg-cyan-500/10
-          text-cyan-600 dark:text-cyan-400
+          bg-blue-50 dark:bg-blue-500/15
+          text-blue-600 dark:text-blue-400
         "
       >
         {icon}

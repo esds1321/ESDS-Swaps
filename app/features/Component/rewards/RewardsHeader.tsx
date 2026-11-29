@@ -21,7 +21,7 @@ export function RewardsHeader() {
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Rewards
+              Quests
             </h1>
           </div>
 
@@ -51,7 +51,7 @@ export function RewardsHeader() {
             "
           >
             <Info className="h-4 w-4 text-muted-foreground" />
-            <span>Reward Rules</span>
+            <span>Quest Rules</span>
           </button>
 
           {/* Earn XP */}

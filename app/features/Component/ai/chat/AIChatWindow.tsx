@@ -89,11 +89,11 @@ export default function AIChatWindow({
         w-full
         flex-col
         overflow-hidden
-
         bg-white
         text-slate-900
-
-        dark:bg-[#0B1121]
+        transition-colors
+        duration-300
+        dark:bg-[#0b0e14]
         dark:text-slate-200
       "
     >
@@ -102,8 +102,8 @@ export default function AIChatWindow({
       <div
         ref={containerRef}
         className="
-          flex-1
           min-h-0
+          flex-1
           overflow-y-auto
           scroll-smooth
         "
@@ -116,10 +116,8 @@ export default function AIChatWindow({
             max-w-5xl
             flex-col
             gap-5
-
             px-4
             py-5
-
             md:px-8
             md:py-8
           "
@@ -150,17 +148,15 @@ export default function AIChatWindow({
       <div
         className="
           shrink-0
-
           border-t
           border-slate-200
-          dark:border-slate-800
-
           bg-white
-          dark:bg-[#0B1121]
-
           px-3
           py-3
-
+          transition-colors
+          duration-300
+          dark:border-slate-800/60
+          dark:bg-[#0b0e14]
           md:px-8
           md:py-5
         "
@@ -203,7 +199,22 @@ function EmptyState() {
         text-center
       "
     >
-      <div className="text-5xl">
+      <div
+        className="
+          flex
+          h-20
+          w-20
+          items-center
+          justify-center
+          rounded-3xl
+          border
+          border-blue-600/20
+          bg-blue-50
+          text-5xl
+          dark:border-blue-400/20
+          dark:bg-blue-500/15
+        "
+      >
         🤖
       </div>
 
@@ -212,6 +223,8 @@ function EmptyState() {
           mt-6
           text-2xl
           font-semibold
+          text-slate-900
+          dark:text-white
         "
       >
         ESDS AI
@@ -248,21 +261,19 @@ function ThinkingBubble() {
       <div
         className="
           animate-pulse
-
           rounded-2xl
           rounded-tl-md
-
           border
-          border-slate-200
-          dark:border-slate-700
-
-          bg-slate-100
-          dark:bg-slate-800
-
+          border-blue-600/20
+          bg-blue-50
           px-4
           py-3
-
           text-sm
+          font-medium
+          text-blue-700
+          dark:border-blue-400/20
+          dark:bg-[#131823]
+          dark:text-blue-400
         "
       >
         🤖 ESDS AI is thinking...

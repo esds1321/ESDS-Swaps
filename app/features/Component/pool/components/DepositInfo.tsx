@@ -50,12 +50,15 @@ export default function DepositInfo() {
         md:rounded-3xl
         border
         border-slate-200
-        dark:border-white/10
+        dark:border-slate-800/60
         bg-white
-        dark:bg-slate-900/60
+        dark:bg-[#0b0e14]
         p-5
         md:p-6
+        shadow-sm
+        dark:shadow-none
         transition-colors
+        duration-300
       "
     >
       {/* Header */}
@@ -68,10 +71,10 @@ export default function DepositInfo() {
             items-center
             justify-center
             rounded-xl
-            bg-cyan-100
-            dark:bg-cyan-500/10
-            text-cyan-600
-            dark:text-cyan-400
+            bg-blue-50
+            dark:bg-blue-500/15
+            text-blue-600
+            dark:text-blue-400
             shrink-0
           "
         >
@@ -103,14 +106,13 @@ export default function DepositInfo() {
           mt-6
           rounded-xl
           border
-          border-cyan-200
-          dark:border-cyan-500/20
-          bg-cyan-50
-          dark:bg-cyan-500/5
+          border-blue-500/20
+          bg-blue-50
+          dark:bg-blue-500/10
           p-4
         "
       >
-        <p className="text-xs leading-6 text-slate-600 dark:text-slate-400">
+        <p className="text-xs leading-6 text-slate-600 dark:text-slate-300">
           Liquidity positions are exposed to market risk and impermanent loss.
           Always verify token amounts, slippage tolerance, and transaction fees
           before confirming the transaction.
@@ -139,11 +141,12 @@ function InfoCard({
         rounded-2xl
         border
         border-slate-200
-        dark:border-white/10
+        dark:border-slate-800/60
         bg-slate-50
-        dark:bg-white/5
+        dark:bg-[#131823]
         p-4
         transition-colors
+        duration-200
       "
     >
       <div
@@ -156,10 +159,10 @@ function InfoCard({
           items-center
           justify-center
           rounded-xl
-          bg-cyan-100
-          dark:bg-cyan-500/10
-          text-cyan-600
-          dark:text-cyan-400
+          bg-blue-50
+          dark:bg-blue-500/15
+          text-blue-600
+          dark:text-blue-400
         "
       >
         {icon}

@@ -76,7 +76,7 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
       className="
         fixed inset-0 z-[99999]
         flex items-center justify-center
-        bg-slate-900/40 dark:bg-black/70 
+        bg-slate-900/40 dark:bg-black/60
         backdrop-blur-sm
         p-4
         transition-colors
@@ -92,11 +92,12 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
           rounded-2xl sm:rounded-3xl
           border border-slate-200 dark:border-slate-800/60
           bg-white dark:bg-[#0b0e14]
-          shadow-2xl dark:shadow-black/50
+          shadow-2xl dark:shadow-none
           transition-all
         "
       >
         <button
+          type="button"
           onClick={() => {
             if (!loading) {
               setError(null);
@@ -107,14 +108,17 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
           className="
             absolute
             right-4 top-4
-            rounded-lg
+            rounded-xl
+            border border-slate-200 dark:border-slate-800/60
+            bg-slate-50 dark:bg-[#131823]
             p-2
-            text-slate-400 dark:text-slate-500
-            hover:bg-slate-100 dark:hover:bg-slate-800/80
-            hover:text-slate-700 dark:hover:text-slate-300
-            transition-all
+            text-slate-500 dark:text-slate-400
+            hover:border-blue-500/40 hover:bg-blue-50 hover:text-blue-600
+            dark:hover:border-blue-500/40 dark:hover:bg-blue-500/15 dark:hover:text-blue-400
+            transition-colors
             active:scale-95
           "
+          aria-label="Close modal"
         >
           <X size={18} />
         </button>
@@ -128,10 +132,8 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
               items-center
               justify-center
               rounded-2xl
-              bg-gradient-to-br
-              from-yellow-500
-              to-orange-500
-              shadow-lg shadow-orange-500/20
+              bg-blue-600 dark:bg-blue-500
+              shadow-lg shadow-blue-500/20
             "
           >
             <Coins
@@ -173,16 +175,16 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
             className="
               mt-5 sm:mt-6
               rounded-xl
-              border border-cyan-500/20 dark:border-cyan-500/30
-              bg-cyan-50 dark:bg-cyan-500/10
+              border border-blue-600/20 dark:border-blue-400/20
+              bg-blue-50 dark:bg-blue-500/15
               p-4
               transition-colors
             "
           >
             <div className="flex justify-between items-center text-sm">
-              <span className="text-cyan-700 dark:text-cyan-400/70 font-medium">Price   :</span>
-              
-              <div className="flex items-center gap-2 font-bold text-cyan-900 dark:text-white">
+              <span className="text-blue-700 dark:text-blue-400 font-medium">Price   :</span>
+
+              <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                 {/* Logo USDC + Base Network Badge */}
                 <div className="relative flex shrink-0 items-center justify-center">
                   <img
@@ -193,7 +195,7 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                   <img
                     src="/chains/base.svg"
                     alt="Base Network"
-                    className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-[1.5px] border-cyan-50 dark:border-[#0f172a] bg-white"
+                    className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-[1.5px] border-blue-50 dark:border-[#131823] bg-white"
                   />
                 </div>
                 <span>0.10 USDC</span>
@@ -201,8 +203,8 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
             </div>
 
             <div className="mt-2.5 flex justify-between items-center text-sm">
-              <span className="text-cyan-700 dark:text-cyan-400/70 font-medium">Credits :</span>
-              <span className="font-bold text-cyan-900 dark:text-white">+100</span>
+              <span className="text-blue-700 dark:text-blue-400 font-medium">Credits :</span>
+              <span className="font-bold text-slate-900 dark:text-white">+100</span>
             </div>
           </div>
 
@@ -242,6 +244,7 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
 
           {!isConnected ? (
             <button
+              type="button"
               disabled
               className="
                 mt-5 sm:mt-6
@@ -251,7 +254,8 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 justify-center
                 gap-2
                 rounded-xl
-                bg-slate-100 dark:bg-slate-800/50
+                border border-slate-200 dark:border-slate-800/60
+                bg-slate-100 dark:bg-[#131823]
                 py-3.5
                 font-semibold
                 text-slate-400 dark:text-slate-500
@@ -263,6 +267,7 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
             </button>
           ) : (
             <button
+              type="button"
               onClick={handlePayment}
               disabled={loading || success}
               className="
@@ -273,21 +278,20 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 justify-center
                 gap-2
                 rounded-xl
-                bg-cyan-500 dark:bg-cyan-600
+                bg-blue-600 dark:bg-blue-500
                 py-3.5
                 text-sm sm:text-base
                 font-semibold
                 text-white
-                shadow-lg shadow-cyan-500/20
+                shadow-lg shadow-blue-500/20
                 transition-all
                 duration-200
-                hover:bg-cyan-400 dark:hover:bg-cyan-500
-                hover:shadow-cyan-500/30
+                hover:bg-blue-700 dark:hover:bg-blue-400
                 active:scale-[0.98]
                 disabled:cursor-not-allowed
                 disabled:scale-100
                 disabled:opacity-60
-                disabled:hover:bg-cyan-500
+                disabled:hover:bg-blue-600 dark:disabled:hover:bg-blue-500
               "
             >
               {loading ? (
@@ -345,8 +349,8 @@ function Feature({ icon, title, description }: FeatureProps) {
           items-center
           justify-center
           rounded-lg
-          bg-amber-100 text-amber-600
-          dark:bg-yellow-500/10 dark:text-yellow-500
+          bg-blue-50 text-blue-600
+          dark:bg-blue-500/15 dark:text-blue-400
         "
       >
         {icon}

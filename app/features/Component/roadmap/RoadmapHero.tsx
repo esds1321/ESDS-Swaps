@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import {
   Rocket,
   ArrowRight,
@@ -15,19 +17,17 @@ export default function RoadmapHero() {
         overflow-hidden
         border-b
         border-slate-200
-        dark:border-white/10
         bg-slate-50
-        dark:bg-gradient-to-b
-        dark:from-[#08101D]
-        dark:via-[#070B14]
-        dark:to-[#050816]
         transition-colors
         duration-300
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]
       "
     >
       {/* Background Glow */}
       <div
         className="
+          pointer-events-none
           absolute
           left-1/2
           top-0
@@ -35,9 +35,9 @@ export default function RoadmapHero() {
           w-[420px]
           -translate-x-1/2
           rounded-full
-          bg-cyan-500/20
-          dark:bg-cyan-500/10
+          bg-blue-500/15
           blur-[120px]
+          dark:bg-blue-500/20
         "
       />
 
@@ -62,16 +62,17 @@ export default function RoadmapHero() {
             gap-2
             rounded-full
             border
-            border-cyan-500/30
-            bg-cyan-100
-            dark:bg-cyan-500/10
+            border-blue-600/20
+            bg-blue-50
             px-5
             py-2
             text-sm
             font-medium
-            text-cyan-700
-            dark:text-cyan-300
+            text-blue-600
             transition-colors
+            dark:border-blue-400/20
+            dark:bg-blue-500/15
+            dark:text-blue-400
           "
         >
           <Rocket size={18} />
@@ -87,23 +88,21 @@ export default function RoadmapHero() {
             font-black
             leading-tight
             text-slate-900
+            transition-colors
             dark:text-white
             md:text-6xl
-            transition-colors
           "
         >
           Building the Future of
           <span
             className="
               bg-gradient-to-r
-              from-cyan-600
-              via-cyan-400
-              to-blue-600
-              dark:from-emerald-400
-              dark:via-cyan-400
-              dark:to-blue-500
+              from-blue-600
+              to-blue-400
               bg-clip-text
               text-transparent
+              dark:from-blue-400
+              dark:to-blue-300
             "
           >
             {" "}
@@ -119,8 +118,8 @@ export default function RoadmapHero() {
             text-lg
             leading-8
             text-slate-600
-            dark:text-slate-400
             transition-colors
+            dark:text-slate-400
           "
         >
           Our roadmap outlines the long-term vision for
@@ -165,7 +164,7 @@ export default function RoadmapHero() {
 }
 
 interface StatCardProps {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   value: string;
 }
@@ -181,20 +180,19 @@ function StatCard({
         rounded-3xl
         border
         border-slate-200
-        dark:border-white/10
         bg-white
-        dark:bg-white/[0.03]
         p-7
         shadow-sm
-        dark:shadow-none
-        backdrop-blur
         transition-all
         duration-300
         hover:-translate-y-1
-        hover:border-cyan-500/40
-        dark:hover:border-cyan-500/30
-        hover:shadow-md
-        dark:hover:bg-white/[0.05]
+        hover:border-blue-500/40
+        hover:shadow-lg
+        hover:shadow-blue-500/10
+        dark:border-slate-800/60
+        dark:bg-[#131823]
+        dark:shadow-none
+        dark:hover:border-blue-500/40
       "
     >
       <div
@@ -206,21 +204,21 @@ function StatCard({
           items-center
           justify-center
           rounded-2xl
-          bg-cyan-100
-          dark:bg-cyan-500/10
-          text-cyan-600
-          dark:text-cyan-400
+          bg-blue-50
+          text-blue-600
           transition-colors
+          dark:bg-blue-500/15
+          dark:text-blue-400
         "
       >
         {icon}
       </div>
 
-      <p className="text-sm font-medium text-slate-600 dark:text-slate-400 transition-colors">
+      <p className="text-sm font-medium text-slate-600 transition-colors dark:text-slate-400">
         {title}
       </p>
 
-      <h3 className="mt-2 text-xl font-bold text-slate-900 dark:text-white transition-colors">
+      <h3 className="mt-2 text-xl font-bold text-slate-900 transition-colors dark:text-white">
         {value}
       </h3>
     </div>

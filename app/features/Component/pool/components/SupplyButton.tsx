@@ -191,12 +191,16 @@ export default function SupplyButton() {
           justify-center
           gap-2
           rounded-2xl
-          bg-cyan-500
+          bg-blue-600
           py-4
           font-semibold
           text-white
-          transition
-          hover:bg-cyan-400
+          shadow-lg
+          shadow-blue-500/20
+          transition-colors
+          hover:bg-blue-700
+          dark:bg-blue-500
+          dark:hover:bg-blue-400
         "
       >
         <Wallet size={18} />
@@ -216,12 +220,16 @@ export default function SupplyButton() {
         disabled
         className="
           w-full
+          cursor-not-allowed
           rounded-2xl
-          bg-slate-200
+          border
+          border-slate-200
+          bg-slate-100
           py-4
           font-semibold
           text-slate-500
-          dark:bg-slate-800
+          dark:border-slate-800/60
+          dark:bg-[#131823]
           dark:text-slate-400
         "
       >
@@ -251,8 +259,8 @@ export default function SupplyButton() {
           py-4
           font-semibold
           text-white
-          transition
-          hover:bg-amber-400
+          transition-colors
+          hover:bg-amber-600
         "
       >
         Switch Network
@@ -336,8 +344,8 @@ export default function SupplyButton() {
       disabled={disabled}
       className={`flex w-full items-center justify-center gap-2 rounded-2xl py-4 font-semibold transition-all ${
         disabled
-          ? "cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-          : "bg-cyan-500 text-white shadow-lg shadow-cyan-500/20 hover:bg-cyan-400"
+          ? "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-800/60 dark:bg-[#131823] dark:text-slate-400"
+          : "bg-blue-600 text-white shadow-lg shadow-blue-500/20 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400"
       }`}
     >
       {icon}

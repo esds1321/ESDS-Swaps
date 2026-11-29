@@ -4,7 +4,6 @@ import { useCallback, useEffect } from "react";
 import {
   Plus,
   X,
-  Network,
   Droplets,
 } from "lucide-react";
 
@@ -144,8 +143,8 @@ export default function AddLiquidityModal({
             items-center
             justify-center
             bg-black/60
-            backdrop-blur-sm
             p-4
+            backdrop-blur-sm
           "
         >
           <div
@@ -158,22 +157,22 @@ export default function AddLiquidityModal({
               border-slate-200
               bg-white
               p-6
-              sm:p-8
               text-center
-              dark:border-white/10
-              dark:bg-[#07111f]
+              dark:border-slate-800/60
+              dark:bg-[#0b0e14]
+              sm:p-8
             "
           >
             <Droplets
               size={42}
-              className="mx-auto text-cyan-500"
+              className="mx-auto text-blue-600 dark:text-blue-400"
             />
 
-            <h2 className="mt-4 text-xl font-bold">
+            <h2 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
               No Pool Selected
             </h2>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
               Please choose a liquidity pool before adding liquidity.
             </p>
 
@@ -183,10 +182,14 @@ export default function AddLiquidityModal({
                 mt-6
                 w-full
                 rounded-xl
-                bg-cyan-500
+                bg-blue-600
                 py-3
                 font-semibold
                 text-white
+                transition-colors
+                hover:bg-blue-700
+                dark:bg-blue-500
+                dark:hover:bg-blue-400
               "
             >
               Close
@@ -201,8 +204,10 @@ export default function AddLiquidityModal({
       </>
     );
   }
-const pool = selectedPool;
-const chain = getChain(pool.chainId);
+
+  const pool = selectedPool;
+  const chain = getChain(pool.chainId);
+
   /* ==========================================================
       MODAL
   ========================================================== */
@@ -221,26 +226,26 @@ const chain = getChain(pool.chainId);
           items-center
           justify-center
           bg-black/60
-          backdrop-blur-sm
           p-4
+          backdrop-blur-sm
         "
       >
         <div
           onClick={(e) => e.stopPropagation()}
           className="
+            max-h-[90vh]
             w-full
             max-w-xl
-            max-h-[90vh]
             overflow-y-auto
             rounded-3xl
             border
             border-slate-200
             bg-white
             p-4
-            sm:p-6
             shadow-2xl
-            dark:border-white/10
-            dark:bg-[#07111f]
+            dark:border-slate-800/60
+            dark:bg-[#0b0e14]
+            sm:p-6
           "
         >
           {/* HEADER */}
@@ -250,30 +255,32 @@ const chain = getChain(pool.chainId);
               <div className="flex items-center gap-2">
                 <Droplets
                   size={24}
-                  className="text-cyan-500"
+                  className="text-blue-600 dark:text-blue-400"
                 />
 
-                <h2 className="text-xl sm:text-2xl font-bold">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
                   Add Liquidity
                 </h2>
               </div>
 
-              <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:mt-2 sm:text-sm">
                 Supply liquidity and earn trading fees.
               </p>
 
-              <div className="mt-3 sm:mt-4 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
                 <span
                   className="
                     rounded-full
                     border
-                    border-cyan-500/20
-                    bg-cyan-500/10
+                    border-blue-500/20
+                    bg-blue-50
                     px-3
                     py-1
                     text-xs
                     font-semibold
-                    text-cyan-500
+                    text-blue-600
+                    dark:bg-blue-500/15
+                    dark:text-blue-400
                   "
                 >
                   {selectedPool.token0.symbol}
@@ -288,29 +295,33 @@ const chain = getChain(pool.chainId);
                     gap-1
                     rounded-full
                     border
-                    border-slate-300
+                    border-slate-200
+                    bg-slate-50
                     px-3
                     py-1
                     text-xs
-                    dark:border-white/10
+                    text-slate-700
+                    dark:border-slate-800/60
+                    dark:bg-[#131823]
+                    dark:text-slate-300
                   "
                 >
-  {chain ? (
-    <>
-      <Image
-        src={chain.logo}
-        alt={chain.name}
-        width={14}
-        height={14}
-        className="rounded-full"
-      />
+                  {chain ? (
+                    <>
+                      <Image
+                        src={chain.logo}
+                        alt={chain.name}
+                        width={14}
+                        height={14}
+                        className="rounded-full"
+                      />
 
-      <span>{chain.name}</span>
-    </>
-  ) : (
-    <span>Chain {selectedPool.chainId}</span>
-  )}
-</span>
+                      <span>{chain.name}</span>
+                    </>
+                  ) : (
+                    <span>Chain {selectedPool.chainId}</span>
+                  )}
+                </span>
               </div>
             </div>
 
@@ -318,10 +329,20 @@ const chain = getChain(pool.chainId);
               onClick={closeModal}
               className="
                 h-fit
-                rounded-full
+                rounded-xl
+                border
+                border-slate-200
+                bg-slate-50
                 p-2
+                text-slate-500
+                transition-colors
                 hover:bg-slate-100
-                dark:hover:bg-slate-800
+                hover:text-slate-900
+                dark:border-slate-800/60
+                dark:bg-[#131823]
+                dark:text-slate-400
+                dark:hover:bg-[#1a2130]
+                dark:hover:text-white
               "
             >
               <X size={20} />
@@ -330,7 +351,7 @@ const chain = getChain(pool.chainId);
 
           {/* INPUT */}
 
-          <div className="relative mt-6 sm:mt-8 flex flex-col gap-3">
+          <div className="relative mt-6 flex flex-col gap-3 sm:mt-8">
             <TokenAmountInput
               symbol={selectedPool.token0.symbol}
               logo={selectedPool.token0.logoURI}
@@ -356,14 +377,14 @@ const chain = getChain(pool.chainId);
                 rounded-full
                 border-4
                 border-white
-                bg-slate-100
-                dark:border-[#07111f]
-                dark:bg-slate-800
+                bg-blue-50
+                dark:border-[#0b0e14]
+                dark:bg-blue-500/15
               "
             >
               <Plus
                 size={18}
-                className="text-cyan-500"
+                className="text-blue-600 dark:text-blue-400"
               />
             </div>
 

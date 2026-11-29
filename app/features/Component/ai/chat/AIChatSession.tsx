@@ -110,6 +110,8 @@ export default function AIChatSession({
           group
           flex
           w-full
+          cursor-pointer
+          select-none
           items-center
           gap-3
           rounded-xl
@@ -117,17 +119,16 @@ export default function AIChatSession({
           px-3
           py-3
           text-left
-          transition-all
-          cursor-pointer
-          select-none
           outline-none
+          transition-all
+          duration-200
           focus-visible:ring-2
-          focus-visible:ring-cyan-500
+          focus-visible:ring-blue-500
 
           ${
             active
-              ? "border-cyan-500 bg-cyan-500/10"
-              : "border-slate-200 bg-white hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
+              ? "border-blue-600 bg-blue-50 text-blue-950 dark:border-blue-400 dark:bg-blue-500/15 dark:text-white"
+              : "border-slate-200 bg-white hover:border-blue-500/40 hover:bg-blue-50/50 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:hover:border-blue-500/40 dark:hover:bg-[#131823]"
           }
         `}
       >
@@ -152,30 +153,42 @@ export default function AIChatSession({
                 rounded-lg
                 border
                 border-slate-300
-                bg-transparent
+                bg-slate-50
                 px-2
                 py-1
                 text-sm
+                text-slate-900
                 outline-none
-                focus:border-cyan-500
-                dark:border-slate-700
+                focus:border-blue-500
+                focus:ring-2
+                focus:ring-blue-500/20
+                dark:border-slate-800/60
+                dark:bg-[#131823]
+                dark:text-white
+                dark:focus:border-blue-400
               "
             />
           ) : (
             <>
               <div className="flex items-center gap-2">
-                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                <p
+                  className={`truncate text-sm font-semibold ${
+                    active
+                      ? "text-blue-600 dark:text-blue-400"
+                      : "text-slate-900 dark:text-white"
+                  }`}
+                >
                   {session.title}
                 </p>
 
                 {session.pinned && (
-                  <span className="text-xs text-cyan-500">
+                  <span className="text-xs text-blue-600 dark:text-blue-400">
                     📌
                   </span>
                 )}
               </div>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {session.messages.length} messages
               </p>
             </>
@@ -196,20 +209,21 @@ export default function AIChatSession({
               items-center
               justify-center
               rounded-lg
-              transition-all
               text-slate-500
-              hover:bg-slate-200
-              hover:text-slate-900
+              transition-all
+              hover:bg-blue-50
+              hover:text-blue-600
               dark:text-slate-400
-              dark:hover:bg-slate-800
-              dark:hover:text-white
+              dark:hover:bg-blue-500/15
+              dark:hover:text-blue-400
 
               ${
                 menuOpen
-                  ? "bg-slate-200 dark:bg-slate-700 opacity-100"
+                  ? "bg-blue-50 text-blue-600 opacity-100 dark:bg-blue-500/15 dark:text-blue-400"
                   : "opacity-100 md:opacity-0 md:group-hover:opacity-100"
               }
             `}
+            aria-label="Session options"
           >
             ⋮
           </button>

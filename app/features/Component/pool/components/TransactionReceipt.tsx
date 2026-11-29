@@ -40,8 +40,10 @@ export default function TransactionReceipt() {
         flex
         items-center
         justify-center
-        bg-black/60
+        bg-slate-900/40
+        p-4
         backdrop-blur-sm
+        dark:bg-black/60
       "
     >
       <div
@@ -54,45 +56,59 @@ export default function TransactionReceipt() {
           bg-white
           p-6
           shadow-2xl
-          dark:border-white/10
-          dark:bg-[#07111f]
+          transition-colors
+          duration-300
+          dark:border-slate-800/60
+          dark:bg-[#0b0e14]
         "
       >
         {/* HEADER */}
 
         <div className="flex items-center justify-between">
-
-          <h2 className="text-xl font-bold">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
             Transaction
           </h2>
 
           <button
+            type="button"
             onClick={() =>
               setReceiptOpen(false)
             }
             className="
-              rounded-full
+              rounded-xl
+              border
+              border-slate-200
+              bg-slate-50
               p-2
-              hover:bg-slate-100
-              dark:hover:bg-slate-800
+              text-slate-500
+              transition-colors
+              hover:border-blue-500/40
+              hover:bg-blue-50
+              hover:text-blue-600
+              dark:border-slate-800/60
+              dark:bg-[#131823]
+              dark:text-slate-400
+              dark:hover:border-blue-500/40
+              dark:hover:bg-blue-500/15
+              dark:hover:text-blue-400
             "
+            aria-label="Close receipt"
           >
             <X size={18} />
           </button>
-
         </div>
 
         {/* STATUS */}
 
         <div className="mt-8 flex flex-col items-center">
-
           {status === "pending" ||
           status === "confirming" ? (
             <Loader2
               size={60}
               className="
                 animate-spin
-                text-cyan-500
+                text-blue-600
+                dark:text-blue-400
               "
             />
           ) : (
@@ -104,8 +120,7 @@ export default function TransactionReceipt() {
             />
           )}
 
-          <div className="mt-4 text-lg font-semibold">
-
+          <div className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">
             {status === "pending" &&
               "Waiting Wallet"}
 
@@ -118,48 +133,36 @@ export default function TransactionReceipt() {
 
             {status === "failed" &&
               "Transaction Failed"}
-
           </div>
-
         </div>
 
         {/* INFO */}
 
-        <div className="mt-8 space-y-3">
-
-          <div className="flex justify-between">
-
-            <span className="text-slate-500">
+        <div className="mt-8 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823]">
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-500 dark:text-slate-400">
               Pair
             </span>
 
-            <span className="font-medium">
-
+            <span className="font-semibold text-slate-900 dark:text-white">
               {selectedPool?.token0.symbol}
               {" / "}
               {selectedPool?.token1.symbol}
-
             </span>
-
           </div>
 
-          <div className="flex justify-between">
-
-            <span className="text-slate-500">
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-500 dark:text-slate-400">
               Network
             </span>
 
-            <span className="font-medium">
-
+            <span className="font-semibold text-slate-900 dark:text-white">
               {selectedPool?.chainId}
-
             </span>
-
           </div>
 
-          <div className="flex justify-between gap-4">
-
-            <span className="text-slate-500">
+          <div className="flex justify-between gap-4 text-sm">
+            <span className="text-slate-500 dark:text-slate-400">
               Tx
             </span>
 
@@ -169,66 +172,74 @@ export default function TransactionReceipt() {
                 truncate
                 font-mono
                 text-xs
+                text-slate-700
+                dark:text-slate-300
               "
             >
               {txHash}
             </span>
-
           </div>
-
         </div>
 
         {/* EXPLORER */}
 
         {explorerLink && (
-
           <a
             href={explorerLink}
             target="_blank"
             rel="noreferrer"
             className="
-              mt-8
+              mt-6
               flex
               items-center
               justify-center
               gap-2
               rounded-2xl
               border
-              border-cyan-500
+              border-blue-600/30
+              bg-blue-50
               py-3
-              text-cyan-500
-              transition
-              hover:bg-cyan-500/10
+              font-semibold
+              text-blue-600
+              transition-colors
+              hover:bg-blue-100
+              dark:border-blue-400/30
+              dark:bg-blue-500/15
+              dark:text-blue-400
+              dark:hover:bg-blue-500/25
             "
           >
             <ExternalLink size={18} />
 
             View on Explorer
-
           </a>
-
         )}
 
         {/* CLOSE */}
 
         <button
+          type="button"
           onClick={() =>
             setReceiptOpen(false)
           }
           className="
-            mt-4
+            mt-3
             w-full
             rounded-2xl
-            bg-cyan-500
+            bg-blue-600
             py-3
             font-semibold
             text-white
-            hover:bg-cyan-400
+            shadow-lg
+            shadow-blue-500/20
+            transition-colors
+            hover:bg-blue-700
+            dark:bg-blue-500
+            dark:hover:bg-blue-400
           "
         >
           Close
         </button>
-
       </div>
     </div>
   );

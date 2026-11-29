@@ -87,19 +87,23 @@ function PoolPosition({
           border-slate-200
           bg-white
           p-8
-          dark:border-white/10
-          dark:bg-slate-900/60
+          shadow-sm
+          transition-colors
+          duration-300
+          dark:border-slate-800/60
+          dark:bg-[#0b0e14]
+          dark:shadow-none
         "
       >
         <div className="flex flex-col items-center justify-center py-10 text-center">
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-cyan-500/10">
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-500/15">
             <Wallet
               size={30}
-              className="text-cyan-500"
+              className="text-blue-600 dark:text-blue-400"
             />
           </div>
 
-          <h2 className="text-xl font-semibold">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
             No Pool Selected
           </h2>
 
@@ -122,10 +126,15 @@ function PoolPosition({
         className="
           rounded-3xl
           border
-          border-cyan-500/20
+          border-slate-200
           bg-white
           p-6
-          dark:bg-slate-900/60
+          shadow-sm
+          transition-colors
+          duration-300
+          dark:border-slate-800/60
+          dark:bg-[#0b0e14]
+          dark:shadow-none
         "
       >
         <PositionHeader
@@ -146,15 +155,15 @@ function PoolPosition({
             border-slate-300
             p-8
             text-center
-            dark:border-white/10
+            dark:border-slate-800/60
           "
         >
           <Wallet
-            className="mx-auto mb-4 text-cyan-500"
+            className="mx-auto mb-4 text-blue-600 dark:text-blue-400"
             size={30}
           />
 
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-slate-900 dark:text-white">
             No Liquidity Found
           </h3>
 
@@ -170,12 +179,14 @@ function PoolPosition({
               mt-6
               w-full
               rounded-xl
-              bg-cyan-500
+              bg-blue-600
               py-3
               font-semibold
               text-white
-              transition
-              hover:bg-cyan-400
+              transition-colors
+              hover:bg-blue-700
+              dark:bg-blue-500
+              dark:hover:bg-blue-400
             "
           >
             Add Liquidity
@@ -187,162 +198,166 @@ function PoolPosition({
 
   /* ========================================================
       HAS POSITION
-      (lanjut Bagian 2)
   ======================================================== */
 
-return (
-  <div
-    className="
-      rounded-3xl
-      border
-      border-cyan-500/20
-      bg-white
-      p-6
-      dark:bg-slate-900/60
-    "
-  >
-    <PositionHeader
-      token0={selectedPool.token0.symbol}
-      token1={selectedPool.token1.symbol}
-    />
-
-    {/* =========================
-        POSITION INFO
-    ========================= */}
-
-    <div className="mt-6 space-y-3">
-
-      <Row
-        icon={<Droplets size={16} />}
-        label="Liquidity"
-        value={formatCurrency(
-          position.liquidity,
-        )}
+  return (
+    <div
+      className="
+        rounded-3xl
+        border
+        border-slate-200
+        bg-white
+        p-6
+        shadow-sm
+        transition-colors
+        duration-300
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]
+        dark:shadow-none
+      "
+    >
+      <PositionHeader
+        token0={selectedPool.token0.symbol}
+        token1={selectedPool.token1.symbol}
       />
 
-      <Row
-        icon={<Coins size={16} />}
-        label="LP Balance"
-        value={formatNumber(
-          position.lpBalance,
-        )}
-      />
+      {/* =========================
+          POSITION INFO
+      ========================= */}
 
-      <Row
-        icon={<Coins size={16} />}
-        label={selectedPool.token0.symbol}
-        value={formatNumber(
-          position.token0Amount,
-        )}
-      />
-
-      <Row
-        icon={<Coins size={16} />}
-        label={selectedPool.token1.symbol}
-        value={formatNumber(
-          position.token1Amount,
-        )}
-      />
-
-      <Row
-        icon={<Percent size={16} />}
-        label="Pool Share"
-        value={`${share.toFixed(6)}%`}
-      />
-
-      <Row
-        icon={<TrendingUp size={16} />}
-        label="Fees Earned"
-        value={formatCurrency(
-          position.feesEarned,
-        )}
-      />
-
-    </div>
-
-    {/* =========================
-        SHARE BAR
-    ========================= */}
-
-    <div className="mt-8">
-
-      <div className="mb-2 flex justify-between text-sm">
-
-        <span className="text-slate-500">
-          Pool Ownership
-        </span>
-
-        <span className="font-medium">
-          {share.toFixed(6)}%
-        </span>
-
-      </div>
-
-      <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-
-        <div
-          className="
-            h-full
-            rounded-full
-            bg-cyan-500
-            transition-all
-            duration-500
-          "
-          style={{
-            width: `${share}%`,
-          }}
+      <div className="mt-6 space-y-3">
+        <Row
+          icon={<Droplets size={16} />}
+          label="Liquidity"
+          value={formatCurrency(
+            position.liquidity,
+          )}
         />
 
+        <Row
+          icon={<Coins size={16} />}
+          label="LP Balance"
+          value={formatNumber(
+            position.lpBalance,
+          )}
+        />
+
+        <Row
+          icon={<Coins size={16} />}
+          label={selectedPool.token0.symbol}
+          value={formatNumber(
+            position.token0Amount,
+          )}
+        />
+
+        <Row
+          icon={<Coins size={16} />}
+          label={selectedPool.token1.symbol}
+          value={formatNumber(
+            position.token1Amount,
+          )}
+        />
+
+        <Row
+          icon={<Percent size={16} />}
+          label="Pool Share"
+          value={`${share.toFixed(6)}%`}
+        />
+
+        <Row
+          icon={<TrendingUp size={16} />}
+          label="Fees Earned"
+          value={formatCurrency(
+            position.feesEarned,
+          )}
+        />
       </div>
 
+      {/* =========================
+          SHARE BAR
+      ========================= */}
+
+      <div className="mt-8">
+        <div className="mb-2 flex justify-between text-sm">
+          <span className="text-slate-500 dark:text-slate-400">
+            Pool Ownership
+          </span>
+
+          <span className="font-medium text-slate-900 dark:text-white">
+            {share.toFixed(6)}%
+          </span>
+        </div>
+
+        <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div
+            className="
+              h-full
+              rounded-full
+              bg-blue-600
+              transition-all
+              duration-500
+              dark:bg-blue-400
+            "
+            style={{
+              width: `${share}%`,
+            }}
+          />
+        </div>
+      </div>
+
+      {/* =========================
+          ACTIONS
+      ========================= */}
+
+      <div className="mt-8 flex gap-3">
+        <button
+          type="button"
+          onClick={onAddLiquidity}
+          className="
+            flex-1
+            rounded-xl
+            bg-blue-600
+            py-3
+            font-semibold
+            text-white
+            transition-colors
+            hover:bg-blue-700
+            dark:bg-blue-500
+            dark:hover:bg-blue-400
+          "
+        >
+          Add
+        </button>
+
+        <button
+          type="button"
+          onClick={onRemoveLiquidity}
+          className="
+            flex-1
+            rounded-xl
+            border
+            border-slate-200
+            bg-slate-50
+            py-3
+            font-semibold
+            text-slate-700
+            transition-colors
+            hover:border-blue-500/40
+            hover:bg-blue-50
+            hover:text-blue-600
+            dark:border-slate-800/60
+            dark:bg-[#131823]
+            dark:text-white
+            dark:hover:border-blue-500/40
+            dark:hover:bg-blue-500/15
+            dark:hover:text-blue-400
+          "
+        >
+          Remove
+        </button>
+      </div>
     </div>
-
-    {/* =========================
-        ACTIONS
-    ========================= */}
-
-    <div className="mt-8 flex gap-3">
-
-      <button
-        type="button"
-        onClick={onAddLiquidity}
-        className="
-          flex-1
-          rounded-xl
-          bg-cyan-500
-          py-3
-          font-semibold
-          text-white
-          transition
-          hover:bg-cyan-400
-        "
-      >
-        Add
-      </button>
-
-      <button
-        type="button"
-        onClick={onRemoveLiquidity}
-        className="
-          flex-1
-          rounded-xl
-          border
-          border-slate-300
-          py-3
-          font-semibold
-          transition
-          hover:bg-slate-100
-          dark:border-white/10
-          dark:hover:bg-slate-800
-        "
-      >
-        Remove
-      </button>
-
-    </div>
-
-  </div>
-);
+  );
 }
 
 /* ============================================================
@@ -372,34 +387,27 @@ function Row({
         bg-slate-100
         px-4
         py-3
-        dark:bg-slate-800/40
+        transition-colors
+        dark:bg-[#131823]
       "
     >
       <div className="flex items-center gap-3">
-
-        <div className="text-cyan-500">
+        <div className="text-blue-600 dark:text-blue-400">
           {icon}
         </div>
 
-        <span className="text-sm">
+        <span className="text-sm text-slate-700 dark:text-slate-300">
           {label}
         </span>
-
       </div>
 
       <span className="font-semibold text-slate-900 dark:text-white">
         {value}
       </span>
-
     </div>
   );
 }
 
-/* ============================================================
-   EXPORT
-============================================================ */
-
-export default memo(PoolPosition);
 /* ============================================================
    HEADER
 ============================================================ */
@@ -424,24 +432,31 @@ function PositionHeader({
           items-center
           justify-center
           rounded-xl
-          bg-cyan-500/10
+          bg-blue-50
+          dark:bg-blue-500/15
         "
       >
         <Wallet
           size={22}
-          className="text-cyan-500"
+          className="text-blue-600 dark:text-blue-400"
         />
       </div>
 
       <div>
-        <h2 className="text-lg font-bold">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
           Your Position
         </h2>
 
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           {token0} / {token1}
         </p>
       </div>
     </div>
   );
 }
+
+/* ============================================================
+   EXPORT
+============================================================ */
+
+export default memo(PoolPosition);

@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { 
-  ArrowUpRight, 
-  Menu, 
-  X, 
-  Home, 
-  Map, 
-  BookOpen 
+import {
+  ArrowUpRight,
+  Menu,
+  X,
+  Home,
+  Map,
+  BookOpen,
 } from "lucide-react";
 import {
   FaDiscord,
@@ -28,17 +28,16 @@ export default function LandingNavbar() {
         z-50
         w-full
         border-b
-        border-slate-200/80
-        dark:border-white/10
-        bg-white/80
-        dark:bg-[#050816]/80
+        border-slate-200
+        bg-white/85
         backdrop-blur-md
         transition-colors
         duration-300
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]/85
       "
     >
       <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between px-6 py-4 md:px-12 md:py-5 lg:px-16">
-        
         {/* Placeholder kosong untuk menyeimbangkan sisi kiri agar menu benar-benar di tengah */}
         <div className="hidden md:block md:w-48"></div>
 
@@ -46,52 +45,75 @@ export default function LandingNavbar() {
         <nav className="hidden items-center gap-10 md:flex">
           <Link
             href="/"
-            className="group flex items-center gap-2 text-base font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            className="group flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
           >
-            <Home size={18} className="transition-transform group-hover:-translate-y-0.5" />
+            <Home
+              size={18}
+              className="transition-transform group-hover:-translate-y-0.5"
+            />
             <span>Home</span>
           </Link>
           <Link
             href="/roadmap"
-            className="group flex items-center gap-2 text-base font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            className="group flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
           >
-            <Map size={18} className="transition-transform group-hover:-translate-y-0.5" />
             <span>Roadmap</span>
           </Link>
           <Link
             href="https://snowy-spider-404.notion.site/ESDS-Swaps-3a65097b447980f2a240cf898bd51e62"
             target="_blank"
-            className="group flex items-center gap-2 text-base font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            className="group flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
           >
-            <BookOpen size={18} className="transition-transform group-hover:-translate-y-0.5" />
+            <BookOpen
+              size={18}
+              className="transition-transform group-hover:-translate-y-0.5"
+            />
             <span>Docs</span>
           </Link>
 
           <Link
             href="https://snowy-spider-404.notion.site/API-3a65097b447980b596f8f8c56e6da0ae"
             target="_blank"
-            className="group flex items-center gap-2 text-base font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            className="group flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
           >
-            <BookOpen size={18} className="transition-transform group-hover:-translate-y-0.5" />
+            <BookOpen
+              size={18}
+              className="transition-transform group-hover:-translate-y-0.5"
+            />
             <span>Developers</span>
           </Link>
         </nav>
 
         {/* Social Icons & Action Button - Desktop */}
         <div className="hidden items-center gap-6 md:flex">
-          
           {/* Social Links */}
           <div className="flex items-center gap-4 text-slate-500 dark:text-slate-400">
-            <Link href="https://twitter.com/esds1321" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+            <Link
+              href="https://twitter.com/esds1321"
+              target="_blank"
+              className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+            >
               <FaXTwitter size={20} />
             </Link>
-            <Link href="https://discord.com" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+            <Link
+              href="https://discord.com"
+              target="_blank"
+              className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+            >
               <FaDiscord size={20} />
             </Link>
-            <Link href="https://telegram.org" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+            <Link
+              href="https://telegram.org"
+              target="_blank"
+              className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+            >
               <FaTelegram size={20} />
             </Link>
-            <Link href="https://github.com" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+            <Link
+              href="https://github.com"
+              target="_blank"
+              className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+            >
               <FaGithub size={20} />
             </Link>
           </div>
@@ -107,20 +129,22 @@ export default function LandingNavbar() {
               overflow-hidden
               rounded-xl
               bg-gradient-to-r
-              from-cyan-500
-              to-blue-600
+              from-blue-600
+              to-blue-400
               px-6
               py-3
               text-base
               font-semibold
               text-white
               shadow-lg
-              shadow-cyan-500/25
+              shadow-blue-500/20
               transition-all
               duration-300
               hover:scale-[1.02]
-              hover:shadow-cyan-500/40
+              hover:shadow-blue-500/35
               active:scale-[0.98]
+              dark:from-blue-500
+              dark:to-blue-400
             "
           >
             <span>Get Started</span>
@@ -134,7 +158,7 @@ export default function LandingNavbar() {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="rounded-lg p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 md:hidden transition-colors"
+          className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#131823] md:hidden"
           aria-label="Toggle Menu"
         >
           {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
@@ -143,14 +167,13 @@ export default function LandingNavbar() {
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#050816] px-6 py-6 md:hidden">
+        <div className="border-b border-slate-200 bg-white px-6 py-6 transition-colors dark:border-slate-800/60 dark:bg-[#0b0e14] md:hidden">
           <div className="flex flex-col gap-6">
-            
             {/* Nav Links */}
             <Link
               href="/"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-lg font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              className="flex items-center gap-3 text-lg font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
             >
               <Home size={22} />
               <span>Home</span>
@@ -158,44 +181,62 @@ export default function LandingNavbar() {
             <Link
               href="/roadmap"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-lg font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              className="flex items-center gap-3 text-lg font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
             >
-              <Map size={22} />
               <span>Roadmap</span>
             </Link>
             <Link
               href="https://snowy-spider-404.notion.site/ESDS-Swaps-3a65097b447980f2a240cf898bd51e62"
               target="_blank"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 text-lg font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              className="flex items-center gap-3 text-lg font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
             >
               <BookOpen size={22} />
               <span>Docs</span>
             </Link>
 
-           <Link
-            href="https://snowy-spider-404.notion.site/API-3a65097b447980b596f8f8c56e6da0ae"
-            target="_blank"
-            className="group flex items-center gap-2 text-base font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            <Link
+              href="https://snowy-spider-404.notion.site/API-3a65097b447980b596f8f8c56e6da0ae"
+              target="_blank"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="group flex items-center gap-3 text-lg font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
             >
-            <BookOpen size={18} className="transition-transform group-hover:-translate-y-0.5" />
-            <span>Developers</span>
-          </Link>
+              <BookOpen
+                size={22}
+                className="transition-transform group-hover:-translate-y-0.5"
+              />
+              <span>Developers</span>
+            </Link>
 
-            <div className="mt-2 flex flex-col gap-6 border-t border-slate-200/50 dark:border-white/5 pt-6">
-              
+            <div className="mt-2 flex flex-col gap-6 border-t border-slate-200 pt-6 dark:border-slate-800/60">
               {/* Mobile Social Links */}
               <div className="flex items-center justify-center gap-8 text-slate-500 dark:text-slate-400">
-                <Link href="https://twitter.com" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                <Link
+                  href="https://twitter.com"
+                  target="_blank"
+                  className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+                >
                   <FaXTwitter size={24} />
                 </Link>
-                <Link href="https://discord.com" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                <Link
+                  href="https://discord.com"
+                  target="_blank"
+                  className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+                >
                   <FaDiscord size={24} />
                 </Link>
-                <Link href="https://telegram.org" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                <Link
+                  href="https://telegram.org"
+                  target="_blank"
+                  className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+                >
                   <FaTelegram size={24} />
                 </Link>
-                <Link href="https://github.com" target="_blank" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">
+                <Link
+                  href="https://github.com"
+                  target="_blank"
+                  className="transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+                >
                   <FaGithub size={24} />
                 </Link>
               </div>
@@ -212,17 +253,20 @@ export default function LandingNavbar() {
                   gap-2
                   rounded-xl
                   bg-gradient-to-r
-                  from-cyan-500
-                  to-blue-600
+                  from-blue-600
+                  to-blue-400
                   py-3.5
                   text-center
                   text-base
                   font-semibold
                   text-white
                   shadow-md
+                  shadow-blue-500/20
+                  dark:from-blue-500
+                  dark:to-blue-400
                 "
               >
-                <span>Get Started </span>
+                <span>Get Started</span>
                 <ArrowUpRight size={20} />
               </Link>
             </div>

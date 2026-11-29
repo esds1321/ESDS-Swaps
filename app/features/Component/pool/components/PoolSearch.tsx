@@ -52,17 +52,16 @@ export default function PoolSearch() {
           outline-none
           transition-all
           duration-200
-
           placeholder:text-slate-400
-
-          focus:border-cyan-500
+          focus:border-blue-500
           focus:ring-2
-          focus:ring-cyan-500/20
-
-          dark:border-white/10
-          dark:bg-slate-900/60
+          focus:ring-blue-500/20
+          dark:border-slate-800/60
+          dark:bg-[#0b0e14]
           dark:text-white
           dark:placeholder:text-slate-500
+          dark:focus:border-blue-400
+          dark:focus:ring-blue-500/20
         "
       />
 
@@ -85,12 +84,10 @@ export default function PoolSearch() {
             rounded-full
             text-slate-400
             transition-colors
-
-            hover:bg-slate-100
-            hover:text-slate-700
-
-            dark:hover:bg-white/10
-            dark:hover:text-white
+            hover:bg-blue-50
+            hover:text-blue-600
+            dark:hover:bg-blue-500/15
+            dark:hover:text-blue-400
           "
           aria-label="Clear search"
         >

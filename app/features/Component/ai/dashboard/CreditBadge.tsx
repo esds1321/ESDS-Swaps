@@ -16,23 +16,20 @@ export default function CreditBadge() {
         inline-flex
         items-center
         gap-2
-
         rounded-full
-
         border
-        border-emerald-500/30
-
-        bg-emerald-500/10
-
+        border-blue-600/20
+        bg-blue-50
         px-4
         py-2
-
         text-sm
         font-medium
-
-        text-emerald-500
-
-        transition
+        text-blue-600
+        transition-colors
+        duration-300
+        dark:border-blue-400/20
+        dark:bg-blue-500/15
+        dark:text-blue-400
       "
     >
       <Coins size={16} />

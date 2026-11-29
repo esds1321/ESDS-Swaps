@@ -9,13 +9,14 @@ export default function TermsContent() {
         space-y-10
         text-[15px]
         leading-8
-        text-zinc-300
+        text-slate-600
+        transition-colors
+        dark:text-slate-300
       "
     >
       {/* Acceptance */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           1. Acceptance of Terms
         </h3>
 
@@ -33,9 +34,8 @@ export default function TermsContent() {
       </section>
 
       {/* Eligibility */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           2. Eligibility
         </h3>
 
@@ -45,7 +45,7 @@ export default function TermsContent() {
           the legal capacity required to enter into these Terms.
         </p>
 
-        <ul className="mt-5 list-disc space-y-2 pl-6">
+        <ul className="mt-5 list-disc space-y-2 pl-6 marker:text-blue-600 dark:marker:text-blue-400">
           <li>You are at least the minimum legal age required by your jurisdiction.</li>
           <li>You are not subject to applicable sanctions or legal restrictions.</li>
           <li>You are responsible for complying with all local regulations.</li>
@@ -53,9 +53,8 @@ export default function TermsContent() {
       </section>
 
       {/* Non-Custodial */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           3. Non-Custodial Protocol
         </h3>
 
@@ -72,9 +71,8 @@ export default function TermsContent() {
       </section>
 
       {/* Responsibilities */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           4. User Responsibilities
         </h3>
 
@@ -83,7 +81,7 @@ export default function TermsContent() {
           ESDS Swap, including reviewing transaction details before signing.
         </p>
 
-        <ul className="mt-5 list-disc space-y-2 pl-6">
+        <ul className="mt-5 list-disc space-y-2 pl-6 marker:text-blue-600 dark:marker:text-blue-400">
           <li>Verify wallet addresses carefully.</li>
           <li>Review token amounts before confirming.</li>
           <li>Maintain the security of your wallet.</li>
@@ -93,9 +91,8 @@ export default function TermsContent() {
       </section>
 
       {/* Prohibited */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           5. Prohibited Activities
         </h3>
 
@@ -104,7 +101,7 @@ export default function TermsContent() {
           violate applicable laws or regulations.
         </p>
 
-        <ul className="mt-5 list-disc space-y-2 pl-6">
+        <ul className="mt-5 list-disc space-y-2 pl-6 marker:text-blue-600 dark:marker:text-blue-400">
           <li>Money laundering.</li>
           <li>Fraud or deceptive activities.</li>
           <li>Financing illegal organizations.</li>
@@ -115,9 +112,8 @@ export default function TermsContent() {
       </section>
 
       {/* Intellectual Property */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           6. Intellectual Property
         </h3>
 
@@ -134,14 +130,13 @@ export default function TermsContent() {
       </section>
 
       {/* Disclaimer */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           7. Disclaimer of Warranties
         </h3>
 
         <p className="mt-4">
-          ESDS Swap is provided on an "AS IS" and "AS AVAILABLE" basis without
+          ESDS Swap is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without
           warranties of any kind, whether express or implied.
         </p>
 
@@ -152,9 +147,8 @@ export default function TermsContent() {
       </section>
 
       {/* Liability */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           8. Limitation of Liability
         </h3>
 
@@ -173,9 +167,8 @@ export default function TermsContent() {
       </section>
 
       {/* Updates */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           9. Changes to These Terms
         </h3>
 
@@ -192,9 +185,8 @@ export default function TermsContent() {
       </section>
 
       {/* Governing Law */}
-
       <section>
-        <h3 className="text-xl font-semibold text-white">
+        <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
           10. Governing Law
         </h3>
 
@@ -206,19 +198,18 @@ export default function TermsContent() {
       </section>
 
       {/* Final Agreement */}
-
-      <section className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6">
-        <h3 className="text-xl font-semibold text-cyan-400">
+      <section className="rounded-2xl border border-blue-600/20 bg-blue-50/80 p-6 transition-colors dark:border-blue-400/20 dark:bg-blue-500/10">
+        <h3 className="text-xl font-semibold text-blue-600 transition-colors dark:text-blue-400">
           11. Final Acknowledgement
         </h3>
 
-        <p className="mt-4 text-zinc-400">
-          By selecting <strong>"Accept & Continue"</strong>, you confirm that
+        <p className="mt-4 text-slate-700 transition-colors dark:text-slate-300">
+          By selecting <strong className="font-semibold text-slate-900 dark:text-white">&quot;Accept &amp; Continue&quot;</strong>, you confirm that
           you have carefully reviewed the Privacy Policy, Risk Disclosure, and
           these Terms of Service.
         </p>
 
-        <p className="mt-4 text-zinc-400">
+        <p className="mt-4 text-slate-700 transition-colors dark:text-slate-300">
           You acknowledge that ESDS Swap is a decentralized, non-custodial
           protocol, that blockchain transactions are irreversible, and that
           you assume full responsibility for all actions performed through your

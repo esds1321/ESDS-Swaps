@@ -24,9 +24,8 @@ export default function AICreditCard() {
         shadow-sm
         transition-all
         duration-300
-
-        dark:border-slate-800
-        dark:bg-[#0B1121]
+        dark:border-slate-800/60
+        dark:bg-[#0b0e14]
         dark:shadow-none
       "
     >
@@ -43,9 +42,11 @@ export default function AICreditCard() {
           items-center
           justify-between
           gap-3
-
+          rounded-2xl
           p-4
-
+          transition-colors
+          hover:bg-blue-50/50
+          dark:hover:bg-[#131823]
           lg:hidden
         "
       >
@@ -63,17 +64,29 @@ export default function AICreditCard() {
           </div>
         </div>
 
-        {open ? (
-          <ChevronUp
-            size={18}
-            className="text-slate-500"
-          />
-        ) : (
-          <ChevronDown
-            size={18}
-            className="text-slate-500"
-          />
-        )}
+        <span
+          className="
+            flex
+            h-8
+            w-8
+            items-center
+            justify-center
+            rounded-lg
+            border
+            border-slate-200
+            bg-slate-50
+            text-blue-600
+            dark:border-slate-800/60
+            dark:bg-[#131823]
+            dark:text-blue-400
+          "
+        >
+          {open ? (
+            <ChevronUp size={18} />
+          ) : (
+            <ChevronDown size={18} />
+          )}
+        </span>
       </button>
 
       {/* ---------------------------------------------------------------- */}
@@ -85,7 +98,6 @@ export default function AICreditCard() {
           overflow-hidden
           transition-all
           duration-300
-
           lg:hidden
 
           ${
@@ -95,7 +107,7 @@ export default function AICreditCard() {
           }
         `}
       >
-        <div className="space-y-4 border-t border-slate-200 p-4 dark:border-slate-800">
+        <div className="space-y-4 border-t border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800/60 dark:bg-[#131823]/50">
           <CreditProgress />
 
           <BuyCreditsButton />
