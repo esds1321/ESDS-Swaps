@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
@@ -125,9 +126,11 @@ function formatActivityTitle(type: string) {
 
   if (config) return config.title;
 
-  return type
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase()) || "Reward Activity";
+  return (
+    type.replace(/[_-]+/g, " ").replace(/\b\w/g, (char) =>
+      char.toUpperCase()
+    ) || "Reward Activity"
+  );
 }
 
 function getActivityConfig(type: string) {
@@ -164,14 +167,12 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
   );
 
   const averageXP =
-    history.length > 0
-      ? Math.round(totalXP / history.length)
-      : 0;
+    history.length > 0 ? Math.round(totalXP / history.length) : 0;
 
   return (
-    <section className="w-full overflow-hidden rounded-2xl border border-border bg-card">
+    <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800/60 dark:bg-[#0b0e14]">
       {/* Header */}
-      <div className="border-b border-border p-4 sm:p-5">
+      <div className="border-b border-slate-200 p-4 dark:border-slate-800/60 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -189,14 +190,14 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
             </p>
           </div>
 
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/60 dark:bg-[#131823]">
             <Sparkles className="h-4 w-4 text-primary" />
           </div>
         </div>
 
         {/* Summary */}
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-border bg-muted/20 p-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/60 dark:bg-[#131823]">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Zap className="h-4 w-4 text-yellow-500" />
 
@@ -207,14 +208,13 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
 
             <p className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
               +{totalXP.toLocaleString("en-US")}
-
               <span className="ml-1 text-xs font-semibold text-primary">
                 XP
               </span>
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-muted/20 p-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/60 dark:bg-[#131823]">
             <div className="flex items-center gap-2 text-muted-foreground">
               <TrendingUp className="h-4 w-4 text-green-500" />
 
@@ -225,7 +225,6 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
 
             <p className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
               {averageXP.toLocaleString("en-US")}
-
               <span className="ml-1 text-xs font-semibold text-primary">
                 XP
               </span>
@@ -235,7 +234,7 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
       </div>
 
       {/* Filter */}
-      <div className="border-b border-border px-4 py-3 sm:px-5">
+      <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800/60 sm:px-5">
         <div className="flex items-center gap-2">
           <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
 
@@ -254,7 +253,7 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
                   className={`shrink-0 rounded-lg px-3 py-2 text-[10px] font-semibold transition-all sm:text-xs ${
                     isActive
                       ? "bg-primary text-primary-foreground shadow-sm"
-                      : "border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                      : "border border-slate-200 bg-white text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]"
                   }`}
                 >
                   {filter.label}
@@ -268,9 +267,7 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
       {/* Activity Header */}
       <div className="flex items-center justify-between px-4 py-3 sm:px-5">
         <div>
-          <h3 className="text-sm font-semibold">
-            Recent Activities
-          </h3>
+          <h3 className="text-sm font-semibold">Recent Activities</h3>
 
           <p className="mt-0.5 text-[10px] text-muted-foreground">
             {filteredHistory.length} activities found
@@ -284,19 +281,18 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
       </div>
 
       {/* History List */}
-      <div className="divide-y divide-border">
+      <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
         {visibleHistory.length > 0 ? (
           visibleHistory.map((item) => {
             const type = normalizeType(item.reward_type);
             const config = getActivityConfig(type);
             const Icon = config.icon;
-
             const xp = Number(item.xp_amount || 0);
 
             return (
               <div
                 key={item.id}
-                className="group flex items-center gap-3 px-4 py-4 transition-colors hover:bg-muted/30 sm:px-5"
+                className="group flex items-center gap-3 px-4 py-4 transition-colors hover:bg-slate-50 dark:hover:bg-[#131823] sm:px-5"
               >
                 {/* Activity Icon */}
                 <div
@@ -364,7 +360,7 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
           })
         ) : (
           <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-[#131823]">
               <History className="h-6 w-6 text-muted-foreground" />
             </div>
 
@@ -384,12 +380,12 @@ export function RewardsHistory({ history }: RewardsHistoryProps) {
       </div>
 
       {/* Footer */}
-      <div className="border-t border-border p-4 sm:px-5">
+      <div className="border-t border-slate-200 p-4 dark:border-slate-800/60 sm:px-5">
         {visibleCount < filteredHistory.length ? (
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => prev + 5)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-3 text-xs font-semibold transition-colors hover:bg-muted sm:text-sm"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 text-xs font-semibold transition-colors hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130] sm:text-sm"
           >
             Load More History
             <ChevronDown className="h-4 w-4" />

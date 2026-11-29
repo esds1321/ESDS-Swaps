@@ -21,9 +21,10 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
   const currentLevel = summary.level;
 
   return (
-    <section className="relative w-full overflow-hidden rounded-2xl border border-border bg-card">
+    <section className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 transition-colors dark:border-slate-800/60 dark:bg-[#0b0e14] dark:text-white">
       {/* Background Effects */}
       <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-[90px]" />
+
       <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-blue-500/5 blur-[90px]" />
 
       <div className="relative p-4 sm:p-6 lg:p-7">
@@ -50,6 +51,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
           <div className="flex items-center gap-3 self-start rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 sm:self-auto">
             <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <Star className="h-6 w-6 fill-primary/20 text-primary" />
+
               <Sparkles className="absolute -right-1 -top-1 h-4 w-4 text-yellow-500" />
             </div>
 
@@ -81,11 +83,14 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
                 {currentXP.toLocaleString("en-US")}
               </h3>
 
-              <span className="text-sm font-semibold text-primary">XP</span>
+              <span className="text-sm font-semibold text-primary">
+                XP
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/30 px-4 py-3 sm:min-w-[180px]">
+          {/* Current Status */}
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 transition-colors dark:border-slate-800/60 dark:bg-[#131823] sm:min-w-[180px]">
             <div>
               <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 Current Status
@@ -114,8 +119,9 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
             </span>
           </div>
 
+          {/* Progress Bar */}
           <div
-            className="h-3 overflow-hidden rounded-full bg-muted"
+            className="h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-[#131823]"
             role="progressbar"
             aria-valuenow={0}
             aria-valuemin={0}
@@ -126,7 +132,9 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>{currentXP.toLocaleString("en-US")} XP earned</span>
+            <span>
+              {currentXP.toLocaleString("en-US")} XP earned
+            </span>
 
             <span>Next level requirement not configured</span>
           </div>
@@ -135,15 +143,18 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
         {/* Bottom Information */}
         <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {/* Total XP */}
-          <div className="rounded-xl border border-border bg-background/50 p-4 transition-colors hover:bg-muted/30">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Zap className="h-4 w-4 text-yellow-500" />
 
-              <span className="text-xs font-medium">Total XP</span>
+              <span className="text-xs font-medium">
+                Total XP
+              </span>
             </div>
 
             <p className="mt-2 text-xl font-bold">
               {currentXP.toLocaleString("en-US")}
+
               <span className="ml-1 text-xs font-medium text-muted-foreground">
                 XP
               </span>
@@ -151,11 +162,13 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
           </div>
 
           {/* Current Level */}
-          <div className="rounded-xl border border-border bg-background/50 p-4 transition-colors hover:bg-muted/30">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Target className="h-4 w-4 text-primary" />
 
-              <span className="text-xs font-medium">Current Level</span>
+              <span className="text-xs font-medium">
+                Current Level
+              </span>
             </div>
 
             <p className="mt-2 text-xl font-bold">
@@ -163,12 +176,14 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
             </p>
           </div>
 
-          {/* Level Reward */}
+          {/* Next Milestone */}
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 transition-colors hover:bg-primary/10">
             <div className="flex items-center gap-2 text-muted-foreground">
-              <GiftIcon />
+              <Sparkles className="h-4 w-4 text-purple-500" />
 
-              <span className="text-xs font-medium">Next Milestone</span>
+              <span className="text-xs font-medium">
+                Next Milestone
+              </span>
             </div>
 
             <p className="mt-2 text-sm font-bold">
@@ -183,8 +198,4 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
       </div>
     </section>
   );
-}
-
-function GiftIcon() {
-  return <Sparkles className="h-4 w-4 text-purple-500" />;
 }

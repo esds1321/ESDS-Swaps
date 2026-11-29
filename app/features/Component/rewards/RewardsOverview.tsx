@@ -62,7 +62,9 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
       trend: summary.rank
         ? `${summary.participants.toLocaleString("en-US")} users`
         : "Not ranked",
-      trendLabel: summary.rank ? "participants" : "earn XP to rank",
+      trendLabel: summary.rank
+        ? "participants"
+        : "earn XP to rank",
       color: "text-emerald-500",
       bgColor: "bg-emerald-500/10",
       borderColor: "border-emerald-500/20",
@@ -78,11 +80,23 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
           return (
             <div
               key={stat.title}
-              className="group relative min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:p-5"
+              className="
+                group relative min-w-0 overflow-hidden
+                rounded-2xl border
+                border-slate-200 dark:border-slate-800/60
+                bg-white dark:bg-[#131823]
+                p-4 sm:p-5
+                text-slate-900 dark:text-white
+                transition-all duration-300
+                hover:-translate-y-1
+                hover:border-primary/30
+                hover:bg-slate-50 dark:hover:bg-[#1a2130]
+                hover:shadow-lg
+              "
             >
               {/* Background Decoration */}
               <div
-                className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full ${stat.bgColor} opacity-50 blur-3xl transition-opacity duration-300 group-hover:opacity-90`}
+                className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full ${stat.bgColor} opacity-40 blur-3xl transition-opacity duration-300 group-hover:opacity-80`}
               />
 
               {/* Top Section */}
@@ -105,12 +119,14 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${stat.bgColor} ${stat.borderColor} transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12`}
                 >
-                  <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${stat.color}`} />
+                  <Icon
+                    className={`h-5 w-5 sm:h-6 sm:w-6 ${stat.color}`}
+                  />
                 </div>
               </div>
 
               {/* Divider */}
-              <div className="relative my-4 h-px bg-border/70" />
+              <div className="relative my-4 h-px bg-slate-200/80 dark:bg-slate-800/60" />
 
               {/* Bottom Section */}
               <div className="relative flex min-w-0 items-center justify-between gap-2">
@@ -119,7 +135,9 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
                     className={`h-3.5 w-3.5 shrink-0 ${stat.color}`}
                   />
 
-                  <span className={`truncate text-xs font-semibold ${stat.color}`}>
+                  <span
+                    className={`truncate text-xs font-semibold ${stat.color}`}
+                  >
                     {stat.trend}
                   </span>
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -114,10 +113,14 @@ const badgeCatalog = [
 ];
 
 const rarityStyles: Record<string, string> = {
-  Common: "bg-slate-500/10 text-slate-500 border-slate-500/20",
-  Rare: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-  Epic: "bg-purple-500/10 text-purple-500 border-purple-500/20",
-  Legendary: "bg-orange-500/10 text-orange-500 border-orange-500/20",
+  Common:
+    "bg-slate-500/10 text-slate-500 border-slate-500/20",
+  Rare:
+    "bg-blue-500/10 text-blue-500 border-blue-500/20",
+  Epic:
+    "bg-purple-500/10 text-purple-500 border-purple-500/20",
+  Legendary:
+    "bg-orange-500/10 text-orange-500 border-orange-500/20",
 };
 
 function normalizeId(value: string) {
@@ -130,9 +133,13 @@ function formatAchievementName(value: string) {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export function RewardsBadge({ achievements }: RewardsBadgeProps) {
+export function RewardsBadge({
+  achievements,
+}: RewardsBadgeProps) {
   const unlockedIds = new Set(
-    achievements.map((item) => normalizeId(item.achievement_id))
+    achievements.map((item) =>
+      normalizeId(item.achievement_id)
+    )
   );
 
   const knownBadges = badgeCatalog.map((badge) => ({
@@ -151,11 +158,16 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
 
   const unknownBadges = achievements
     .filter(
-      (item) => !knownAliases.has(normalizeId(item.achievement_id))
+      (item) =>
+        !knownAliases.has(
+          normalizeId(item.achievement_id)
+        )
     )
     .map((item) => ({
       id: `custom-${item.id}`,
-      name: formatAchievementName(item.achievement_id),
+      name: formatAchievementName(
+        item.achievement_id
+      ),
       description: "ESDS achievement unlocked",
       icon: Award,
       rarity: "Common",
@@ -176,7 +188,8 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
     (badge) => badge.unlocked
   ).length;
 
-  const lockedCount = badges.length - unlockedCount;
+  const lockedCount =
+    badges.length - unlockedCount;
 
   const completion =
     badges.length > 0
@@ -205,7 +218,7 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
         </div>
 
         {/* Achievement Counter */}
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 transition-colors dark:border-slate-800/60 dark:bg-[#131823]">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-500/10">
             <ShieldCheck className="h-5 w-5 text-yellow-500" />
           </div>
@@ -227,7 +240,7 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
       </div>
 
       {/* Collection Progress */}
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors dark:border-slate-800/60 dark:bg-[#131823] sm:p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
@@ -256,8 +269,9 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
           </div>
         </div>
 
+        {/* Progress Bar */}
         <div
-          className="mt-4 h-2 overflow-hidden rounded-full bg-muted"
+          className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-[#0b0e14]"
           role="progressbar"
           aria-label="Achievement collection progress"
           aria-valuenow={Math.round(completion)}
@@ -281,8 +295,8 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
               key={badge.id}
               className={`group relative flex min-w-0 flex-col items-center overflow-hidden rounded-2xl border p-3 text-center transition-all duration-300 sm:p-4 ${
                 badge.unlocked
-                  ? `bg-card ${badge.borderColor} hover:-translate-y-1 hover:shadow-xl ${badge.glowColor}`
-                  : "border-border bg-muted/20 hover:border-primary/20 hover:bg-muted/40"
+                  ? `bg-white dark:bg-[#131823] ${badge.borderColor} hover:-translate-y-1 hover:shadow-xl ${badge.glowColor}`
+                  : "border-slate-200 bg-slate-50 hover:border-primary/20 hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:hover:border-primary/30 dark:hover:bg-[#1a2130]"
               }`}
             >
               {/* Glow */}
@@ -297,7 +311,7 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
                 className={`relative flex h-14 w-14 items-center justify-center rounded-2xl border transition-transform duration-300 group-hover:scale-105 sm:h-[68px] sm:w-[68px] ${
                   badge.unlocked
                     ? `${badge.bgColor} ${badge.borderColor}`
-                    : "border-border bg-muted/50"
+                    : "border-slate-200 bg-white dark:border-slate-800/60 dark:bg-[#131823]"
                 }`}
               >
                 <Icon
@@ -309,7 +323,7 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
                 />
 
                 {/* Status */}
-                <div className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-background">
+                <div className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-white dark:border-[#131823] dark:bg-[#0b0e14]">
                   {badge.unlocked ? (
                     <CheckCircle2 className="h-4 w-4 text-green-500" />
                   ) : (
@@ -356,7 +370,7 @@ export function RewardsBadge({ achievements }: RewardsBadgeProps) {
       </div>
 
       {/* Bottom Information */}
-      <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/20 p-4">
+      <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors dark:border-slate-800/60 dark:bg-[#131823]">
         <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
 
         <div>

@@ -4,12 +4,26 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Menu, X, ArrowRightLeft, Bot, Layers, Award, Sun, Moon, QrCode } from "lucide-react";
+import {
+  Menu,
+  X,
+  ArrowRightLeft,
+  Bot,
+  Layers,
+  Award,
+  Sun,
+  Moon,
+  QrCode,
+  ChevronRight,
+  Sparkles,
+} from "lucide-react";
 
-import Logo from "@/app/features/Component/common/Logo";
 import NavbarWallet from "./NavbarWallet";
 
-// --- Komponen SVG Custom untuk Ikon Sosial Media ---
+// --------------------------------------------------
+// SOCIAL ICONS
+// --------------------------------------------------
+
 const XIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 24.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -28,34 +42,67 @@ const TelegramIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+// --------------------------------------------------
+// NAVIGATION
+// --------------------------------------------------
+
 const NAV_ITEMS = [
-  { name: "Swap", href: "/swap", icon: ArrowRightLeft },
-  { name: "Liquidity", href: "/pool", icon: Layers },
-  { name: "Pay", href: "/pay", icon: QrCode },
-  { name: "AI Agency", href: "/ai", icon: Bot },
-  { name: "Rewards", href: "/reward", icon: Award },
+  {
+    name: "Swap",
+    href: "/swap",
+    icon: ArrowRightLeft,
+    description: "Exchange digital assets",
+  },
+  {
+    name: "Liquidity",
+    href: "/pool",
+    icon: Layers,
+    description: "Provide liquidity",
+  },
+  {
+    name: "Pay",
+    href: "/pay",
+    icon: QrCode,
+    description: "Make crypto payments",
+  },
+  {
+    name: "AI Agency",
+    href: "/ai",
+    icon: Bot,
+    description: "Explore AI services",
+  },
+  {
+    name: "Rewards",
+    href: "/reward",
+    icon: Award,
+    description: "Earn XP and achievements",
+  },
 ];
 
 const SOCIAL_LINKS = [
   {
-    name: "X (Twitter)",
+    name: "X",
     href: "https://www.x.com/esds1321",
     icon: XIcon,
-    hoverClass: "hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800",
+    hoverClass: "hover:text-slate-900 dark:hover:text-white",
   },
   {
     name: "Discord",
     href: "https://discord.gg/esds1321",
     icon: DiscordIcon,
-    hoverClass: "hover:text-[#5865F2] hover:bg-[#5865F2]/10 dark:hover:bg-[#5865F2]/20",
+    hoverClass: "hover:text-[#5865F2]",
   },
   {
     name: "Telegram",
     href: "http://t.me/Esds1321",
     icon: TelegramIcon,
-    hoverClass: "hover:text-[#2AABEE] hover:bg-[#2AABEE]/10 dark:hover:bg-[#2AABEE]/20",
+    hoverClass: "hover:text-[#2AABEE]",
   },
 ];
+
+// --------------------------------------------------
+// NAVBAR
+// --------------------------------------------------
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -63,141 +110,120 @@ export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
-  // Mencegah hidrasi error Theme
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Mencegah background website bisa discroll ketika menu HP sedang dibuka
+  // Lock body scroll while drawer is open
   useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
     };
   }, [mobileOpen]);
 
+  // Close menu after navigation
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Close menu with Escape
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  const toggleTheme = () => {
+    setTheme(theme === "dark" ? "light" : "dark");
+  };
+
   return (
     <>
+      {/* ==================================================
+          MAIN NAVBAR
+      ================================================== */}
+
       <header
         className="
-          sticky
-          top-0
-          z-50
-          w-full
-          border-b
-          border-slate-200
+          sticky top-0 z-50 w-full
+          border-b border-slate-200
+          bg-white/90 backdrop-blur-xl
+          transition-colors duration-300
           dark:border-slate-800/60
-          bg-white/80
-          dark:bg-[#0b0e14]/80
-          backdrop-blur-xl
-          transition-colors
-          duration-300
+          dark:bg-[#0b0e14]/90
         "
       >
         <div
           className="
-            mx-auto
-            flex
-            h-16
-            md:h-20
-            w-full
-            max-w-7xl
-            items-center
-            justify-between
-            px-3
-            sm:px-5
-            md:px-8
-            gap-1.5
-            sm:gap-4
+            mx-auto flex h-16 w-full max-w-7xl
+            items-center justify-between
+            gap-2 px-3
+            sm:gap-4 sm:px-5
+            md:h-20 md:px-8
           "
         >
-          {/* LEFT: Tombol Mobile & Logo */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 lg:w-[260px]">
+          {/* LEFT: Mobile Menu Trigger */}
+          <div className="flex min-w-0 shrink-0 items-center gap-2 md:hidden">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
               className="
-                flex
-                h-9
-                w-9
-                sm:h-10
-                sm:w-10
-                items-center
-                justify-center
-                rounded-xl
-                border
-                border-slate-200
-                dark:border-slate-800/60
-                bg-slate-50
-                dark:bg-[#131823]
-                text-slate-600
-                dark:text-slate-400
-                transition-all
-                hover:border-blue-500/40
-                dark:hover:bg-[#1a2130]
-                dark:hover:text-slate-200
-                md:hidden
-                shrink-0
+                flex h-9 w-9 shrink-0 items-center justify-center
+                rounded-xl border border-slate-200
+                bg-slate-50 text-slate-600
+                transition-all duration-200
+                hover:border-blue-500/40 hover:bg-slate-100
                 active:scale-95
+                dark:border-slate-800/60
+                dark:bg-[#131823] dark:text-slate-300
+                dark:hover:bg-[#1a2130]
+                sm:h-10 sm:w-10
               "
             >
               <Menu size={20} />
             </button>
-
-            {/* Logo scaling dinamis: Sembunyi di HP (hidden), normal di Desktop (md:flex) */}
-            <Link
-              href="/"
-              className="hidden md:flex shrink-0 items-center transform scale-[0.75] sm:scale-90 md:scale-110 origin-left transition-all"
-            >
-              <Logo />
-            </Link>
           </div>
 
-          {/* CENTER: Menu Desktop */}
+          {/* CENTER: Desktop Navigation */}
           <nav
             className="
-              hidden
-              md:flex
-              flex-1
-              justify-center
-              items-center
-              gap-1
-              lg:gap-2
-              px-2
-              lg:px-4
+              hidden flex-1 items-center justify-center
+              gap-1 px-2 md:flex lg:gap-2 lg:px-4
             "
           >
             {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = isActive(item.href);
               const Icon = item.icon;
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`
-                    flex
-                    items-center
-                    gap-2
-                    text-sm
-                    lg:text-base
-                    font-medium
-                    transition-all
-                    duration-200
-                    px-3
-                    lg:px-4
-                    py-2
-                    lg:py-2.5
-                    rounded-xl
-                    whitespace-nowrap
+                    flex items-center gap-2 whitespace-nowrap
+                    rounded-xl px-3 py-2 text-sm font-medium
+                    transition-all duration-200
+                    lg:px-4 lg:py-2.5 lg:text-base
                     ${
                       active
-                        ? "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/40"
+                        ? "bg-blue-50 font-semibold text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
+                        : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-[#131823] dark:hover:text-white"
                     }
                   `}
                 >
@@ -208,12 +234,13 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* RIGHT: Sosial Media (Desktop), Theme Toggle & Tombol Connect Wallet */}
-          <div className="flex items-center justify-end shrink-0 gap-1.5 sm:gap-2.5 lg:w-auto">
-            {/* Social Media Links di Desktop */}
-            <div className="hidden md:flex items-center gap-1 mr-0.5">
+          {/* RIGHT: Social + Theme + Wallet */}
+          <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
+            {/* Desktop Social Links */}
+            <div className="mr-0.5 hidden items-center gap-1 md:flex">
               {SOCIAL_LINKS.map((social) => {
                 const Icon = social.icon;
+
                 return (
                   <a
                     key={social.name}
@@ -223,69 +250,47 @@ export default function Navbar() {
                     title={social.name}
                     aria-label={social.name}
                     className={`
-                      flex
-                      h-9
-                      w-9
-                      lg:h-10
-                      lg:w-10
-                      items-center
-                      justify-center
-                      rounded-xl
-                      border
-                      border-slate-200
+                      flex h-9 w-9 items-center justify-center
+                      rounded-xl border border-slate-200
+                      bg-slate-50 text-slate-500
+                      transition-all duration-200
+                      hover:border-slate-300 active:scale-95
                       dark:border-slate-800/60
-                      bg-slate-50
-                      dark:bg-[#131823]
-                      text-slate-500
-                      dark:text-slate-400
-                      transition-all
-                      duration-200
-                      ${social.hoverClass}
-                      hover:border-slate-300
+                      dark:bg-[#131823] dark:text-slate-400
                       dark:hover:border-slate-700
-                      active:scale-95
+                      lg:h-10 lg:w-10
+                      ${social.hoverClass}
                     `}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="h-4 w-4" />
                   </a>
                 );
               })}
             </div>
 
+            {/* Theme Toggle */}
             {mounted && (
               <button
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle color theme"
                 className="
-                  flex
-                  h-9
-                  w-9
-                  sm:h-10
-                  sm:w-10
-                  items-center
-                  justify-center
-                  rounded-xl
-                  border
-                  border-slate-200
+                  flex h-9 w-9 shrink-0 items-center justify-center
+                  rounded-xl border border-slate-200
+                  bg-slate-50 text-slate-600
+                  transition-all duration-200
+                  hover:border-blue-500/40 hover:bg-slate-100
+                  hover:text-slate-900 active:scale-95
                   dark:border-slate-800/60
-                  bg-slate-50
-                  dark:bg-[#131823]
-                  text-slate-600
-                  dark:text-slate-400
-                  transition-all
-                  hover:border-blue-500/40
-                  hover:text-slate-900
-                  hover:bg-slate-100
+                  dark:bg-[#131823] dark:text-slate-300
                   dark:hover:bg-[#1a2130]
-                  dark:hover:text-slate-200
-                  active:scale-95
-                  shrink-0
+                  sm:h-10 sm:w-10
                 "
-                aria-label="Toggle Dark Mode"
               >
                 {theme === "dark" ? (
-                  <Sun size={16} className="sm:w-[18px] sm:h-[18px]" />
+                  <Sun size={18} />
                 ) : (
-                  <Moon size={16} className="sm:w-[18px] sm:h-[18px]" />
+                  <Moon size={18} />
                 )}
               </button>
             )}
@@ -295,100 +300,99 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
+      {/* ==================================================
+          MOBILE DRAWER OVERLAY
+      ================================================== */}
+
       <div
         className={`
-          fixed
-          inset-0
-          z-[60]
-          bg-slate-900/20
-          dark:bg-black/70
-          backdrop-blur-sm
-          transition-all
-          duration-300
+          fixed inset-0 z-[100]
           md:hidden
-          ${mobileOpen ? "visible opacity-100" : "invisible opacity-0"}
+          transition-all duration-300
+          ${
+            mobileOpen
+              ? "visible bg-slate-950/50 opacity-100 dark:bg-black/75"
+              : "invisible bg-transparent opacity-0"
+          }
         `}
         onClick={() => setMobileOpen(false)}
+        aria-hidden={!mobileOpen}
       >
-        <div
-          onClick={(e) => e.stopPropagation()}
+        {/* Drawer */}
+        <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          onClick={(event) => event.stopPropagation()}
           className={`
-            absolute
-            left-0
-            top-0
-            h-full
-            w-[280px]
-            bg-white
-            dark:bg-[#0b0e14]
-            border-r
-            border-slate-200
+            absolute left-0 top-0
+            flex h-[100dvh] w-[min(320px,88vw)]
+            flex-col overflow-hidden
+            border-r border-slate-200
+            bg-white shadow-2xl
+            transition-transform duration-300 ease-out
             dark:border-slate-800/60
-            p-5
-            transition-transform
-            duration-300
-            flex
-            flex-col
-            ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
+            dark:bg-[#0b0e14]
+            ${
+              mobileOpen
+                ? "translate-x-0"
+                : "-translate-x-full"
+            }
           `}
         >
-          {/* Header Mobile: Logo & Tombol Close */}
+          {/* Drawer Background Decoration */}
+          <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-blue-500/10 blur-[90px]" />
+
+          {/* Drawer Header */}
           <div
             className="
-              mb-4
-              pb-4
-              border-b
-              border-slate-200
+              relative flex items-center justify-between
+              border-b border-slate-200
+              px-5 py-4
               dark:border-slate-800/60
-              flex
-              items-center
-              justify-between
             "
           >
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center cursor-pointer transform scale-90 origin-left"
-            >
-              <Logo />
-            </Link>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-blue-500" />
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                Navigation
+              </span>
+            </div>
 
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
               className="
-                flex
-                h-9
-                w-9
-                shrink-0
-                items-center
-                justify-center
-                rounded-xl
-                border
-                border-slate-200
+                flex h-9 w-9 shrink-0 items-center justify-center
+                rounded-xl border border-slate-200
+                bg-slate-50 text-slate-500
+                transition-all duration-200
+                hover:border-blue-500/40 hover:bg-slate-100
+                hover:text-slate-900 active:scale-95
                 dark:border-slate-800/60
-                bg-slate-50
-                dark:bg-[#131823]
-                text-slate-500
-                dark:text-slate-400
-                transition-all
-                duration-200
-                hover:border-blue-500/40
-                hover:bg-slate-200
+                dark:bg-[#131823] dark:text-slate-300
                 dark:hover:bg-[#1a2130]
-                hover:text-slate-900
-                dark:hover:text-slate-200
-                active:scale-95
               "
             >
               <X size={18} />
             </button>
           </div>
 
-          {/* List Menu Navigation */}
-          <nav className="space-y-1.5 overflow-y-auto">
+          {/* Drawer Intro */}
+          <div className="relative px-5 pb-3 pt-4">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+              Explore
+            </span>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              Your gateway to decentralized finance.
+            </p>
+          </div>
+
+          {/* Mobile Navigation */}
+          <nav className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-5 pt-2">
             {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active = isActive(item.href);
               const Icon = item.icon;
 
               return (
@@ -396,35 +400,99 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
+                  aria-current={active ? "page" : undefined}
                   className={`
-                    flex
-                    items-center
-                    gap-3
-                    rounded-xl
-                    px-3.5
-                    py-2.5
-                    text-[15px]
-                    font-medium
-                    transition-all
+                    group relative flex items-center gap-3
+                    overflow-hidden rounded-xl
+                    border px-3 py-3
+                    transition-all duration-200
                     ${
                       active
-                        ? "bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#131823]"
+                        ? "border-blue-500/20 bg-blue-50 text-blue-600 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-400"
+                        : "border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-50 dark:text-slate-300 dark:hover:border-slate-800/60 dark:hover:bg-[#131823]"
                     }
                   `}
                 >
-                  <Icon size={18} />
-                  {item.name}
+                  {/* Active Indicator */}
+                  {active && (
+                    <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-blue-500" />
+                  )}
+
+                  {/* Icon Box */}
+                  <div
+                    className={`
+                      flex h-10 w-10 shrink-0 items-center justify-center
+                      rounded-xl transition-colors
+                      ${
+                        active
+                          ? "bg-blue-100 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400"
+                          : "bg-slate-100 text-slate-500 group-hover:bg-slate-200 dark:bg-[#1a2130] dark:text-slate-400 dark:group-hover:bg-[#202a3b]"
+                      }
+                    `}
+                  >
+                    <Icon size={19} />
+                  </div>
+
+                  {/* Label */}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">
+                      {item.name}
+                    </p>
+
+                    <p
+                      className={`
+                        mt-0.5 text-[11px]
+                        ${
+                          active
+                            ? "text-blue-500/80 dark:text-blue-400/80"
+                            : "text-slate-400 dark:text-slate-500"
+                        }
+                      `}
+                    >
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <ChevronRight
+                    size={16}
+                    className={`
+                      shrink-0 transition-all duration-200
+                      ${
+                        active
+                          ? "translate-x-0 text-blue-500"
+                          : "-translate-x-1 text-slate-300 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 dark:text-slate-600"
+                      }
+                    `}
+                  />
                 </Link>
               );
             })}
           </nav>
 
-          {/* Bagian Bawah: Social Media Links */}
-          <div className="mt-auto pt-5 border-t border-slate-200 dark:border-slate-800/60">
-            <div className="flex items-center gap-2.5">
+          {/* Drawer Footer */}
+          <div
+            className="
+              relative border-t border-slate-200
+              bg-slate-50/80 px-5 pb-6 pt-4
+              dark:border-slate-800/60
+              dark:bg-[#0d121c]
+            "
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                Community
+              </span>
+
+              <span className="text-[10px] text-slate-400">
+                Connect with us
+              </span>
+            </div>
+
+            {/* Social Links */}
+            <div className="grid grid-cols-3 gap-2">
               {SOCIAL_LINKS.map((social) => {
                 const Icon = social.icon;
+
                 return (
                   <a
                     key={social.name}
@@ -433,34 +501,25 @@ export default function Navbar() {
                     rel="noopener noreferrer"
                     aria-label={social.name}
                     className={`
-                      flex
-                      h-10
-                      flex-1
-                      items-center
-                      justify-center
-                      rounded-xl
-                      bg-slate-50
-                      dark:bg-[#131823]
-                      border
-                      border-transparent
-                      dark:border-slate-800/40
-                      text-slate-500
-                      dark:text-slate-400
-                      transition-all
-                      duration-200
-                      ${social.hoverClass}
-                      hover:border-slate-200
-                      dark:hover:border-slate-700
+                      flex h-11 items-center justify-center gap-2
+                      rounded-xl border border-slate-200
+                      bg-white text-slate-500
+                      transition-all duration-200
+                      hover:border-slate-300
                       active:scale-95
+                      dark:border-slate-800/60
+                      dark:bg-[#131823] dark:text-slate-400
+                      dark:hover:bg-[#1a2130]
+                      ${social.hoverClass}
                     `}
                   >
-                    <Icon className="w-[18px] h-[18px]" />
+                    <Icon className="h-[17px] w-[17px]" />
                   </a>
                 );
               })}
             </div>
           </div>
-        </div>
+        </aside>
       </div>
     </>
   );
