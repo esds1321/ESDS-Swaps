@@ -1,9 +1,9 @@
-
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
+
 import {
   Copy,
   Check,
@@ -15,73 +15,28 @@ import {
 import {
   useAccount,
   useDisconnect,
-  useSignMessage,
-  useSwitchChain,
 } from "wagmi";
 
 import { getChainIcon } from "@/app/utills/ChainsLogo";
 import { getExplorerUrl } from "@/app/configs/chains";
+
 import ConnectWalletButton from "@/app/features/Component/Swaps/WalletButton";
-
-const BASE_CHAIN_ID = 8453;
-
-interface AuthResponse {
-  success?: boolean;
-  authenticated?: boolean;
-  address?: string;
-  wallet?: string;
-  message?: string;
-}
-
-interface NonceResponse extends AuthResponse {
-  nonce?: string;
-  message?: string;
-}
-
-async function readApiResponse<T>(
-  response: Response
-): Promise<T> {
-  const text = await response.text();
-
-  if (!text) {
-    throw new Error(
-      `Server returned an empty response (${response.status}).`
-    );
-  }
-
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    console.error(
-      "API returned a non-JSON response:",
-      response.url,
-      text.slice(0, 300)
-    );
-
-    throw new Error(
-      `API returned an invalid response (${response.status}). Check the API route.`
-    );
-  }
-}
 
 export default function NavbarWallet() {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const processingAddressRef = useRef("");
-  const previousAddressRef = useRef("");
+
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
 
   const { address, chain, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
-  const { signMessageAsync } = useSignMessage();
-  const { switchChainAsync } = useSwitchChain();
 
   // --------------------------------------------------
-  // DROPDOWN HANDLERS
+  // DROPDOWN
   // --------------------------------------------------
 
   useEffect(() => {
@@ -109,6 +64,10 @@ export default function NavbarWallet() {
     };
   }, []);
 
+  // --------------------------------------------------
+  // COPY STATE
+  // --------------------------------------------------
+
   useEffect(() => {
     if (!open) {
       setCopied(false);
@@ -122,311 +81,6 @@ export default function NavbarWallet() {
       }
     };
   }, []);
-
-  // --------------------------------------------------
-  // REWARDS AUTH EVENTS
-  // --------------------------------------------------
-
-  const notifyRewardsAuth = useCallback(
-    (authenticated: boolean, walletAddress: string | null) => {
-      window.dispatchEvent(
-        new CustomEvent("esds:rewards-auth-changed", {
-          detail: {
-            authenticated,
-            address: walletAddress,
-          },
-        })
-      );
-    },
-    []
-  );
-
-  // --------------------------------------------------
-  // CHECK EXISTING REWARDS SESSION
-  // --------------------------------------------------
-
-  const checkRewardsSession = useCallback(
-    async (walletAddress: string): Promise<boolean> => {
-      try {
-        const response = await fetch("/api/rewards/auth/me", {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
-          headers: {
-            Accept: "application/json",
-          },
-        });
-
-        // Belum login atau session tidak tersedia.
-        // Jangan hentikan proses nonce hanya karena 401/404.
-        if (!response.ok) {
-          console.warn(
-            "Rewards session not found:",
-            response.status
-          );
-          return false;
-        }
-
-        const data =
-          await readApiResponse<AuthResponse>(response);
-
-        const sessionAddress = data.address || data.wallet;
-
-        return (
-          data.authenticated === true &&
-          typeof sessionAddress === "string" &&
-          sessionAddress.toLowerCase() ===
-            walletAddress.toLowerCase()
-        );
-      } catch (error) {
-        console.error(
-          "CHECK REWARDS SESSION ERROR:",
-          error
-        );
-
-        // Jika endpoint me belum tersedia atau gagal,
-        // lanjutkan ke proses autentikasi nonce.
-        return false;
-      }
-    },
-    []
-  );
-
-  // --------------------------------------------------
-  // LOGOUT REWARDS SESSION
-  // --------------------------------------------------
-
-  const logoutRewardsSession = useCallback(async () => {
-    try {
-      const response = await fetch(
-        "/api/rewards/auth/logout",
-        {
-          method: "POST",
-          credentials: "include",
-          cache: "no-store",
-          headers: {
-            Accept: "application/json",
-          },
-        }
-      );
-
-      if (!response.ok) {
-        console.warn(
-          "Rewards logout endpoint returned:",
-          response.status
-        );
-      }
-    } catch (error) {
-      console.error("Rewards logout error:", error);
-    }
-  }, []);
-
-  // --------------------------------------------------
-  // REWARDS AUTHENTICATION
-  // --------------------------------------------------
-
-  const authenticateRewards = useCallback(
-    async (walletAddress: string) => {
-      const normalizedAddress = walletAddress.toLowerCase();
-
-      // Hindari proses autentikasi ganda.
-      if (processingAddressRef.current === normalizedAddress) {
-        return;
-      }
-
-      processingAddressRef.current = normalizedAddress;
-
-      try {
-        console.log(
-          "[Rewards Auth] Starting authentication:",
-          walletAddress
-        );
-
-        // 1. Periksa session yang sudah ada.
-        const existingSession =
-          await checkRewardsSession(walletAddress);
-
-        if (existingSession) {
-          console.log(
-            "[Rewards Auth] Existing session found."
-          );
-
-          notifyRewardsAuth(true, walletAddress);
-          return;
-        }
-
-        console.log(
-          "[Rewards Auth] No active session. Requesting nonce..."
-        );
-
-        // 2. Bersihkan session sebelumnya.
-        await logoutRewardsSession();
-
-        // 3. Pastikan wallet menggunakan Base Mainnet.
-        if (chain?.id !== BASE_CHAIN_ID) {
-          console.log(
-            "[Rewards Auth] Switching to Base Mainnet..."
-          );
-
-          await switchChainAsync({
-            chainId: BASE_CHAIN_ID,
-          });
-        }
-
-        // 4. Request nonce dari backend.
-        const nonceResponse = await fetch(
-          "/api/rewards/auth/nonce",
-          {
-            method: "POST",
-            credentials: "include",
-            cache: "no-store",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify({
-              address: walletAddress,
-            }),
-          }
-        );
-
-        const nonceData =
-          await readApiResponse<NonceResponse>(nonceResponse);
-
-        if (!nonceResponse.ok || !nonceData.success) {
-          throw new Error(
-            nonceData.message ||
-              `Nonce request failed (${nonceResponse.status}).`
-          );
-        }
-
-        if (
-          !nonceData.message ||
-          typeof nonceData.message !== "string"
-        ) {
-          throw new Error(
-            "Nonce API tidak mengembalikan message untuk ditandatangani."
-          );
-        }
-
-        console.log(
-          "[Rewards Auth] Nonce received. Requesting signature..."
-        );
-
-        // 5. Minta wallet menandatangani nonce.
-        const signature = await signMessageAsync({
-          message: nonceData.message,
-        });
-
-        console.log(
-          "[Rewards Auth] Signature received. Verifying..."
-        );
-
-        // 6. Kirim signature ke backend.
-        const verifyResponse = await fetch(
-          "/api/rewards/auth/verify",
-          {
-            method: "POST",
-            credentials: "include",
-            cache: "no-store",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify({
-              address: walletAddress,
-              message: nonceData.message,
-              signature,
-            }),
-          }
-        );
-
-        const verifyData =
-          await readApiResponse<AuthResponse>(verifyResponse);
-
-        if (!verifyResponse.ok || !verifyData.success) {
-          throw new Error(
-            verifyData.message ||
-              `Wallet verification failed (${verifyResponse.status}).`
-          );
-        }
-
-        console.log(
-          "[Rewards Auth] Signature verified. Checking session..."
-        );
-
-        // 7. Pastikan cookie/session berhasil dibuat.
-        const confirmed =
-          await checkRewardsSession(walletAddress);
-
-        if (!confirmed) {
-          throw new Error(
-            "Signature berhasil diverifikasi, tetapi Rewards session belum terkonfirmasi. Periksa cookie dan endpoint /api/rewards/auth/me."
-          );
-        }
-
-        // 8. Beritahu halaman Rewards bahwa wallet sudah login.
-        console.log(
-          "[Rewards Auth] Authentication successful."
-        );
-
-        notifyRewardsAuth(true, walletAddress);
-      } catch (error) {
-        console.error(
-          "[Rewards Auth] Authentication failed:",
-          error
-        );
-
-        notifyRewardsAuth(false, null);
-      } finally {
-        processingAddressRef.current = "";
-      }
-    },
-    [
-      chain?.id,
-      checkRewardsSession,
-      logoutRewardsSession,
-      notifyRewardsAuth,
-      signMessageAsync,
-      switchChainAsync,
-    ]
-  );
-
-  // --------------------------------------------------
-  // AUTOMATIC REWARDS AUTHENTICATION
-  // --------------------------------------------------
-
-  useEffect(() => {
-    if (!isConnected || !address) {
-      if (previousAddressRef.current) {
-        previousAddressRef.current = "";
-        processingAddressRef.current = "";
-
-        void logoutRewardsSession();
-        notifyRewardsAuth(false, null);
-      }
-
-      return;
-    }
-
-    const normalizedAddress = address.toLowerCase();
-
-    // Wallet sama: jangan meminta signature berulang kali.
-    if (previousAddressRef.current === normalizedAddress) {
-      return;
-    }
-
-    // Catat wallet sebelum menjalankan autentikasi.
-    previousAddressRef.current = normalizedAddress;
-
-    void authenticateRewards(address);
-  }, [
-    address,
-    isConnected,
-    authenticateRewards,
-    logoutRewardsSession,
-    notifyRewardsAuth,
-  ]);
 
   // --------------------------------------------------
   // WALLET ACTIONS
@@ -446,9 +100,10 @@ export default function NavbarWallet() {
 
       copyTimerRef.current = setTimeout(() => {
         setOpen(false);
+        setCopied(false);
       }, 1200);
     } catch (error) {
-      console.error("Copy failed:", error);
+      console.error("Copy address failed:", error);
     }
   }
 
@@ -464,15 +119,28 @@ export default function NavbarWallet() {
     setOpen(false);
   }
 
-  async function handleDisconnect() {
+  function handleDisconnect() {
     setOpen(false);
+    setCopied(false);
 
-    previousAddressRef.current = "";
-    processingAddressRef.current = "";
+    // Notify other components that wallet has disconnected.
+    window.dispatchEvent(
+      new CustomEvent("esds:wallet-disconnected", {
+        detail: {
+          address,
+        },
+      })
+    );
 
-    notifyRewardsAuth(false, null);
-
-    await logoutRewardsSession();
+    // Rewards authentication state is reset.
+    window.dispatchEvent(
+      new CustomEvent("esds:rewards-auth-changed", {
+        detail: {
+          authenticated: false,
+          address: null,
+        },
+      })
+    );
 
     disconnect();
   }
@@ -488,12 +156,13 @@ export default function NavbarWallet() {
   const shortAddress = `${address.slice(0, 6)}...${address.slice(-4)}`;
 
   // --------------------------------------------------
-  // CONNECTED WALLET UI
+  // CONNECTED WALLET
   // --------------------------------------------------
 
   return (
     <div ref={wrapperRef} className="relative z-50">
-      {/* Wallet Button */}
+
+      {/* WALLET BUTTON */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -529,13 +198,13 @@ export default function NavbarWallet() {
 
         <ChevronDown
           size={15}
-          className={`shrink-0 text-slate-500 transition-transform duration-200 dark:text-slate-400 ${
+          className={`shrink-0 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
             open ? "rotate-180" : ""
           }`}
         />
       </button>
 
-      {/* Dropdown */}
+      {/* DROPDOWN */}
       <div
         className={`
           absolute right-0 mt-3
@@ -552,11 +221,20 @@ export default function NavbarWallet() {
           }
         `}
       >
-        {/* Wallet Information */}
+
+        {/* WALLET INFORMATION */}
         <div className="border-b border-slate-200 p-4 dark:border-slate-800/60">
           <div className="flex items-center gap-3">
+
             {chain && (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/60 dark:bg-[#0b0e14]">
+              <div
+                className="
+                  flex h-9 w-9 shrink-0 items-center justify-center
+                  rounded-xl border
+                  border-slate-200 bg-slate-50
+                  dark:border-slate-800/60 dark:bg-[#0b0e14]
+                "
+              >
                 <Image
                   src={getChainIcon(chain.id)}
                   alt={chain.name}
@@ -579,7 +257,7 @@ export default function NavbarWallet() {
           </div>
         </div>
 
-        {/* Copy Address */}
+        {/* COPY ADDRESS */}
         <MenuButton
           onClick={copyAddress}
           icon={
@@ -597,14 +275,14 @@ export default function NavbarWallet() {
           }
         />
 
-        {/* Explorer */}
+        {/* EXPLORER */}
         <MenuButton
           onClick={openExplorer}
           icon={<ExternalLink size={16} />}
           label="View Explorer"
         />
 
-        {/* Disconnect */}
+        {/* DISCONNECT */}
         <button
           type="button"
           onClick={handleDisconnect}
