@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -7,6 +8,8 @@ import {
   Medal,
   TrendingUp,
   ArrowUpRight,
+  Sparkles,
+  Users,
 } from "lucide-react";
 
 interface RewardsOverviewProps {
@@ -19,60 +22,114 @@ interface RewardsOverviewProps {
   };
 }
 
+const formatNumber = (value: number) => {
+  return new Intl.NumberFormat("en-US").format(
+    Number.isFinite(value) ? Math.max(0, value) : 0
+  );
+};
+
 export function RewardsOverview({ summary }: RewardsOverviewProps) {
+  const totalXP = Math.max(0, Number(summary?.totalXP) || 0);
+  const level = Math.max(1, Math.floor(Number(summary?.level) || 1));
+  const achievementsUnlocked = Math.max(
+    0,
+    Number(summary?.achievementsUnlocked) || 0
+  );
+  const participants = Math.max(
+    0,
+    Number(summary?.participants) || 0
+  );
+
+  const rank =
+    summary?.rank != null && Number(summary.rank) > 0
+      ? Math.floor(Number(summary.rank))
+      : null;
+
   const rewardsStats = [
     {
       title: "Total XP",
-      value: summary.totalXP.toLocaleString("en-US"),
+      value: formatNumber(totalXP),
       description: "Experience points earned",
+      footer: `${formatNumber(totalXP)} XP`,
+      footerLabel: "accumulated",
       icon: Zap,
-      trend: `${summary.totalXP.toLocaleString("en-US")} XP`,
-      trendLabel: "earned so far",
       color: "text-amber-500",
       bgColor: "bg-amber-500/10",
       borderColor: "border-amber-500/20",
+      accent: "from-amber-500/10",
     },
     {
       title: "Current Level",
-      value: `Level ${summary.level}`,
-      description: "Your current level",
+      value: `Level ${level}`,
+      description: "Your current experience level",
+      footer: `Level ${level}`,
+      footerLabel: "current level",
       icon: Trophy,
-      trend: `Level ${summary.level}`,
-      trendLabel: "current level",
       color: "text-blue-500",
       bgColor: "bg-blue-500/10",
       borderColor: "border-blue-500/20",
+      accent: "from-blue-500/10",
     },
     {
-      title: "Rewards Earned",
-      value: summary.achievementsUnlocked.toLocaleString("en-US"),
-      description: "Achievements unlocked",
+      title: "Achievements",
+      value: formatNumber(achievementsUnlocked),
+      description: "Achievements successfully unlocked",
+      footer: formatNumber(achievementsUnlocked),
+      footerLabel: "unlocked",
       icon: Gift,
-      trend: `${summary.achievementsUnlocked}`,
-      trendLabel: "unlocked",
       color: "text-purple-500",
       bgColor: "bg-purple-500/10",
       borderColor: "border-purple-500/20",
+      accent: "from-purple-500/10",
     },
     {
       title: "Leaderboard Rank",
-      value: summary.rank ? `#${summary.rank}` : "—",
-      description: "Global ranking",
-      icon: Medal,
-      trend: summary.rank
-        ? `${summary.participants.toLocaleString("en-US")} users`
+      value: rank ? `#${formatNumber(rank)}` : "—",
+      description: "Your global ranking position",
+      footer: rank
+        ? `${formatNumber(participants)}`
         : "Not ranked",
-      trendLabel: summary.rank
+      footerLabel: rank
         ? "participants"
         : "earn XP to rank",
+      icon: Medal,
       color: "text-emerald-500",
       bgColor: "bg-emerald-500/10",
       borderColor: "border-emerald-500/20",
+      accent: "from-emerald-500/10",
     },
   ];
 
   return (
     <section className="w-full">
+      {/* SECTION HEADER */}
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+              <Sparkles className="h-4 w-4 text-primary" />
+            </div>
+
+            <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
+              Rewards Overview
+            </h2>
+          </div>
+
+          <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+            Your rewards performance and achievements in the ESDS ecosystem.
+          </p>
+        </div>
+
+        <div className="flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5">
+          <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
+
+          <span className="text-[10px] font-semibold text-primary">
+            Your Rewards
+          </span>
+        </div>
+      </div>
+
+      {/* STATISTICS GRID */}
       <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:gap-4 xl:grid-cols-4">
         {rewardsStats.map((stat) => {
           const Icon = stat.icon;
@@ -94,55 +151,51 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
                 hover:shadow-lg
               "
             >
-              {/* Background Decoration */}
+              {/* BACKGROUND DECORATION */}
               <div
-                className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full ${stat.bgColor} opacity-40 blur-3xl transition-opacity duration-300 group-hover:opacity-80`}
+                className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gradient-to-br ${stat.accent} to-transparent opacity-70 blur-2xl transition-opacity duration-300 group-hover:opacity-100`}
               />
 
-              {/* Top Section */}
+              {/* TOP SECTION */}
               <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-xs font-medium text-muted-foreground sm:text-sm">
                     {stat.title}
                   </p>
 
-                  <h3 className="mt-3 truncate text-2xl font-bold tracking-tight sm:text-3xl">
+                  <h3 className="mt-3 truncate text-2xl font-extrabold tracking-tight sm:text-3xl">
                     {stat.value}
                   </h3>
 
-                  <p className="mt-1 truncate text-xs text-muted-foreground">
+                  <p className="mt-1 min-h-8 text-xs leading-relaxed text-muted-foreground">
                     {stat.description}
                   </p>
                 </div>
 
-                {/* Icon */}
+                {/* ICON */}
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${stat.bgColor} ${stat.borderColor} transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${stat.bgColor} ${stat.borderColor} transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12`}
                 >
-                  <Icon
-                    className={`h-5 w-5 sm:h-6 sm:w-6 ${stat.color}`}
-                  />
+                  <Icon className={`h-5 w-5 sm:h-6 sm:w-6 ${stat.color}`} />
                 </div>
               </div>
 
-              {/* Divider */}
+              {/* DIVIDER */}
               <div className="relative my-4 h-px bg-slate-200/80 dark:bg-slate-800/60" />
 
-              {/* Bottom Section */}
+              {/* BOTTOM SECTION */}
               <div className="relative flex min-w-0 items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <TrendingUp
                     className={`h-3.5 w-3.5 shrink-0 ${stat.color}`}
                   />
 
-                  <span
-                    className={`truncate text-xs font-semibold ${stat.color}`}
-                  >
-                    {stat.trend}
+                  <span className={`truncate text-xs font-bold ${stat.color}`}>
+                    {stat.footer}
                   </span>
 
                   <span className="truncate text-xs text-muted-foreground">
-                    {stat.trendLabel}
+                    {stat.footerLabel}
                   </span>
                 </div>
 
@@ -151,6 +204,37 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
             </div>
           );
         })}
+      </div>
+
+      {/* ADDITIONAL PARTICIPATION INFO */}
+      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
+            <Users className="h-4 w-4 text-blue-500" />
+          </div>
+
+          <div>
+            <p className="text-xs font-bold text-slate-900 dark:text-white">
+              ESDS Rewards Community
+            </p>
+
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              Total registered participants in the leaderboard.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 sm:justify-end">
+          <span className="text-xl font-extrabold text-blue-500">
+            {formatNumber(participants)}
+          </span>
+
+          <span className="text-xs font-medium text-muted-foreground">
+            Participants
+          </span>
+
+          <ArrowUpRight className="h-4 w-4 text-blue-500" />
+        </div>
       </div>
     </section>
   );

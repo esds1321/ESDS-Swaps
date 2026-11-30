@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import {
   Copy,
@@ -27,7 +29,39 @@ interface AuthResponse {
   success?: boolean;
   authenticated?: boolean;
   address?: string;
+  wallet?: string;
   message?: string;
+}
+
+interface NonceResponse extends AuthResponse {
+  nonce?: string;
+  message?: string;
+}
+
+async function readApiResponse<T>(
+  response: Response
+): Promise<T> {
+  const text = await response.text();
+
+  if (!text) {
+    throw new Error(
+      `Server returned an empty response (${response.status}).`
+    );
+  }
+
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    console.error(
+      "API returned a non-JSON response:",
+      response.url,
+      text.slice(0, 300)
+    );
+
+    throw new Error(
+      `API returned an invalid response (${response.status}). Check the API route.`
+    );
+  }
 }
 
 export default function NavbarWallet() {
@@ -37,6 +71,9 @@ export default function NavbarWallet() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const processingAddressRef = useRef("");
   const previousAddressRef = useRef("");
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
   const { address, chain, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
@@ -78,40 +115,17 @@ export default function NavbarWallet() {
     }
   }, [open]);
 
-  // --------------------------------------------------
-  // REWARDS AUTHENTICATION
-  // Authentication berjalan di background tanpa status UI.
-  // --------------------------------------------------
-
-  const checkRewardsSession = useCallback(
-    async (walletAddress: string) => {
-      const response = await fetch("/api/rewards/auth/me", {
-        method: "GET",
-        credentials: "include",
-        cache: "no-store",
-      });
-
-      const data: AuthResponse = await response.json();
-
-      return (
-        response.ok &&
-        data.authenticated === true &&
-        data.address?.toLowerCase() === walletAddress.toLowerCase()
-      );
-    },
-    []
-  );
-
-  const logoutRewardsSession = useCallback(async () => {
-    try {
-      await fetch("/api/rewards/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-    } catch (error) {
-      console.error("Rewards logout error:", error);
-    }
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
   }, []);
+
+  // --------------------------------------------------
+  // REWARDS AUTH EVENTS
+  // --------------------------------------------------
 
   const notifyRewardsAuth = useCallback(
     (authenticated: boolean, walletAddress: string | null) => {
@@ -127,10 +141,95 @@ export default function NavbarWallet() {
     []
   );
 
+  // --------------------------------------------------
+  // CHECK EXISTING REWARDS SESSION
+  // --------------------------------------------------
+
+  const checkRewardsSession = useCallback(
+    async (walletAddress: string): Promise<boolean> => {
+      try {
+        const response = await fetch("/api/rewards/auth/me", {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+          },
+        });
+
+        // Belum login atau session tidak tersedia.
+        // Jangan hentikan proses nonce hanya karena 401/404.
+        if (!response.ok) {
+          console.warn(
+            "Rewards session not found:",
+            response.status
+          );
+          return false;
+        }
+
+        const data =
+          await readApiResponse<AuthResponse>(response);
+
+        const sessionAddress = data.address || data.wallet;
+
+        return (
+          data.authenticated === true &&
+          typeof sessionAddress === "string" &&
+          sessionAddress.toLowerCase() ===
+            walletAddress.toLowerCase()
+        );
+      } catch (error) {
+        console.error(
+          "CHECK REWARDS SESSION ERROR:",
+          error
+        );
+
+        // Jika endpoint me belum tersedia atau gagal,
+        // lanjutkan ke proses autentikasi nonce.
+        return false;
+      }
+    },
+    []
+  );
+
+  // --------------------------------------------------
+  // LOGOUT REWARDS SESSION
+  // --------------------------------------------------
+
+  const logoutRewardsSession = useCallback(async () => {
+    try {
+      const response = await fetch(
+        "/api/rewards/auth/logout",
+        {
+          method: "POST",
+          credentials: "include",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        console.warn(
+          "Rewards logout endpoint returned:",
+          response.status
+        );
+      }
+    } catch (error) {
+      console.error("Rewards logout error:", error);
+    }
+  }, []);
+
+  // --------------------------------------------------
+  // REWARDS AUTHENTICATION
+  // --------------------------------------------------
+
   const authenticateRewards = useCallback(
     async (walletAddress: string) => {
       const normalizedAddress = walletAddress.toLowerCase();
 
+      // Hindari proses autentikasi ganda.
       if (processingAddressRef.current === normalizedAddress) {
         return;
       }
@@ -138,33 +237,52 @@ export default function NavbarWallet() {
       processingAddressRef.current = normalizedAddress;
 
       try {
-        // 1. Check existing Rewards session.
+        console.log(
+          "[Rewards Auth] Starting authentication:",
+          walletAddress
+        );
+
+        // 1. Periksa session yang sudah ada.
         const existingSession =
           await checkRewardsSession(walletAddress);
 
         if (existingSession) {
+          console.log(
+            "[Rewards Auth] Existing session found."
+          );
+
           notifyRewardsAuth(true, walletAddress);
           return;
         }
 
-        // 2. Clear previous session.
+        console.log(
+          "[Rewards Auth] No active session. Requesting nonce..."
+        );
+
+        // 2. Bersihkan session sebelumnya.
         await logoutRewardsSession();
 
-        // 3. Ensure Base Mainnet.
+        // 3. Pastikan wallet menggunakan Base Mainnet.
         if (chain?.id !== BASE_CHAIN_ID) {
+          console.log(
+            "[Rewards Auth] Switching to Base Mainnet..."
+          );
+
           await switchChainAsync({
             chainId: BASE_CHAIN_ID,
           });
         }
 
-        // 4. Request authentication nonce.
+        // 4. Request nonce dari backend.
         const nonceResponse = await fetch(
           "/api/rewards/auth/nonce",
           {
             method: "POST",
             credentials: "include",
+            cache: "no-store",
             headers: {
               "Content-Type": "application/json",
+              Accept: "application/json",
             },
             body: JSON.stringify({
               address: walletAddress,
@@ -172,28 +290,48 @@ export default function NavbarWallet() {
           }
         );
 
-        const nonceData = await nonceResponse.json();
+        const nonceData =
+          await readApiResponse<NonceResponse>(nonceResponse);
 
         if (!nonceResponse.ok || !nonceData.success) {
           throw new Error(
             nonceData.message ||
-              "Failed to request authentication nonce."
+              `Nonce request failed (${nonceResponse.status}).`
           );
         }
 
-        // 5. Request wallet signature.
+        if (
+          !nonceData.message ||
+          typeof nonceData.message !== "string"
+        ) {
+          throw new Error(
+            "Nonce API tidak mengembalikan message untuk ditandatangani."
+          );
+        }
+
+        console.log(
+          "[Rewards Auth] Nonce received. Requesting signature..."
+        );
+
+        // 5. Minta wallet menandatangani nonce.
         const signature = await signMessageAsync({
           message: nonceData.message,
         });
 
-        // 6. Verify signature on backend.
+        console.log(
+          "[Rewards Auth] Signature received. Verifying..."
+        );
+
+        // 6. Kirim signature ke backend.
         const verifyResponse = await fetch(
           "/api/rewards/auth/verify",
           {
             method: "POST",
             credentials: "include",
+            cache: "no-store",
             headers: {
               "Content-Type": "application/json",
+              Accept: "application/json",
             },
             body: JSON.stringify({
               address: walletAddress,
@@ -203,29 +341,41 @@ export default function NavbarWallet() {
           }
         );
 
-        const verifyData: AuthResponse =
-          await verifyResponse.json();
+        const verifyData =
+          await readApiResponse<AuthResponse>(verifyResponse);
 
         if (!verifyResponse.ok || !verifyData.success) {
           throw new Error(
-            verifyData.message || "Wallet verification failed."
+            verifyData.message ||
+              `Wallet verification failed (${verifyResponse.status}).`
           );
         }
 
-        // 7. Confirm session.
+        console.log(
+          "[Rewards Auth] Signature verified. Checking session..."
+        );
+
+        // 7. Pastikan cookie/session berhasil dibuat.
         const confirmed =
           await checkRewardsSession(walletAddress);
 
         if (!confirmed) {
           throw new Error(
-            "Authentication completed but session was not confirmed."
+            "Signature berhasil diverifikasi, tetapi Rewards session belum terkonfirmasi. Periksa cookie dan endpoint /api/rewards/auth/me."
           );
         }
 
-        // Notify Rewards page.
+        // 8. Beritahu halaman Rewards bahwa wallet sudah login.
+        console.log(
+          "[Rewards Auth] Authentication successful."
+        );
+
         notifyRewardsAuth(true, walletAddress);
       } catch (error) {
-        console.error("Rewards authentication error:", error);
+        console.error(
+          "[Rewards Auth] Authentication failed:",
+          error
+        );
 
         notifyRewardsAuth(false, null);
       } finally {
@@ -248,7 +398,6 @@ export default function NavbarWallet() {
 
   useEffect(() => {
     if (!isConnected || !address) {
-      // Reset when wallet disconnects.
       if (previousAddressRef.current) {
         previousAddressRef.current = "";
         processingAddressRef.current = "";
@@ -262,11 +411,12 @@ export default function NavbarWallet() {
 
     const normalizedAddress = address.toLowerCase();
 
-    // Avoid repeating authentication for the same wallet.
+    // Wallet sama: jangan meminta signature berulang kali.
     if (previousAddressRef.current === normalizedAddress) {
       return;
     }
 
+    // Catat wallet sebelum menjalankan autentikasi.
     previousAddressRef.current = normalizedAddress;
 
     void authenticateRewards(address);
@@ -290,7 +440,11 @@ export default function NavbarWallet() {
 
       setCopied(true);
 
-      window.setTimeout(() => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+
+      copyTimerRef.current = setTimeout(() => {
         setOpen(false);
       }, 1200);
     } catch (error) {
@@ -313,12 +467,12 @@ export default function NavbarWallet() {
   async function handleDisconnect() {
     setOpen(false);
 
-    await logoutRewardsSession();
-
     previousAddressRef.current = "";
     processingAddressRef.current = "";
 
     notifyRewardsAuth(false, null);
+
+    await logoutRewardsSession();
 
     disconnect();
   }
@@ -486,7 +640,7 @@ function MenuButton({
   className = "",
 }: {
   onClick: () => void;
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   className?: string;
 }) {

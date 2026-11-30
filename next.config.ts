@@ -1,6 +1,10 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: process.cwd(),
+  },
+
   images: {
     remotePatterns: [
       {
@@ -19,14 +23,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "raw.githubusercontent.com",
       },
-
       {
         protocol: "https",
         hostname: "s2.coinmarketcap.com",
       },
-
-
-
     ],
   },
 };

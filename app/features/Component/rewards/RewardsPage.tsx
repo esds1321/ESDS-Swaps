@@ -8,6 +8,7 @@ import { RewardsLevel } from "./RewardsLevel";
 import { RewardsHistory } from "./QuestHistory";
 import { RewardsLeaderboard } from "./RewardsLeaderboard";
 import { RewardsBadge } from "./RewardsBadge";
+import { RewardsCheckIn } from "./RewardsCheckIn";
 
 interface RewardsSummary {
   totalXP: number;
@@ -235,6 +236,12 @@ export default function RewardsPage() {
           </div>
         )}
 
+      {/* Daily Check-in */}
+      <RewardsCheckIn
+        authenticated={authenticated}
+        wallet={wallet}
+        onClaimed={() => void loadRewards()}
+      />
         {/* Loading */}
         {loading && (
           <div

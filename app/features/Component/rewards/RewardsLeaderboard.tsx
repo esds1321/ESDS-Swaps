@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -13,6 +14,8 @@ import {
   Users,
   Sparkles,
   RefreshCw,
+  AlertCircle,
+  UserRound,
 } from "lucide-react";
 
 interface LeaderboardUser {
@@ -43,11 +46,14 @@ interface RewardsAuthEvent {
 }
 
 const formatNumber = (value: number) => {
-  return new Intl.NumberFormat("en-US").format(value);
+  return new Intl.NumberFormat("en-US").format(
+    Number.isFinite(value) ? value : 0
+  );
 };
 
 const shortenAddress = (address: string) => {
-  if (!address || address.length < 12) return address;
+  if (!address) return "Unknown wallet";
+  if (address.length < 12) return address;
 
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
 };
@@ -61,15 +67,15 @@ function RankBadge({ rank }: { rank: number }) {
     }
   > = {
     1: {
-      wrapper: "border-yellow-500/20 bg-yellow-500/10",
+      wrapper: "border-yellow-500/30 bg-yellow-500/10",
       icon: "text-yellow-500",
     },
     2: {
-      wrapper: "border-slate-400/20 bg-slate-400/10",
+      wrapper: "border-slate-400/30 bg-slate-400/10",
       icon: "text-slate-400",
     },
     3: {
-      wrapper: "border-orange-500/20 bg-orange-500/10",
+      wrapper: "border-orange-500/30 bg-orange-500/10",
       icon: "text-orange-500",
     },
   };
@@ -96,16 +102,56 @@ function RankBadge({ rank }: { rank: number }) {
   );
 }
 
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  color = "blue",
+}: {
+  icon: typeof Users;
+  label: string;
+  value: string;
+  color?: "blue" | "yellow";
+}) {
+  const colorStyles = {
+    blue: "bg-blue-500/10 text-blue-500",
+    yellow: "bg-yellow-500/10 text-yellow-500",
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800/60 dark:bg-[#0b0e14] sm:p-4">
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <div
+          className={`flex h-8 w-8 items-center justify-center rounded-lg ${colorStyles[color]}`}
+        >
+          <Icon className="h-4 w-4" />
+        </div>
+
+        <span className="text-xs font-medium">{label}</span>
+      </div>
+
+      <p className="mt-3 text-xl font-bold sm:text-2xl">{value}</p>
+    </div>
+  );
+}
+
 export function RewardsLeaderboard() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>([]);
-  const [currentWallet, setCurrentWallet] = useState<string | null>(null);
-
   const [participants, setParticipants] = useState(0);
   const [currentRank, setCurrentRank] = useState<number | null>(null);
   const [currentXP, setCurrentXP] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [authenticated, setAuthenticated] = useState(false);
+
+  const clearUserData = useCallback(() => {
+    setLeaderboard([]);
+    setParticipants(0);
+    setCurrentRank(null);
+    setCurrentXP(0);
+    setAuthenticated(false);
+  }, []);
 
   const loadLeaderboard = useCallback(async () => {
     try {
@@ -116,21 +162,30 @@ export function RewardsLeaderboard() {
         method: "GET",
         credentials: "include",
         cache: "no-store",
+        headers: {
+          Accept: "application/json",
+        },
       });
+
+      // Safely handle JSON and HTML responses.
+      const contentType = response.headers.get("content-type") || "";
+
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          response.status === 404
+            ? "Rewards API route was not found. Please check /api/rewards/data."
+            : `Unexpected server response (${response.status}).`
+        );
+      }
 
       const result: LeaderboardData = await response.json();
 
-      if (!response.ok || !result.success) {
-        if (result.authenticated === false) {
-          setLeaderboard([]);
-          setCurrentWallet(null);
-          setParticipants(0);
-          setCurrentRank(null);
-          setCurrentXP(0);
+      if (result.authenticated === false) {
+        clearUserData();
+        return;
+      }
 
-          return;
-        }
-
+      if (!response.ok || result.success !== true) {
         throw new Error(
           result.message || "Failed to load leaderboard."
         );
@@ -148,7 +203,7 @@ export function RewardsLeaderboard() {
 
           return {
             ...user,
-            rank: user.rank ?? index + 1,
+            rank: Number(user.rank ?? index + 1),
             address,
             xp: Number(user.xp ?? 0),
             level: Number(user.level ?? 1),
@@ -160,7 +215,7 @@ export function RewardsLeaderboard() {
       );
 
       setLeaderboard(normalizedLeaderboard);
-      setCurrentWallet(wallet);
+      setAuthenticated(true);
 
       setParticipants(
         Number(
@@ -169,7 +224,11 @@ export function RewardsLeaderboard() {
         )
       );
 
-      setCurrentRank(result.summary?.rank ?? null);
+      setCurrentRank(
+        result.summary?.rank != null
+          ? Number(result.summary.rank)
+          : null
+      );
 
       const userEntry = normalizedLeaderboard.find(
         (user) => user.isCurrentUser
@@ -189,14 +248,14 @@ export function RewardsLeaderboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [clearUserData]);
 
-  // Initial load
+  // Initial load.
   useEffect(() => {
     void loadLeaderboard();
   }, [loadLeaderboard]);
 
-  // Refresh after Navbar authentication
+  // Refresh after wallet authentication changes.
   useEffect(() => {
     function handleRewardsAuth(event: Event) {
       const customEvent = event as CustomEvent<RewardsAuthEvent>;
@@ -205,14 +264,9 @@ export function RewardsLeaderboard() {
       if (!authData) return;
 
       if (authData.authenticated) {
-        setCurrentWallet(authData.address);
         void loadLeaderboard();
       } else {
-        setLeaderboard([]);
-        setCurrentWallet(null);
-        setParticipants(0);
-        setCurrentRank(null);
-        setCurrentXP(0);
+        clearUserData();
         setError("");
         setLoading(false);
       }
@@ -229,160 +283,268 @@ export function RewardsLeaderboard() {
         handleRewardsAuth
       );
     };
-  }, [loadLeaderboard]);
+  }, [loadLeaderboard, clearUserData]);
 
   const currentUser = leaderboard.find(
     (user) => user.isCurrentUser
   );
 
-  const displayedRank = currentRank ?? currentUser?.rank ?? null;
+  const displayedRank =
+    currentRank ?? currentUser?.rank ?? null;
+
+  const topThree = leaderboard.filter(
+    (user) => user.rank >= 1 && user.rank <= 3
+  );
 
   return (
     <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-foreground shadow-sm dark:border-slate-800/60 dark:bg-[#0b0e14]">
-
-      {/* Header */}
+      {/* HEADER */}
       <div className="flex flex-col gap-4 border-b border-slate-200 p-4 dark:border-slate-800/60 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-yellow-500/10 bg-yellow-500/10">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-yellow-500/20 bg-yellow-500/10">
               <Trophy className="h-5 w-5 text-yellow-500" />
             </div>
 
-            <h2 className="text-lg font-bold tracking-tight">
-              Leaderboard
-            </h2>
+            <div>
+              <h2 className="text-lg font-bold tracking-tight">
+                Leaderboard
+              </h2>
+
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                ESDS Rewards Ranking
+              </p>
+            </div>
           </div>
 
-          <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             Top community members ranked by experience points.
+            Complete quests and climb the global rankings.
           </p>
         </div>
 
-        {/* Global Badge */}
-        <div className="flex w-fit items-center gap-2 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2">
-          <TrendingUp className="h-4 w-4 text-blue-500" />
+        <div className="flex items-center gap-2">
+          <div className="flex w-fit items-center gap-2 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2">
+            <TrendingUp className="h-4 w-4 text-blue-500" />
 
-          <span className="text-xs font-semibold text-blue-500">
-            Global Ranking
-          </span>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823] sm:p-5">
-
-        {/* Participants */}
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800/60 dark:bg-[#0b0e14] sm:p-4">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Users className="h-4 w-4" />
-
-            <span className="text-xs font-medium">
-              Participants
+            <span className="text-xs font-semibold text-blue-500">
+              Global Ranking
             </span>
           </div>
-
-          <p className="mt-2 text-xl font-bold sm:text-2xl">
-            {loading ? "..." : formatNumber(participants)}
-          </p>
-        </div>
-
-        {/* Your Position */}
-        <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800/60 dark:bg-[#0b0e14] sm:p-4">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Sparkles className="h-4 w-4 text-blue-500" />
-
-            <span className="text-xs font-medium">
-              Your Position
-            </span>
-          </div>
-
-          <p className="mt-2 text-xl font-bold text-blue-500 sm:text-2xl">
-            {loading
-              ? "..."
-              : displayedRank
-                ? `#${formatNumber(displayedRank)}`
-                : "-"}
-          </p>
-        </div>
-      </div>
-
-      {/* Loading */}
-      {loading && (
-        <div className="flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground">
-          <RefreshCw className="h-4 w-4 animate-spin text-blue-500" />
-          Loading leaderboard...
-        </div>
-      )}
-
-      {/* Error */}
-      {!loading && error && (
-        <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
-          <p className="text-sm text-red-500">{error}</p>
 
           <button
             type="button"
             onClick={() => void loadLeaderboard()}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]"
+            disabled={loading}
+            aria-label="Refresh leaderboard"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-muted-foreground transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* STATISTICS */}
+      <div className="grid grid-cols-2 gap-3 border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823] sm:p-5">
+        <StatCard
+          icon={Users}
+          label="Participants"
+          value={loading ? "..." : formatNumber(participants)}
+          color="blue"
+        />
+
+        <StatCard
+          icon={Trophy}
+          label="Your Position"
+          value={
+            loading
+              ? "..."
+              : displayedRank
+                ? `#${formatNumber(displayedRank)}`
+                : "-"
+          }
+          color="yellow"
+        />
+      </div>
+
+      {/* LOADING */}
+      {loading && (
+        <div className="flex flex-col items-center justify-center gap-3 p-12">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/10">
+            <RefreshCw className="h-5 w-5 animate-spin text-blue-500" />
+          </div>
+
+          <p className="text-sm font-medium text-muted-foreground">
+            Loading leaderboard...
+          </p>
+        </div>
+      )}
+
+      {/* ERROR */}
+      {!loading && error && (
+        <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10">
+            <AlertCircle className="h-6 w-6 text-red-500" />
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold">
+              Unable to load leaderboard
+            </p>
+
+            <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+              {error}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void loadLeaderboard()}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold transition-colors hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Retry
+            Try Again
           </button>
         </div>
       )}
 
-      {/* Empty */}
+      {/* NOT AUTHENTICATED / EMPTY */}
       {!loading && !error && leaderboard.length === 0 && (
         <div className="flex flex-col items-center justify-center p-10 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-500/10 bg-blue-500/10">
-            <Trophy className="h-6 w-6 text-blue-500" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10">
+            {authenticated ? (
+              <Trophy className="h-7 w-7 text-blue-500" />
+            ) : (
+              <UserRound className="h-7 w-7 text-blue-500" />
+            )}
           </div>
 
-          <p className="mt-3 text-sm font-semibold">
-            No leaderboard data yet
+          <p className="mt-4 text-sm font-bold">
+            {authenticated
+              ? "No leaderboard data yet"
+              : "Connect Your Wallet"}
           </p>
 
-          <p className="mt-1 max-w-sm text-xs text-muted-foreground">
-            Connect your wallet and start earning XP to appear on the leaderboard.
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+            {authenticated
+              ? "There are no ranking entries available yet. Start earning XP to participate."
+              : "Connect your wallet using the navigation bar to access your personal rewards and leaderboard position."}
           </p>
         </div>
       )}
 
-      {/* Table Header */}
-      {!loading && leaderboard.length > 0 && (
+      {/* TOP THREE */}
+      {!loading && !error && topThree.length > 0 && (
+        <div className="border-b border-slate-200 bg-gradient-to-b from-yellow-500/[0.04] to-transparent p-4 dark:border-slate-800/60 sm:p-5">
+          <div className="mb-4 flex items-center gap-2">
+            <Crown className="h-4 w-4 text-yellow-500" />
+
+            <h3 className="text-xs font-bold uppercase tracking-wider">
+              Top Performers
+            </h3>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {topThree
+              .slice()
+              .sort((a, b) => a.rank - b.rank)
+              .map((user) => {
+                const isFirst = user.rank === 1;
+
+                return (
+                  <div
+                    key={`${user.address}-${user.rank}`}
+                    className={`relative overflow-hidden rounded-xl border p-4 ${
+                      isFirst
+                        ? "border-yellow-500/30 bg-yellow-500/[0.07]"
+                        : "border-slate-200 bg-white dark:border-slate-800/60 dark:bg-[#131823]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {user.rank === 1 ? (
+                          <Crown className="h-5 w-5 text-yellow-500" />
+                        ) : (
+                          <Medal
+                            className={`h-5 w-5 ${
+                              user.rank === 2
+                                ? "text-slate-400"
+                                : "text-orange-500"
+                            }`}
+                          />
+                        )}
+
+                        <span className="text-xs font-bold text-muted-foreground">
+                          RANK #{user.rank}
+                        </span>
+                      </div>
+
+                      {user.isCurrentUser && (
+                        <span className="rounded-full bg-blue-500/10 px-2 py-1 text-[9px] font-bold text-blue-500">
+                          YOU
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-4 truncate text-sm font-bold">
+                      {shortenAddress(user.address)}
+                    </p>
+
+                    <div className="mt-3 flex items-center justify-between">
+                      <span className="text-[11px] text-muted-foreground">
+                        Level {user.level}
+                      </span>
+
+                      <span className="flex items-center gap-1 text-sm font-bold">
+                        <Zap className="h-3.5 w-3.5 text-yellow-500" />
+                        {formatNumber(user.xp)}
+                        <span className="text-[10px] font-medium text-muted-foreground">
+                          XP
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
+
+      {/* TABLE */}
+      {!loading && !error && leaderboard.length > 0 && (
         <>
           <div className="hidden grid-cols-[60px_minmax(0,1fr)_100px_100px] items-center gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-800/60 dark:bg-[#131823] sm:grid">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Rank
             </span>
 
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Wallet
             </span>
 
-            <span className="text-right text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Level
             </span>
 
-            <span className="text-right text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Total XP
             </span>
           </div>
 
-          {/* Leaderboard List */}
           <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
             {leaderboard.map((user) => (
               <div
                 key={`${user.address}-${user.rank}`}
-                className={`group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 transition-colors sm:grid-cols-[60px_minmax(0,1fr)_100px_100px] sm:px-5 ${
+                className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 transition-colors sm:grid-cols-[60px_minmax(0,1fr)_100px_100px] sm:px-5 ${
                   user.isCurrentUser
                     ? "bg-blue-500/[0.07] hover:bg-blue-500/[0.11]"
                     : "hover:bg-slate-50 dark:hover:bg-[#131823]"
                 }`}
               >
-                {/* Rank */}
                 <RankBadge rank={user.rank} />
 
-                {/* Wallet */}
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-blue-500/10 bg-blue-500/5">
                     <Wallet className="h-4 w-4 text-blue-500" />
@@ -401,7 +563,6 @@ export function RewardsLeaderboard() {
                       )}
                     </div>
 
-                    {/* Mobile Level */}
                     <div className="mt-1 flex items-center gap-1.5 sm:hidden">
                       <Zap className="h-3 w-3 text-yellow-500" />
 
@@ -412,14 +573,12 @@ export function RewardsLeaderboard() {
                   </div>
                 </div>
 
-                {/* Level */}
                 <div className="hidden text-right sm:block">
-                  <span className="inline-flex rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-foreground dark:border-slate-800/60 dark:bg-[#131823]">
+                  <span className="inline-flex rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold dark:border-slate-800/60 dark:bg-[#131823]">
                     Lv. {user.level}
                   </span>
                 </div>
 
-                {/* XP */}
                 <div className="shrink-0 text-right">
                   <div className="flex items-center justify-end gap-1">
                     <Zap className="hidden h-3.5 w-3.5 text-yellow-500 sm:block" />
@@ -439,18 +598,16 @@ export function RewardsLeaderboard() {
         </>
       )}
 
-      {/* Current User Summary */}
+      {/* CURRENT USER SUMMARY */}
       <div className="border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823] sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/10 bg-blue-500/10">
                 <Trophy className="h-4 w-4 text-blue-500" />
               </div>
 
-              <p className="text-sm font-semibold">
-                Your Ranking
-              </p>
+              <p className="text-sm font-bold">Your Ranking</p>
             </div>
 
             <p className="mt-1 text-xs text-muted-foreground">
@@ -458,8 +615,8 @@ export function RewardsLeaderboard() {
             </p>
           </div>
 
-          <div className="flex items-center justify-between gap-5 rounded-xl border border-blue-500/20 bg-blue-500/[0.07] px-4 py-3 sm:min-w-[180px]">
-            <div>
+          <div className="grid grid-cols-2 gap-3 sm:min-w-[260px]">
+            <div className="rounded-xl border border-blue-500/20 bg-blue-500/[0.07] p-3">
               <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 Your Rank
               </p>
@@ -473,19 +630,33 @@ export function RewardsLeaderboard() {
               </p>
             </div>
 
-            <div className="text-right">
+            <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800/60 dark:bg-[#0b0e14]">
               <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                 Total XP
               </p>
 
-              <p className="mt-1 text-lg font-bold">
+              <p className="mt-1 text-xl font-bold">
                 {loading ? "..." : formatNumber(currentXP)}
               </p>
             </div>
-
-            <ArrowUpRight className="h-4 w-4 text-blue-500" />
           </div>
         </div>
+
+        {currentUser && (
+          <div className="mt-4 flex items-center gap-2 rounded-lg border border-blue-500/10 bg-blue-500/[0.04] px-3 py-2">
+            <Sparkles className="h-4 w-4 shrink-0 text-blue-500" />
+
+            <p className="text-xs text-muted-foreground">
+              You are currently ranked{" "}
+              <span className="font-bold text-blue-500">
+                #{formatNumber(currentUser.rank)}
+              </span>{" "}
+              among the listed participants.
+            </p>
+
+            <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-blue-500" />
+          </div>
+        )}
       </div>
     </section>
   );

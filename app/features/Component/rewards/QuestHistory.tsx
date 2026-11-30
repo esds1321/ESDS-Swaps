@@ -2,6 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 
 import {
   Zap,
@@ -17,6 +18,9 @@ import {
   ChevronDown,
   Sparkles,
   Activity,
+  Search,
+  ExternalLink,
+  CalendarDays,
 } from "lucide-react";
 
 interface RewardHistoryItem {
@@ -33,6 +37,14 @@ interface RewardsHistoryProps {
   history: RewardHistoryItem[];
 }
 
+interface ActivityConfig {
+  title: string;
+  icon: LucideIcon;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+}
+
 const filters = [
   { label: "All Activities", value: "all" },
   { label: "Swaps", value: "swap" },
@@ -42,16 +54,7 @@ const filters = [
   { label: "Liquidity", value: "liquidity" },
 ];
 
-const activityConfig: Record<
-  string,
-  {
-    title: string;
-    icon: typeof Zap;
-    color: string;
-    bgColor: string;
-    borderColor: string;
-  }
-> = {
+const activityConfig: Record<string, ActivityConfig> = {
   swap: {
     title: "Swap Completed",
     icon: Zap,
@@ -90,7 +93,83 @@ const activityConfig: Record<
 };
 
 function normalizeType(type: string) {
-  return type.toLowerCase().trim().replace(/[\s-]+/g, "_");
+  return type
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, "_");
+}
+
+function getCategory(type: string) {
+  const normalized = normalizeType(type);
+
+  if (
+    normalized.includes("swap") ||
+    normalized.includes("trade")
+  ) {
+    return "swap";
+  }
+
+  if (
+    normalized.includes("daily") ||
+    normalized.includes("check_in") ||
+    normalized.includes("checkin") ||
+    normalized.includes("streak")
+  ) {
+    return "daily";
+  }
+
+  if (
+    normalized.includes("referral") ||
+    normalized.includes("refer")
+  ) {
+    return "referral";
+  }
+
+  if (
+    normalized.includes("achievement") ||
+    normalized.includes("badge")
+  ) {
+    return "achievement";
+  }
+
+  if (
+    normalized.includes("liquidity") ||
+    normalized.includes("provide_liquidity") ||
+    normalized.includes("add_liquidity")
+  ) {
+    return "liquidity";
+  }
+
+  return normalized;
+}
+
+function formatActivityTitle(type: string) {
+  const category = getCategory(type);
+
+  if (activityConfig[category]) {
+    return activityConfig[category].title;
+  }
+
+  return (
+    type
+      .replace(/[_-]+/g, " ")
+      .replace(/\b\w/g, (char) => char.toUpperCase()) ||
+    "Reward Activity"
+  );
+}
+
+function getActivityConfig(type: string): ActivityConfig {
+  const category = getCategory(type);
+
+  return (
+    activityConfig[category] ?? {
+      title: formatActivityTitle(type),
+      icon: Activity,
+      color: "text-primary",
+      bgColor: "bg-primary/10",
+      borderColor: "border-primary/20",
+    }
+  );
 }
 
 function formatDate(value: string) {
@@ -121,278 +200,586 @@ function formatTime(value: string) {
   }).format(date);
 }
 
-function formatActivityTitle(type: string) {
-  const config = activityConfig[type];
+function formatFullDate(value: string) {
+  const date = new Date(value);
 
-  if (config) return config.title;
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown date";
+  }
 
-  return (
-    type.replace(/[_-]+/g, " ").replace(/\b\w/g, (char) =>
-      char.toUpperCase()
-    ) || "Reward Activity"
-  );
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
 }
 
-function getActivityConfig(type: string) {
-  return (
-    activityConfig[type] ?? {
-      title: formatActivityTitle(type),
-      icon: Activity,
-      color: "text-primary",
-      bgColor: "bg-primary/10",
-      borderColor: "border-primary/20",
+function formatXP(value: number) {
+  return Number(value || 0).toLocaleString("en-US");
+}
+
+function groupByDate(items: RewardHistoryItem[]) {
+  const groups: Record<string, RewardHistoryItem[]> = {};
+
+  for (const item of items) {
+    const date = new Date(item.created_at);
+
+    const key = Number.isNaN(date.getTime())
+      ? "unknown"
+      : date.toISOString().slice(0, 10);
+
+    if (!groups[key]) {
+      groups[key] = [];
     }
-  );
+
+    groups[key].push(item);
+  }
+
+  return Object.entries(groups).sort(([a], [b]) => {
+    if (a === "unknown") return 1;
+    if (b === "unknown") return -1;
+
+    return b.localeCompare(a);
+  });
 }
 
-export function RewardsHistory({ history }: RewardsHistoryProps) {
+export function RewardsHistory({
+  history,
+}: RewardsHistoryProps) {
   const [activeFilter, setActiveFilter] = useState("all");
-  const [visibleCount, setVisibleCount] = useState(5);
+  const [visibleCount, setVisibleCount] = useState(8);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredHistory = useMemo(() => {
-    if (activeFilter === "all") {
-      return history;
-    }
+  const safeHistory = Array.isArray(history) ? history : [];
 
-    return history.filter(
-      (item) => normalizeType(item.reward_type) === activeFilter
-    );
-  }, [history, activeFilter]);
+  // --------------------------------------------------
+  // SUMMARY
+  // --------------------------------------------------
 
-  const visibleHistory = filteredHistory.slice(0, visibleCount);
-
-  const totalXP = history.reduce(
-    (total, item) => total + Number(item.xp_amount || 0),
-    0
+  const totalXP = useMemo(
+    () =>
+      safeHistory.reduce(
+        (total, item) =>
+          total + Number(item.xp_amount || 0),
+        0
+      ),
+    [safeHistory]
   );
 
   const averageXP =
-    history.length > 0 ? Math.round(totalXP / history.length) : 0;
+    safeHistory.length > 0
+      ? Math.round(totalXP / safeHistory.length)
+      : 0;
+
+  // --------------------------------------------------
+  // FILTER COUNTS
+  // --------------------------------------------------
+
+  const filterCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: safeHistory.length,
+      swap: 0,
+      daily: 0,
+      referral: 0,
+      achievement: 0,
+      liquidity: 0,
+    };
+
+    safeHistory.forEach((item) => {
+      const category = getCategory(item.reward_type);
+
+      if (category in counts && category !== "all") {
+        counts[category]++;
+      }
+    });
+
+    return counts;
+  }, [safeHistory]);
+
+  // --------------------------------------------------
+  // FILTER + SEARCH
+  // --------------------------------------------------
+
+  const filteredHistory = useMemo(() => {
+    let result = [...safeHistory];
+
+    if (activeFilter !== "all") {
+      result = result.filter(
+        (item) =>
+          getCategory(item.reward_type) === activeFilter
+      );
+    }
+
+    const query = searchQuery.trim().toLowerCase();
+
+    if (query) {
+      result = result.filter((item) => {
+        const searchable = [
+          item.reward_type,
+          item.description,
+          item.transaction_hash,
+          item.chain_id?.toString(),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        return searchable.includes(query);
+      });
+    }
+
+    return result.sort((a, b) => {
+      const dateA = new Date(a.created_at).getTime();
+      const dateB = new Date(b.created_at).getTime();
+
+      return (
+        (Number.isNaN(dateB) ? 0 : dateB) -
+        (Number.isNaN(dateA) ? 0 : dateA)
+      );
+    });
+  }, [safeHistory, activeFilter, searchQuery]);
+
+  const visibleHistory = filteredHistory.slice(
+    0,
+    visibleCount
+  );
+
+  const groupedHistory = useMemo(
+    () => groupByDate(visibleHistory),
+    [visibleHistory]
+  );
+
+  // --------------------------------------------------
+  // RENDER
+  // --------------------------------------------------
 
   return (
-    <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800/60 dark:bg-[#0b0e14]">
-      {/* Header */}
-      <div className="border-b border-slate-200 p-4 dark:border-slate-800/60 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
+    <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800/70 dark:bg-[#0b0e14]">
+      {/* HEADER */}
+      <div className="relative overflow-hidden border-b border-slate-200 p-4 dark:border-slate-800/70 sm:p-6">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
+
+        <div className="relative flex items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
                 <History className="h-5 w-5 text-primary" />
               </div>
 
-              <h2 className="text-lg font-bold tracking-tight">
-                Quest History
-              </h2>
-            </div>
+              <div>
+                <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
+                  Quest History
+                </h2>
 
-            <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
-              Track your XP earnings and recent activities.
-            </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Your rewards activity and XP records
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800/60 dark:bg-[#131823]">
-            <Sparkles className="h-4 w-4 text-primary" />
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-green-500/20 bg-green-500/5 px-2.5 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+            <span className="text-[10px] font-semibold text-green-600 dark:text-green-400">
+              Live Records
+            </span>
           </div>
         </div>
 
-        {/* Summary */}
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/60 dark:bg-[#131823]">
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Zap className="h-4 w-4 text-yellow-500" />
+        {/* SUMMARY CARDS */}
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800/70 dark:bg-[#131823] sm:p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Zap className="h-4 w-4 text-yellow-500" />
+                <span className="text-[10px] font-medium sm:text-xs">
+                  Total XP Earned
+                </span>
+              </div>
 
-              <span className="text-[10px] font-medium sm:text-xs">
-                XP in Recent History
-              </span>
-            </div>
-
-            <p className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
-              +{totalXP.toLocaleString("en-US")}
-              <span className="ml-1 text-xs font-semibold text-primary">
-                XP
-              </span>
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/60 dark:bg-[#131823]">
-            <div className="flex items-center gap-2 text-muted-foreground">
               <TrendingUp className="h-4 w-4 text-green-500" />
+            </div>
 
-              <span className="text-[10px] font-medium sm:text-xs">
-                Average per Activity
+            <div className="mt-3 flex items-baseline gap-1.5">
+              <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                {formatXP(totalXP)}
+              </p>
+
+              <span className="text-xs font-bold text-primary">
+                XP
               </span>
             </div>
 
-            <p className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
-              {averageXP.toLocaleString("en-US")}
-              <span className="ml-1 text-xs font-semibold text-primary">
-                XP
+            <p className="mt-1 text-[10px] text-muted-foreground">
+              Across all recorded activities
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800/70 dark:bg-[#131823] sm:p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Activity className="h-4 w-4 text-blue-500" />
+                <span className="text-[10px] font-medium sm:text-xs">
+                  Total Activities
+                </span>
+              </div>
+
+              <Sparkles className="h-4 w-4 text-primary" />
+            </div>
+
+            <div className="mt-3 flex items-baseline gap-1.5">
+              <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                {formatXP(safeHistory.length)}
+              </p>
+
+              <span className="text-xs font-semibold text-muted-foreground">
+                Records
               </span>
+            </div>
+
+            <p className="mt-1 text-[10px] text-muted-foreground">
+              {formatXP(averageXP)} XP average per activity
             </p>
           </div>
         </div>
       </div>
 
-      {/* Filter */}
-      <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800/60 sm:px-5">
-        <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 shrink-0 text-muted-foreground" />
+      {/* FILTERS */}
+      <div className="border-b border-slate-200 px-4 py-4 dark:border-slate-800/70 sm:px-6">
+        <div className="mb-3 flex items-center gap-2">
+          <Filter className="h-4 w-4 text-muted-foreground" />
 
-          <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {filters.map((filter) => {
-              const isActive = activeFilter === filter.value;
+          <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            Activity Categories
+          </span>
+        </div>
 
-              return (
-                <button
-                  key={filter.value}
-                  type="button"
-                  onClick={() => {
-                    setActiveFilter(filter.value);
-                    setVisibleCount(5);
-                  }}
-                  className={`shrink-0 rounded-lg px-3 py-2 text-[10px] font-semibold transition-all sm:text-xs ${
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+          {filters.map((filter) => {
+            const isActive = activeFilter === filter.value;
+            const count = filterCounts[filter.value] ?? 0;
+
+            return (
+              <button
+                key={filter.value}
+                type="button"
+                onClick={() => {
+                  setActiveFilter(filter.value);
+                  setVisibleCount(8);
+                }}
+                className={`
+                  flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2
+                  text-[11px] font-semibold transition-all sm:text-xs
+                  ${
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "border border-slate-200 bg-white text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]"
-                  }`}
+                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                      : "border-slate-200 bg-white text-muted-foreground hover:border-primary/40 hover:text-foreground dark:border-slate-800/70 dark:bg-[#131823] dark:hover:bg-[#1a2130]"
+                  }
+                `}
+              >
+                {filter.label}
+
+                <span
+                  className={`
+                    rounded-md px-1.5 py-0.5 text-[9px]
+                    ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-muted-foreground dark:bg-slate-800"
+                    }
+                  `}
                 >
-                  {filter.label}
-                </button>
-              );
-            })}
-          </div>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Activity Header */}
-      <div className="flex items-center justify-between px-4 py-3 sm:px-5">
+      {/* ACTIVITY TOOLBAR */}
+      <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <h3 className="text-sm font-semibold">Recent Activities</h3>
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            Recent Activities
+          </h3>
 
-          <p className="mt-0.5 text-[10px] text-muted-foreground">
-            {filteredHistory.length} activities found
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            Showing {visibleHistory.length} of{" "}
+            {filteredHistory.length} activities
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] font-medium text-green-500">
-          <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-          Database records
+        <div className="relative w-full sm:max-w-[230px]">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(event) => {
+              setSearchQuery(event.target.value);
+              setVisibleCount(8);
+            }}
+            placeholder="Search activities..."
+            aria-label="Search quest history"
+            className="
+              h-10 w-full rounded-xl border
+              border-slate-200 bg-slate-50
+              pl-9 pr-3 text-xs text-slate-900
+              outline-none transition-colors
+              placeholder:text-muted-foreground
+              focus:border-primary/50 focus:ring-2 focus:ring-primary/10
+              dark:border-slate-800/70 dark:bg-[#131823]
+              dark:text-white
+            "
+          />
         </div>
       </div>
 
-      {/* History List */}
-      <div className="divide-y divide-slate-200 dark:divide-slate-800/60">
-        {visibleHistory.length > 0 ? (
-          visibleHistory.map((item) => {
-            const type = normalizeType(item.reward_type);
-            const config = getActivityConfig(type);
-            const Icon = config.icon;
-            const xp = Number(item.xp_amount || 0);
+      {/* HISTORY LIST */}
+      <div className="px-4 pb-4 sm:px-6">
+        {groupedHistory.length > 0 ? (
+          <div className="space-y-5">
+            {groupedHistory.map(([dateKey, items]) => (
+              <div key={dateKey}>
+                {/* DATE GROUP */}
+                <div className="mb-2 flex items-center gap-2">
+                  <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
 
-            return (
-              <div
-                key={item.id}
-                className="group flex items-center gap-3 px-4 py-4 transition-colors hover:bg-slate-50 dark:hover:bg-[#131823] sm:px-5"
-              >
-                {/* Activity Icon */}
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${config.bgColor} ${config.borderColor} transition-transform duration-300 group-hover:scale-105`}
-                >
-                  <Icon className={`h-5 w-5 ${config.color}`} />
-                </div>
-
-                {/* Information */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <h4 className="truncate text-xs font-semibold sm:text-sm">
-                      {formatActivityTitle(type)}
-                    </h4>
-
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />
-                  </div>
-
-                  <p className="mt-1 truncate text-[10px] text-muted-foreground sm:text-xs">
-                    {item.description || "Reward transaction recorded"}
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    {dateKey === "unknown"
+                      ? "Unknown Date"
+                      : formatFullDate(
+                          `${dateKey}T12:00:00`
+                        )}
                   </p>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-[10px] text-muted-foreground">
-                      {formatDate(item.created_at)}
-                    </span>
+                  <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800/70" />
 
-                    <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
-
-                    <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      {formatTime(item.created_at)}
-                    </span>
-                  </div>
-
-                  {item.transaction_hash && (
-                    <p className="mt-1 truncate text-[9px] text-muted-foreground">
-                      TX: {item.transaction_hash}
-                    </p>
-                  )}
-                </div>
-
-                {/* XP & Status */}
-                <div className="shrink-0 text-right">
-                  <p
-                    className={`text-sm font-bold sm:text-base ${
-                      xp >= 0 ? "text-green-500" : "text-red-500"
-                    }`}
-                  >
-                    {xp >= 0 ? "+" : ""}
-                    {xp.toLocaleString("en-US")}
-                  </p>
-
-                  <p className="text-[9px] font-semibold text-green-500/80">
-                    XP EARNED
-                  </p>
-
-                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-1 text-[9px] font-semibold text-green-500">
-                    <CheckCircle2 className="h-3 w-3" />
-                    Recorded
+                  <span className="text-[9px] text-muted-foreground">
+                    {items.length}{" "}
+                    {items.length === 1 ? "activity" : "activities"}
                   </span>
                 </div>
+
+                {/* ACTIVITY ITEMS */}
+                <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800/70">
+                  {items.map((item) => {
+                    const config = getActivityConfig(
+                      item.reward_type
+                    );
+
+                    const Icon = config.icon;
+                    const xp = Number(item.xp_amount || 0);
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="
+                          group flex items-center gap-3
+                          border-b border-slate-200
+                          bg-white p-3.5 transition-colors
+                          last:border-b-0
+                          hover:bg-slate-50
+                          dark:border-slate-800/70
+                          dark:bg-[#0f131c]
+                          dark:hover:bg-[#151b27]
+                          sm:gap-4 sm:p-4
+                        "
+                      >
+                        {/* ICON */}
+                        <div
+                          className={`
+                            flex h-10 w-10 shrink-0
+                            items-center justify-center
+                            rounded-xl border
+                            ${config.bgColor}
+                            ${config.borderColor}
+                            transition-transform
+                            group-hover:scale-105
+                            sm:h-11 sm:w-11
+                          `}
+                        >
+                          <Icon
+                            className={`h-5 w-5 ${config.color}`}
+                          />
+                        </div>
+
+                        {/* ACTIVITY INFORMATION */}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <h4 className="truncate text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
+                              {formatActivityTitle(
+                                item.reward_type
+                              )}
+                            </h4>
+
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />
+                          </div>
+
+                          <p className="mt-1 truncate text-[10px] text-muted-foreground sm:text-xs">
+                            {item.description ||
+                              "Reward transaction recorded"}
+                          </p>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className="flex items-center gap-1 text-[9px] text-muted-foreground sm:text-[10px]">
+                              <Clock className="h-3 w-3" />
+                              {formatTime(item.created_at)}
+                            </span>
+
+                            {item.chain_id && (
+                              <>
+                                <span className="h-1 w-1 rounded-full bg-slate-400/50" />
+
+                                <span className="text-[9px] text-muted-foreground sm:text-[10px]">
+                                  Chain ID: {item.chain_id}
+                                </span>
+                              </>
+                            )}
+                          </div>
+
+                          {item.transaction_hash && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard
+                                  .writeText(
+                                    item.transaction_hash!
+                                  )
+                                  .catch((error) =>
+                                    console.error(
+                                      "Copy transaction hash failed:",
+                                      error
+                                    )
+                                  );
+                              }}
+                              title="Copy transaction hash"
+                              className="
+                                mt-2 flex max-w-full
+                                items-center gap-1.5
+                                text-[9px] text-muted-foreground
+                                transition-colors
+                                hover:text-primary sm:text-[10px]
+                              "
+                            >
+                              <span className="truncate font-mono">
+                                TX:{" "}
+                                {item.transaction_hash.slice(
+                                  0,
+                                  10
+                                )}
+                                ...
+                                {item.transaction_hash.slice(-6)}
+                              </span>
+
+                              <ExternalLink className="h-3 w-3 shrink-0" />
+                            </button>
+                          )}
+                        </div>
+
+                        {/* XP */}
+                        <div className="shrink-0 text-right">
+                          <p
+                            className={`text-sm font-bold tracking-tight sm:text-base ${
+                              xp >= 0
+                                ? "text-green-500"
+                                : "text-red-500"
+                            }`}
+                          >
+                            {xp >= 0 ? "+" : ""}
+                            {formatXP(xp)}
+                          </p>
+
+                          <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                            XP
+                          </p>
+
+                          <div className="mt-1.5 flex items-center justify-end gap-1">
+                            <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+
+                            <span className="text-[9px] font-medium text-green-600 dark:text-green-400">
+                              Recorded
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            );
-          })
+            ))}
+          </div>
         ) : (
-          <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-[#131823]">
-              <History className="h-6 w-6 text-muted-foreground" />
+          /* EMPTY STATE */
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-14 text-center dark:border-slate-800/70">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800/70 dark:bg-[#131823]">
+              {searchQuery ? (
+                <Search className="h-6 w-6 text-muted-foreground" />
+              ) : (
+                <History className="h-6 w-6 text-muted-foreground" />
+              )}
             </div>
 
-            <h3 className="mt-4 text-sm font-semibold">
-              {history.length === 0
+            <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
+              {safeHistory.length === 0
                 ? "No quest history yet"
-                : "No activities found"}
+                : searchQuery
+                  ? "No matching activities"
+                  : "No activities found"}
             </h3>
 
-            <p className="mt-1 max-w-[240px] text-xs leading-relaxed text-muted-foreground">
-              {history.length === 0
-                ? "Your verified quest transactions will appear here when you start earning XP."
-                : "There are no quest activities in this category yet."}
+            <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-muted-foreground">
+              {safeHistory.length === 0
+                ? "Your XP rewards and completed quests will appear here once you start earning."
+                : searchQuery
+                  ? "Try another keyword or clear your search."
+                  : "There are no activities in this category yet."}
             </p>
+
+            {(searchQuery || activeFilter !== "all") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveFilter("all");
+                  setVisibleCount(8);
+                }}
+                className="mt-4 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-[#1a2130]"
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {/* Footer */}
-      <div className="border-t border-slate-200 p-4 dark:border-slate-800/60 sm:px-5">
+      {/* FOOTER */}
+      <div className="border-t border-slate-200 px-4 py-4 dark:border-slate-800/70 sm:px-6">
         {visibleCount < filteredHistory.length ? (
           <button
             type="button"
-            onClick={() => setVisibleCount((prev) => prev + 5)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 text-xs font-semibold transition-colors hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130] sm:text-sm"
+            onClick={() =>
+              setVisibleCount((prev) => prev + 8)
+            }
+            className="
+              flex w-full items-center justify-center gap-2
+              rounded-xl border border-slate-200
+              bg-slate-50 py-3 text-xs font-semibold
+              text-slate-700 transition-all
+              hover:border-primary/40 hover:bg-slate-100
+              dark:border-slate-800/70 dark:bg-[#131823]
+              dark:text-slate-200 dark:hover:bg-[#1a2130]
+              sm:text-sm
+            "
           >
             Load More History
             <ChevronDown className="h-4 w-4" />
           </button>
         ) : (
           <div className="flex items-center justify-center gap-2 py-1 text-[10px] text-muted-foreground">
-            <CheckCircle2 className="h-3.5 w-3.5" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
             You are all caught up
           </div>
         )}
