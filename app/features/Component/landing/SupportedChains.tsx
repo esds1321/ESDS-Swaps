@@ -146,6 +146,7 @@ export default function SupportedChains() {
                       alt={chain.name}
                       width={60}
                       height={60}
+                      unoptimized
                       className="
                         h-12
                         w-12
