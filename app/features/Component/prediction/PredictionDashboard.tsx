@@ -1,5 +1,4 @@
-﻿
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -163,7 +162,10 @@ export default function PredictionDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#050816] dark:text-white">
+    <div
+      suppressHydrationWarning
+      className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#050816] dark:text-white"
+    >
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         {/* HEADER */}
         <section className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -454,7 +456,7 @@ function MarketCard({ market }: { market: Market }) {
       {/* STOCK HEADER */}
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-sm font-bold text-blue-500">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-sm font-bold text-blue-500">
             {market.ticker.slice(0, 2)}
           </div>
 
@@ -469,7 +471,7 @@ function MarketCard({ market }: { market: Market }) {
           </div>
         </div>
 
-        <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+        <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
           {market.category}
         </span>
       </div>

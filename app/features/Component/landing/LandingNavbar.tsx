@@ -7,7 +7,7 @@ import {
   Menu,
   X,
   Home,
-  Map,
+  MapIcon,
   BookOpen,
 } from "lucide-react";
 import {
@@ -57,6 +57,10 @@ export default function LandingNavbar() {
             href="/roadmap"
             className="group flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
           >
+            <MapIcon
+              size={18}
+              className="transition-transform group-hover:-translate-y-0.5"
+            />
             <span>Roadmap</span>
           </Link>
           <Link
@@ -183,6 +187,7 @@ export default function LandingNavbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 text-lg font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400"
             >
+              <MapIcon size={22} />
               <span>Roadmap</span>
             </Link>
             <Link

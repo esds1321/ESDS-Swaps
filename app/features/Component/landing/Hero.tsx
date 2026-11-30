@@ -15,7 +15,7 @@ export default function Hero() {
         <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
           {/* LEFT */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            {/* LOGO: besar, sejajar kiri dengan Cross-Chain, dan beranimasi saat hover */}
+            {/* LOGO: besar, sejajar kiri dengan Stock & Crypto, dan beranimasi saat hover */}
             <div className="mb-1 flex w-full items-center justify-center lg:justify-start">
               <div className="group relative inline-flex cursor-pointer items-center justify-center rounded-3xl p-2 transition-transform duration-300 ease-out hover:-translate-y-1">
                 {/* Glow biru halus saat cursor mengarah ke logo */}
@@ -91,19 +91,19 @@ export default function Hero() {
 
             {/* Ukuran teks disesuaikan, ditambahkan mt-4 untuk jarak yang rapi dari logo */}
             <h1 className="mt-4 text-4xl font-black leading-tight text-slate-900 dark:text-white sm:text-5xl md:text-6xl lg:text-7xl">
-              Cross-Chain
+              Stock & Crypto
               <br />
               <span className="bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent dark:from-blue-400 dark:to-blue-300">
-                Liquidity
+                Swaps
               </span>
               <br />
               Made Simple
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg sm:leading-8">
-              ESDS Swap is a cross-chain DEX aggregator that enables you to swap
-              assets across blockchains quickly and securely, with low fees and
-              optimal liquidity
+              ESDS Swap enables you to swap both stock and crypto assets across
+              blockchains quickly and securely, with low fees and optimal
+              liquidity.
             </p>
 
             {/* Tombol dibuat stack di layar sangat kecil, berjajar di layar besar */}
@@ -134,7 +134,7 @@ export default function Hero() {
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 lg:mt-0">
             <StatCard title="Liquidity" value="$12.4M" />
             <StatCard title="Supported Chains" value="10+" />
-            <StatCard title="Transactions" value="154K+" />
+            <StatCard title="Asset Markets" value="Stocks & Crypto" />
             <StatCard title="Wallet Support" value="Multi Wallet" />
           </div>
         </div>
