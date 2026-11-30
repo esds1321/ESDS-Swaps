@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -16,6 +16,7 @@ import {
   QrCode,
   ChevronRight,
   Sparkles,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 import NavbarWallet from "./NavbarWallet";
@@ -153,6 +154,12 @@ const NAV_ITEMS = [
     href: "/pool",
     icon: Layers,
     description: "Provide liquidity",
+  },
+    {
+    name: "Prediction",
+    href: "/prediction",
+    icon: ChartNoAxesCombined,
+    description: "Explore stock prediction markets",
   },
   {
     name: "Pay",
