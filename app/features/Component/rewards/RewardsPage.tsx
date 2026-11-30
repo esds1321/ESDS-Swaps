@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -51,7 +52,6 @@ interface AuthResponse {
 
 interface NonceResponse extends AuthResponse {
   nonce?: string;
-  message?: string;
 }
 
 type RewardsAuthEvent = {
@@ -123,11 +123,19 @@ export default function RewardsPage() {
   const [authenticating, setAuthenticating] =
     useState(false);
 
+  // --------------------------------------------------
+  // REQUEST / AUTH REFERENCES
+  // --------------------------------------------------
+
   const requestIdRef = useRef(0);
+
+  const authAttemptRef = useRef(0);
 
   const processingAddressRef = useRef("");
 
   const authenticatedAddressRef = useRef("");
+
+  const activeWalletRef = useRef("");
 
   const mountedRef = useRef(false);
 
@@ -143,11 +151,28 @@ export default function RewardsPage() {
   }, []);
 
   // --------------------------------------------------
+  // CHECK CURRENT WALLET
+  // --------------------------------------------------
+
+  const isCurrentWallet = useCallback(
+    (walletAddress: string) => {
+      return (
+        activeWalletRef.current !== "" &&
+        activeWalletRef.current ===
+          walletAddress.toLowerCase()
+      );
+    },
+    []
+  );
+
+  // --------------------------------------------------
   // CHECK SESSION
   // --------------------------------------------------
 
   const checkRewardsSession = useCallback(
-    async (walletAddress: string): Promise<boolean> => {
+    async (
+      walletAddress: string
+    ): Promise<boolean> => {
       try {
         const response = await fetch(
           "/api/rewards/auth/me",
@@ -193,34 +218,56 @@ export default function RewardsPage() {
   // LOAD REWARDS DATA
   // --------------------------------------------------
 
-  const loadRewards = useCallback(async () => {
-    const currentRequest = ++requestIdRef.current;
+  const loadRewards = useCallback(
+    async (expectedWallet?: string) => {
+      const currentRequest = ++requestIdRef.current;
 
-    try {
-      setLoading(true);
-      setError("");
+      try {
+        setLoading(true);
+        setError("");
 
-      const response = await fetch(
-        "/api/rewards/data",
-        {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
+        const response = await fetch(
+          "/api/rewards/data",
+          {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+            headers: {
+              Accept: "application/json",
+            },
+          }
+        );
+
+        const result =
+          await readApiResponse<RewardsData>(response);
+
+        // Ignore outdated requests.
+        if (
+          currentRequest !== requestIdRef.current ||
+          !mountedRef.current
+        ) {
+          return;
         }
-      );
 
-      const result =
-        await readApiResponse<RewardsData>(response);
+        // Ignore responses belonging to another wallet.
+        if (
+          expectedWallet &&
+          !isCurrentWallet(expectedWallet)
+        ) {
+          return;
+        }
 
-      if (
-        currentRequest !== requestIdRef.current ||
-        !mountedRef.current
-      ) {
-        return;
-      }
+        if (
+          !response.ok ||
+          result.success !== true
+        ) {
+          throw new Error(
+            "Failed to load Rewards data."
+          );
+        }
 
-      if (!response.ok || !result.success) {
-        if (result.authenticated === false) {
+        // No authenticated session.
+        if (result.authenticated !== true) {
           setAuthenticated(false);
           setWallet(null);
 
@@ -231,58 +278,91 @@ export default function RewardsPage() {
           return;
         }
 
-        throw new Error(
-          "Failed to load Rewards data."
+        // Validate API wallet against active wallet.
+        if (
+          !result.wallet ||
+          typeof result.wallet !== "string"
+        ) {
+          throw new Error(
+            "Rewards API did not return a valid wallet."
+          );
+        }
+
+        if (
+          expectedWallet &&
+          result.wallet.toLowerCase() !==
+            expectedWallet.toLowerCase()
+        ) {
+          throw new Error(
+            "Rewards session wallet does not match the connected wallet."
+          );
+        }
+
+        // Only accept data belonging to the active wallet.
+        if (
+          expectedWallet &&
+          !isCurrentWallet(expectedWallet)
+        ) {
+          return;
+        }
+
+        setAuthenticated(true);
+
+        setWallet(result.wallet);
+
+        authenticatedAddressRef.current =
+          result.wallet.toLowerCase();
+
+        setSummary(
+          result.summary ?? emptySummary
         );
+
+        setHistory(
+          result.history ?? []
+        );
+
+        setAchievements(
+          result.achievements ?? []
+        );
+      } catch (err) {
+        if (
+          currentRequest !== requestIdRef.current ||
+          !mountedRef.current
+        ) {
+          return;
+        }
+
+        if (
+          expectedWallet &&
+          !isCurrentWallet(expectedWallet)
+        ) {
+          return;
+        }
+
+        console.error(
+          "REWARDS DATA ERROR:",
+          err
+        );
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load Rewards data."
+        );
+      } finally {
+        if (
+          currentRequest === requestIdRef.current &&
+          mountedRef.current
+        ) {
+          setLoading(false);
+        }
       }
-
-      if (!result.authenticated) {
-        setAuthenticated(false);
-        setWallet(null);
-
-        authenticatedAddressRef.current = "";
-
-        resetRewards();
-
-        return;
-      }
-
-      setAuthenticated(true);
-
-      setWallet(result.wallet);
-
-      authenticatedAddressRef.current =
-        result.wallet.toLowerCase();
-
-      setSummary(result.summary ?? emptySummary);
-
-      setHistory(result.history ?? []);
-
-      setAchievements(result.achievements ?? []);
-    } catch (err) {
-      if (
-        currentRequest !== requestIdRef.current ||
-        !mountedRef.current
-      ) {
-        return;
-      }
-
-      console.error("REWARDS DATA ERROR:", err);
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load Rewards data."
-      );
-    } finally {
-      if (
-        currentRequest === requestIdRef.current &&
-        mountedRef.current
-      ) {
-        setLoading(false);
-      }
-    }
-  }, [resetRewards]);
+    },
+    [
+      isCurrentWallet,
+      resetRewards,
+    ]
+  );
 
   // --------------------------------------------------
   // AUTHENTICATE QUEST
@@ -293,7 +373,7 @@ export default function RewardsPage() {
       const normalizedAddress =
         walletAddress.toLowerCase();
 
-      // Prevent duplicate requests.
+      // Prevent duplicate authentication.
       if (
         processingAddressRef.current ===
         normalizedAddress
@@ -301,8 +381,21 @@ export default function RewardsPage() {
         return;
       }
 
+      // Create authentication attempt.
+      const attemptId =
+        ++authAttemptRef.current;
+
       processingAddressRef.current =
         normalizedAddress;
+
+      const isAttemptValid = () => {
+        return (
+          mountedRef.current &&
+          authAttemptRef.current === attemptId &&
+          activeWalletRef.current ===
+            normalizedAddress
+        );
+      };
 
       try {
         setAuthenticating(true);
@@ -313,13 +406,15 @@ export default function RewardsPage() {
           "[Quest Auth] Checking existing session..."
         );
 
-        // 1. Check existing session first.
+        // 1. Check existing session.
         const existingSession =
           await checkRewardsSession(walletAddress);
 
+        if (!isAttemptValid()) return;
+
         if (existingSession) {
           console.log(
-            "[Quest Auth] Session already exists."
+            "[Quest Auth] Existing session found."
           );
 
           setAuthenticated(true);
@@ -328,7 +423,9 @@ export default function RewardsPage() {
           authenticatedAddressRef.current =
             normalizedAddress;
 
-          await loadRewards();
+          await loadRewards(walletAddress);
+
+          if (!isAttemptValid()) return;
 
           return;
         }
@@ -346,6 +443,8 @@ export default function RewardsPage() {
           await switchChainAsync({
             chainId: BASE_CHAIN_ID,
           });
+
+          if (!isAttemptValid()) return;
         }
 
         // 3. Request nonce.
@@ -370,6 +469,8 @@ export default function RewardsPage() {
             nonceResponse
           );
 
+        if (!isAttemptValid()) return;
+
         if (
           !nonceResponse.ok ||
           nonceData.success !== true
@@ -393,11 +494,13 @@ export default function RewardsPage() {
           "[Quest Auth] Nonce received."
         );
 
-        // 4. Request signature.
+        // 4. Request wallet signature.
         const signature =
           await signMessageAsync({
             message: nonceData.message,
           });
+
+        if (!isAttemptValid()) return;
 
         console.log(
           "[Quest Auth] Signature received. Verifying..."
@@ -427,6 +530,8 @@ export default function RewardsPage() {
             verifyResponse
           );
 
+        if (!isAttemptValid()) return;
+
         if (
           !verifyResponse.ok ||
           verifyData.success !== true
@@ -445,21 +550,25 @@ export default function RewardsPage() {
         const confirmed =
           await checkRewardsSession(walletAddress);
 
+        if (!isAttemptValid()) return;
+
         if (!confirmed) {
           throw new Error(
             "Signature was verified, but Rewards session was not created."
           );
         }
 
-        // 7. Set authenticated state.
+        // 7. Set authenticated wallet.
         setAuthenticated(true);
         setWallet(walletAddress);
 
         authenticatedAddressRef.current =
           normalizedAddress;
 
-        // 8. Load Quest data.
-        await loadRewards();
+        // 8. Load rewards belonging to this wallet.
+        await loadRewards(walletAddress);
+
+        if (!isAttemptValid()) return;
 
         // 9. Notify other Rewards components.
         window.dispatchEvent(
@@ -478,6 +587,9 @@ export default function RewardsPage() {
           "[Quest Auth] Authentication complete."
         );
       } catch (err) {
+        // Ignore errors from outdated authentication.
+        if (!isAttemptValid()) return;
+
         console.error(
           "[Quest Auth] Authentication failed:",
           err
@@ -496,16 +608,21 @@ export default function RewardsPage() {
 
         resetRewards();
       } finally {
-        processingAddressRef.current = "";
+        // Do not modify a newer wallet's state.
+        if (
+          processingAddressRef.current ===
+          normalizedAddress
+        ) {
+          processingAddressRef.current = "";
+        }
 
-        if (mountedRef.current) {
+        if (isAttemptValid()) {
           setAuthenticating(false);
           setLoading(false);
         }
       }
     },
     [
-      address,
       chain?.id,
       checkRewardsSession,
       loadRewards,
@@ -516,7 +633,7 @@ export default function RewardsPage() {
   );
 
   // --------------------------------------------------
-  // QUEST ENTRY / WALLET CHANGE
+  // COMPONENT MOUNT
   // --------------------------------------------------
 
   useEffect(() => {
@@ -526,22 +643,35 @@ export default function RewardsPage() {
       mountedRef.current = false;
 
       requestIdRef.current += 1;
+      authAttemptRef.current += 1;
+
+      activeWalletRef.current = "";
+      authenticatedAddressRef.current = "";
+      processingAddressRef.current = "";
     };
   }, []);
 
+  // --------------------------------------------------
+  // WALLET CONNECTION / CHANGE
+  // --------------------------------------------------
+
   useEffect(() => {
     if (!isConnected || !address) {
+      activeWalletRef.current = "";
+
+      authAttemptRef.current += 1;
       requestIdRef.current += 1;
 
       authenticatedAddressRef.current = "";
+      processingAddressRef.current = "";
 
       setAuthenticated(false);
       setWallet(null);
+
       setAuthenticating(false);
+      setLoading(false);
 
       resetRewards();
-
-      setLoading(false);
 
       return;
     }
@@ -549,7 +679,34 @@ export default function RewardsPage() {
     const normalizedAddress =
       address.toLowerCase();
 
-    // Already authenticated with the same wallet.
+    const previousWallet =
+      activeWalletRef.current;
+
+    // Wallet changed.
+    if (
+      previousWallet !== normalizedAddress
+    ) {
+      activeWalletRef.current =
+        normalizedAddress;
+
+      authAttemptRef.current += 1;
+      requestIdRef.current += 1;
+
+      authenticatedAddressRef.current = "";
+
+      processingAddressRef.current = "";
+
+      setAuthenticated(false);
+      setWallet(null);
+
+      setAuthenticating(false);
+
+      resetRewards();
+
+      setLoading(true);
+    }
+
+    // Already authenticated with this wallet.
     if (
       authenticatedAddressRef.current ===
       normalizedAddress
@@ -557,7 +714,7 @@ export default function RewardsPage() {
       return;
     }
 
-    // Don't run duplicate authentication.
+    // Prevent duplicate authentication.
     if (
       processingAddressRef.current ===
       normalizedAddress
@@ -565,21 +722,7 @@ export default function RewardsPage() {
       return;
     }
 
-    // Wallet changed.
-    if (
-      authenticatedAddressRef.current &&
-      authenticatedAddressRef.current !==
-        normalizedAddress
-    ) {
-      authenticatedAddressRef.current = "";
-
-      setAuthenticated(false);
-      setWallet(null);
-
-      resetRewards();
-    }
-
-    // Authenticate only inside Quest.
+    // Authenticate inside Rewards.
     void authenticateRewards(address);
   }, [
     address,
@@ -589,11 +732,14 @@ export default function RewardsPage() {
   ]);
 
   // --------------------------------------------------
-  // LISTEN TO WALLET DISCONNECT
+  // WALLET DISCONNECT EVENT
   // --------------------------------------------------
 
   useEffect(() => {
     function handleWalletDisconnected() {
+      activeWalletRef.current = "";
+
+      authAttemptRef.current += 1;
       requestIdRef.current += 1;
 
       authenticatedAddressRef.current = "";
@@ -638,27 +784,48 @@ export default function RewardsPage() {
         authData.authenticated &&
         authData.address
       ) {
+        const eventWallet =
+          authData.address.toLowerCase();
+
+        // Never accept another wallet's auth event.
+        if (
+          !isConnected ||
+          !address ||
+          address.toLowerCase() !== eventWallet
+        ) {
+          return;
+        }
+
+        activeWalletRef.current = eventWallet;
+
+        authAttemptRef.current += 1;
+
+        authenticatedAddressRef.current =
+          eventWallet;
+
         setAuthenticated(true);
         setWallet(authData.address);
 
-        authenticatedAddressRef.current =
-          authData.address.toLowerCase();
-
-        void loadRewards();
+        void loadRewards(authData.address);
 
         return;
       }
 
+      activeWalletRef.current = "";
+
+      authAttemptRef.current += 1;
       requestIdRef.current += 1;
 
       authenticatedAddressRef.current = "";
+      processingAddressRef.current = "";
 
       setAuthenticated(false);
       setWallet(null);
 
-      resetRewards();
-
+      setAuthenticating(false);
       setLoading(false);
+
+      resetRewards();
     }
 
     window.addEventListener(
@@ -672,7 +839,13 @@ export default function RewardsPage() {
         handleRewardsAuth
       );
     };
-  }, [loadRewards, resetRewards]);
+  }, [
+    address,
+    isConnected,
+    isCurrentWallet,
+    loadRewards,
+    resetRewards,
+  ]);
 
   // --------------------------------------------------
   // UI
@@ -745,7 +918,12 @@ export default function RewardsPage() {
         )}
 
         {/* Authenticated Wallet */}
-        {authenticated && wallet && (
+        {authenticated &&
+          wallet &&
+          isConnected &&
+          address &&
+          wallet.toLowerCase() ===
+            address.toLowerCase() && (
           <div
             className="
               rounded-xl
@@ -773,9 +951,33 @@ export default function RewardsPage() {
 
         {/* Daily Check-in */}
         <RewardsCheckIn
-          authenticated={authenticated}
-          wallet={wallet}
-          onClaimed={() => void loadRewards()}
+          authenticated={
+            authenticated &&
+            isConnected &&
+            !!address &&
+            !!wallet &&
+            wallet.toLowerCase() ===
+              address.toLowerCase()
+          }
+          wallet={
+            authenticated &&
+            isConnected &&
+            address &&
+            wallet &&
+            wallet.toLowerCase() ===
+              address.toLowerCase()
+              ? wallet
+              : null
+          }
+          onClaimed={() => {
+            if (
+              authenticated &&
+              wallet &&
+              isCurrentWallet(wallet)
+            ) {
+              void loadRewards(wallet);
+            }
+          }}
         />
 
         {/* Loading */}
@@ -824,8 +1026,6 @@ export default function RewardsPage() {
               onClick={() => {
                 if (address && isConnected) {
                   void authenticateRewards(address);
-                } else {
-                  void loadRewards();
                 }
               }}
               className="
@@ -858,13 +1058,34 @@ export default function RewardsPage() {
         <RewardsLevel summary={summary} />
 
         {/* Badges */}
-        <RewardsBadge achievements={achievements} />
+        <RewardsBadge
+          achievements={achievements}
+        />
 
         {/* History and Leaderboard */}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <RewardsHistory history={history} />
 
-          <RewardsLeaderboard />
+          <RewardsLeaderboard
+            authenticated={
+              authenticated &&
+              isConnected &&
+              !!address &&
+              !!wallet &&
+              wallet.toLowerCase() ===
+                address.toLowerCase()
+            }
+            wallet={
+              authenticated &&
+              isConnected &&
+              address &&
+              wallet &&
+              wallet.toLowerCase() ===
+                address.toLowerCase()
+                ? wallet
+                : null
+            }
+          />
         </div>
       </div>
     </main>

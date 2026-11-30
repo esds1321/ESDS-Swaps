@@ -11,10 +11,83 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+type UserReward = {
+  wallet_address: string;
+  total_xp: number | null;
+  level: number | null;
+  updated_at: string | null;
+};
+
+function normalizeAddress(address?: string | null): string {
+  return (address ?? "").trim().toLowerCase();
+}
+
+function normalizeXP(value: unknown): number {
+  const xp = Number(value ?? 0);
+
+  return Number.isFinite(xp) ? xp : 0;
+}
+
+function normalizeLevel(value: unknown): number {
+  const level = Number(value ?? 1);
+
+  return Number.isFinite(level) && level >= 1
+    ? level
+    : 1;
+}
+
+/**
+ * Ranking rules:
+ *
+ * 1. Higher XP ranks first.
+ * 2. If XP is equal, earlier updated_at ranks first.
+ * 3. If updated_at is equal, wallet address alphabetically.
+ *
+ * This sorting rule is shared by:
+ * - Public leaderboard
+ * - summary.rank
+ * - Current user's rank
+ */
+function compareUsers(
+  a: UserReward,
+  b: UserReward
+): number {
+  const xpA = normalizeXP(a.total_xp);
+  const xpB = normalizeXP(b.total_xp);
+
+  // Higher XP first
+  if (xpA !== xpB) {
+    return xpB - xpA;
+  }
+
+  // Earlier updated_at first
+  const timeA = a.updated_at
+    ? new Date(a.updated_at).getTime()
+    : Number.MAX_SAFE_INTEGER;
+
+  const timeB = b.updated_at
+    ? new Date(b.updated_at).getTime()
+    : Number.MAX_SAFE_INTEGER;
+
+  if (timeA !== timeB) {
+    return timeA - timeB;
+  }
+
+  // Stable final tie-breaker
+  return normalizeAddress(a.wallet_address).localeCompare(
+    normalizeAddress(b.wallet_address)
+  );
+}
+
 export async function GET(request: NextRequest) {
   try {
-    // 1. Authenticate wallet
-    const token = request.cookies.get(REWARDS_COOKIE_NAME)?.value;
+    // --------------------------------------------------
+    // 1. VERIFY REWARDS SESSION
+    // --------------------------------------------------
+
+    const token = request.cookies.get(
+      REWARDS_COOKIE_NAME
+    )?.value;
 
     if (!token) {
       return NextResponse.json(
@@ -40,25 +113,33 @@ export async function GET(request: NextRequest) {
       );
 
       response.cookies.delete(REWARDS_COOKIE_NAME);
+
       return response;
     }
 
-    const wallet = session.address.toLowerCase();
+    const wallet = normalizeAddress(session.address);
 
-    // 2. Load user rewards, history, achievements and leaderboard
+    // --------------------------------------------------
+    // 2. LOAD CURRENT USER DATA
+    // --------------------------------------------------
+
     const [
       rewardsResult,
       historyResult,
       achievementsResult,
-      leaderboardResult,
-      participantsResult,
+      allRewardsResult,
+    participantsResult,
     ] = await Promise.all([
+      // Current wallet XP
       supabaseAdmin
         .from("user_rewards")
-        .select("wallet_address,total_xp,level,updated_at")
+        .select(
+          "wallet_address,total_xp,level,updated_at"
+        )
         .ilike("wallet_address", wallet)
         .maybeSingle(),
 
+      // XP history
       supabaseAdmin
         .from("reward_transactions")
         .select(
@@ -68,20 +149,24 @@ export async function GET(request: NextRequest) {
         .order("created_at", { ascending: false })
         .limit(50),
 
+      // Achievements
       supabaseAdmin
         .from("user_achievements")
-        .select("id,achievement_id,unlocked_at")
+        .select(
+          "id,achievement_id,unlocked_at"
+        )
         .ilike("wallet_address", wallet)
         .order("unlocked_at", { ascending: false }),
 
+      // All users with XP for ranking
       supabaseAdmin
         .from("user_rewards")
-        .select("wallet_address,total_xp,level")
-        .gt("total_xp", 0)
-        .order("total_xp", { ascending: false })
-        .order("updated_at", { ascending: true })
-        .limit(10),
+        .select(
+          "wallet_address,total_xp,level,updated_at"
+        )
+        .gt("total_xp", 0),
 
+      // Total participants
       supabaseAdmin
         .from("user_rewards")
         .select("wallet_address", {
@@ -91,17 +176,23 @@ export async function GET(request: NextRequest) {
         .gt("total_xp", 0),
     ]);
 
-    // 3. Check database errors
+    // --------------------------------------------------
+    // 3. CHECK DATABASE ERRORS
+    // --------------------------------------------------
+
     const errors = [
       rewardsResult.error,
       historyResult.error,
       achievementsResult.error,
-      leaderboardResult.error,
+      allRewardsResult.error,
       participantsResult.error,
     ].filter(Boolean);
 
     if (errors.length > 0) {
-      console.error("REWARDS DATA QUERY ERROR:", errors);
+      console.error(
+        "REWARDS DATA QUERY ERROR:",
+        errors
+      );
 
       return NextResponse.json(
         {
@@ -112,71 +203,107 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 4. User summary
+    // --------------------------------------------------
+    // 4. CURRENT USER SUMMARY
+    // --------------------------------------------------
+
     const rewards = rewardsResult.data;
 
-    const totalXP = Number(rewards?.total_xp ?? 0);
-    const level = Number(rewards?.level ?? 1);
+    const totalXP = normalizeXP(
+      rewards?.total_xp
+    );
 
-    // 5. Calculate user rank
-    let rank: number | null = null;
+    const level = normalizeLevel(
+      rewards?.level
+    );
 
-    if (rewards && totalXP > 0) {
-      const { count, error } = await supabaseAdmin
-        .from("user_rewards")
-        .select("wallet_address", {
-          count: "exact",
-          head: true,
-        })
-        .gt("total_xp", totalXP);
+    // --------------------------------------------------
+    // 5. NORMALIZE ALL USERS
+    // --------------------------------------------------
 
-      if (error) {
-        console.error("REWARDS RANK ERROR:", error);
+    const allUsers: UserReward[] = (
+      allRewardsResult.data ?? []
+    ).map((user) => ({
+      wallet_address: normalizeAddress(
+        user.wallet_address
+      ),
+      total_xp: normalizeXP(user.total_xp),
+      level: normalizeLevel(user.level),
+      updated_at: user.updated_at ?? null,
+    }));
 
-        return NextResponse.json(
-          {
-            success: false,
-            message: "Failed to calculate ranking",
-          },
-          { status: 500 }
-        );
-      }
+    // --------------------------------------------------
+    // 6. SORT PUBLIC RANKING
+    // --------------------------------------------------
 
-      rank = (count ?? 0) + 1;
-    }
+    allUsers.sort(compareUsers);
 
-    // 6. Convert Supabase fields to frontend fields
-    const leaderboard = (leaderboardResult.data ?? []).map(
+    // Assign actual ranking
+    const rankedUsers = allUsers.map(
       (user, index) => ({
+        ...user,
         rank: index + 1,
-        address: user.wallet_address,
-        xp: Number(user.total_xp ?? 0),
-        level: Number(user.level ?? 1),
-        isCurrentUser:
-          user.wallet_address?.toLowerCase() === wallet,
       })
     );
 
-    // 7. Include current wallet if outside top 10
-    const currentUserInTop10 = leaderboard.some(
+    // --------------------------------------------------
+    // 7. GET CURRENT USER ACTUAL RANK
+    // --------------------------------------------------
+
+    const currentUser = rankedUsers.find(
+      (user) =>
+        normalizeAddress(user.wallet_address) ===
+        wallet
+    );
+
+    const rank: number | null =
+      currentUser?.rank ?? null;
+
+    // --------------------------------------------------
+    // 8. PUBLIC TOP 10
+    // --------------------------------------------------
+
+    const top10 = rankedUsers
+      .slice(0, 10)
+      .map((user) => ({
+        rank: user.rank,
+        address: user.wallet_address,
+        xp: normalizeXP(user.total_xp),
+        level: normalizeLevel(user.level),
+
+        // This is based on the verified session wallet.
+        isCurrentUser:
+          normalizeAddress(user.wallet_address) ===
+          wallet,
+      }));
+
+    // --------------------------------------------------
+    // 9. INCLUDE CURRENT USER IF OUTSIDE TOP 10
+    // --------------------------------------------------
+
+    const currentUserInTop10 = top10.some(
       (user) => user.isCurrentUser
     );
 
+    const leaderboard = [...top10];
+
     if (
-      rewards &&
-      totalXP > 0 &&
+      currentUser &&
       !currentUserInTop10
     ) {
       leaderboard.push({
-        rank: rank ?? 0,
-        address: rewards.wallet_address,
-        xp: totalXP,
-        level,
+        rank: currentUser.rank,
+        address: currentUser.wallet_address,
+        xp: normalizeXP(currentUser.total_xp),
+        level: normalizeLevel(currentUser.level),
         isCurrentUser: true,
       });
     }
 
-    // 8. Return data
+    // --------------------------------------------------
+    // 10. RETURN RESPONSE
+    // --------------------------------------------------
+
     return NextResponse.json(
       {
         success: true,
@@ -186,24 +313,37 @@ export async function GET(request: NextRequest) {
         summary: {
           totalXP,
           level,
+
           achievementsUnlocked:
             achievementsResult.data?.length ?? 0,
+
+          // Must match actual ranking order.
           rank,
-          participants: participantsResult.count ?? 0,
+
+          participants:
+            participantsResult.count ?? 0,
         },
 
-        history: historyResult.data ?? [],
-        achievements: achievementsResult.data ?? [],
+        history:
+          historyResult.data ?? [],
+
+        achievements:
+          achievementsResult.data ?? [],
+
         leaderboard,
       },
       {
         headers: {
-          "Cache-Control": "private, no-store, max-age=0",
+          "Cache-Control":
+            "private, no-store, max-age=0",
         },
       }
     );
   } catch (error) {
-    console.error("REWARDS DATA ERROR:", error);
+    console.error(
+      "REWARDS DATA ERROR:",
+      error
+    );
 
     return NextResponse.json(
       {
