@@ -14,8 +14,8 @@ export default function Home() {
     <>
     <LandingNavbar />
       <Hero />
-      <Features />
       <SupportedChains />
+      <Features />
       <HowItWorks />
       <AIAgency />
       <Statistics />

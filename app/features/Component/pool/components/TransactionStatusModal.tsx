@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   Loader2,
   CheckCircle2,
@@ -9,6 +10,10 @@ import {
 } from "lucide-react";
 
 import { useLiquidityStore } from "../stores/liquidity-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   open: boolean;
@@ -44,7 +49,7 @@ export default function TransactionStatusModal({
 
   return (
     <div
-      className="
+      className={`${orbitron.className}
         fixed
         inset-0
         z-[9999]
@@ -55,7 +60,7 @@ export default function TransactionStatusModal({
         p-4
         backdrop-blur-sm
         dark:bg-black/60
-      "
+      `}
     >
       <div
         className="

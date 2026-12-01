@@ -1,8 +1,13 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { Search } from "lucide-react";
 
 import { Input } from "../ui/input";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface ChainSearchProps {
   value: string;
@@ -17,12 +22,13 @@ export default function ChainSearch({
 }: ChainSearchProps) {
   return (
     <div 
-      className="
+      className={`
+        ${orbitron.className}
         group            {/* <--- TAMBAHKAN INI: Agar ikon di dalamnya bisa mendeteksi status focus input */}
         relative 
         w-full           {/* <--- TAMBAHKAN INI: Memastikan lebar penuh yang stabil */}
         shrink-0         {/* <--- PENTING: Mencegah kolom search gepeng saat list network di bawahnya penuh */}
-      "
+      `}
     >
       <Search
         className="

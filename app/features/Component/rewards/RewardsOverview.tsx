@@ -1,6 +1,6 @@
-
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   Trophy,
   Zap,
@@ -11,6 +11,10 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface RewardsOverviewProps {
   summary: {
@@ -65,7 +69,7 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
       footer: `Level ${level}`,
       footerLabel: "current level",
       icon: Trophy,
-      color: "text-blue-500",
+      color: "text-blue-600 dark:text-blue-400",
       bgColor: "bg-blue-500/10",
       borderColor: "border-blue-500/20",
       accent: "from-blue-500/10",
@@ -101,13 +105,13 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
   ];
 
   return (
-    <section className="w-full">
+    <section className={`${orbitron.className} w-full`}>
       {/* SECTION HEADER */}
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-              <Sparkles className="h-4 w-4 text-primary" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10">
+              <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
 
             <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
@@ -115,15 +119,15 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
             </h2>
           </div>
 
-          <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             Your rewards performance and achievements in the ESDS ecosystem.
           </p>
         </div>
 
-        <div className="flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5">
+        <div className="flex w-fit items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/5 px-3 py-1.5">
           <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
 
-          <span className="text-[10px] font-semibold text-primary">
+          <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
             Your Rewards
           </span>
         </div>
@@ -146,7 +150,7 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
                 text-slate-900 dark:text-white
                 transition-all duration-300
                 hover:-translate-y-1
-                hover:border-primary/30
+                hover:border-blue-500/40
                 hover:bg-slate-50 dark:hover:bg-[#1a2130]
                 hover:shadow-lg
               "
@@ -159,7 +163,7 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
               {/* TOP SECTION */}
               <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium text-muted-foreground sm:text-sm">
+                  <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
                     {stat.title}
                   </p>
 
@@ -167,7 +171,7 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
                     {stat.value}
                   </h3>
 
-                  <p className="mt-1 min-h-8 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1 min-h-[32px] text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     {stat.description}
                   </p>
                 </div>
@@ -194,12 +198,12 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
                     {stat.footer}
                   </span>
 
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-xs text-slate-500 dark:text-slate-400">
                     {stat.footerLabel}
                   </span>
                 </div>
 
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </div>
             </div>
           );
@@ -210,7 +214,7 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
       <div className="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800/60 dark:bg-[#131823] sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
-            <Users className="h-4 w-4 text-blue-500" />
+            <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           </div>
 
           <div>
@@ -218,22 +222,22 @@ export function RewardsOverview({ summary }: RewardsOverviewProps) {
               ESDS Rewards Community
             </p>
 
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
               Total registered participants in the leaderboard.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 sm:justify-end">
-          <span className="text-xl font-extrabold text-blue-500">
+          <span className="text-xl font-extrabold text-blue-600 dark:text-blue-400">
             {formatNumber(participants)}
           </span>
 
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Participants
           </span>
 
-          <ArrowUpRight className="h-4 w-4 text-blue-500" />
+          <ArrowUpRight className="h-4 w-4 text-blue-600 dark:text-blue-400" />
         </div>
       </div>
     </section>

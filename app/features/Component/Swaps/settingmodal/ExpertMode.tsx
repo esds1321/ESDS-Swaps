@@ -1,8 +1,13 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { AlertTriangle } from "lucide-react";
 
 import { useSwapStore } from "@/app/store/swap-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function ExpertMode() {
   const expertMode = useSwapStore((state: any) => state.expertMode);
@@ -10,13 +15,14 @@ export default function ExpertMode() {
 
   return (
     <div
-      className="
+      className={`
+      ${orbitron.className}
       rounded-2xl
       border
       border-white/10
       bg-slate-800/40
       p-4
-      "
+      `}
     >
       <div className="flex items-start justify-between">
 

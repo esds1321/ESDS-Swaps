@@ -1,9 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 export default function PrivacyContent() {
   return (
     <article
-      className="
+      className={`
+        ${orbitron.className}
         mx-auto
         max-w-4xl
         space-y-10
@@ -12,12 +19,12 @@ export default function PrivacyContent() {
         text-slate-600
         transition-colors
         dark:text-slate-300
-      "
+      `}
     >
       {/* Introduction */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          1. Introduction
+1. Introduction
         </h3>
 
         <p className="mt-4">
@@ -39,7 +46,7 @@ export default function PrivacyContent() {
       {/* Information */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          2. Information We Collect
+2. Information We Collect
         </h3>
 
         <p className="mt-4">
@@ -64,7 +71,7 @@ export default function PrivacyContent() {
       {/* Wallet */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          3. Wallet & Self-Custody
+3. Wallet & Self-Custody
         </h3>
 
         <p className="mt-4">
@@ -82,7 +89,7 @@ export default function PrivacyContent() {
       {/* Blockchain */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          4. Public Blockchain Data
+4. Public Blockchain Data
         </h3>
 
         <p className="mt-4">
@@ -101,7 +108,7 @@ export default function PrivacyContent() {
       {/* Cookies */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          5. Cookies & Local Storage
+5. Cookies & Local Storage
         </h3>
 
         <p className="mt-4">
@@ -120,7 +127,7 @@ export default function PrivacyContent() {
       {/* Security */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          6. Security
+6. Security
         </h3>
 
         <p className="mt-4">
@@ -138,7 +145,7 @@ export default function PrivacyContent() {
       {/* Third Parties */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          7. Third-Party Services
+7. Third-Party Services
         </h3>
 
         <p className="mt-4">
@@ -156,7 +163,7 @@ export default function PrivacyContent() {
       {/* Changes */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          8. Changes to this Privacy Policy
+8. Changes to this Privacy Policy
         </h3>
 
         <p className="mt-4">
@@ -173,7 +180,7 @@ export default function PrivacyContent() {
       {/* Contact */}
       <section className="border-t border-slate-200 pt-8 transition-colors dark:border-slate-800/60">
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          9. Contact
+9. Contact
         </h3>
 
         <p className="mt-4">

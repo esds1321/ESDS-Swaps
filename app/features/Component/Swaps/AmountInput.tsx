@@ -1,11 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { TokenInfo } from "@/app/types/token";
 import { isNativeToken } from "@/app/utills/token";
 import { Input } from "@/app/features/Component/Swaps/ui/input";
 import AmountPercent from "./AmountPercent";
 import { formatUsd, formatTokenAmount } from "@/app/utills/format";
-import { X } from "lucide-react"; 
+import { X } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface AmountInputProps {
   value: string;
@@ -59,7 +64,7 @@ export default function AmountInput({
   }
 
   return (
-    <div className="w-full flex flex-col gap-2">
+    <div className={`${orbitron.className} w-full flex flex-col gap-2`}>
       
       {/* HEADER: Label & Balance */}
       <div className="flex items-center justify-between px-0.5">

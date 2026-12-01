@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import { BriefcaseBusiness, Coins } from "lucide-react";
 
 import {
@@ -23,6 +23,10 @@ import TokenSearch from "./TokenSearch";
 import TokenSidebar from "./TokenSidebar";
 import TokenImport from "./TokenImport";
 import TokenBody from "./TokenPanel";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type AssetCategory = "all" | "crypto" | "stock";
 
@@ -440,7 +444,8 @@ export default function TokenModal({
     >
       <DialogContent
         showCloseButton={false}
-        className="
+        className={`
+          ${orbitron.className}
           w-[calc(100vw-24px)]
           max-w-sm
           md:max-w-5xl
@@ -462,7 +467,7 @@ export default function TokenModal({
           p-0
           shadow-2xl
           dark:shadow-black/50
-        "
+        `}
       >
         <div
           className="

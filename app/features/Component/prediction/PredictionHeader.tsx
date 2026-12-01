@@ -1,6 +1,6 @@
-
 "use client";
 
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,6 +13,10 @@ import {
   Sparkles,
   Wallet,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type PredictionHeaderProps = {
   title?: string;
@@ -52,7 +56,7 @@ export default function PredictionHeader({
   );
 
   return (
-    <section className="mb-8">
+    <section className={`${orbitron.className} mb-8`}>
       {/* Hero */}
       <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0c1220]">
         {/* Background decoration */}

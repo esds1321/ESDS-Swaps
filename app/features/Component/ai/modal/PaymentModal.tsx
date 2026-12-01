@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   BrainCircuit,
@@ -16,6 +17,11 @@ import { useAccount } from "wagmi";
 
 import { useApproveAI } from "../hooks/useApproveAI";
 import { useBuyCredits } from "../hooks/useBuyCredits";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 const PACKAGE_PRICE = 100_000n;
 
@@ -73,7 +79,8 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         fixed inset-0 z-[99999]
         flex items-center justify-center
         bg-slate-900/40 dark:bg-black/60
@@ -81,7 +88,7 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
         p-4
         transition-colors
         duration-300
-      "
+      `}
     >
       <div
         className="
@@ -142,15 +149,15 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
             />
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white transition-colors">
+          <h2 className="text-lg font-bold tracking-wide text-slate-900 transition-colors dark:text-white sm:text-xl">
             Purchase AI Credits
           </h2>
 
-          <p className="mt-2.5 text-sm leading-relaxed text-slate-500 dark:text-slate-400 transition-colors">
+          <p className="mt-2.5 text-xs font-medium leading-relaxed tracking-normal text-slate-500 transition-colors dark:text-slate-400 sm:text-sm">
             Continue using ESDS AI by purchasing another premium AI credit package using USDC Base payment.
           </p>
 
-          <div className="mt-5 sm:mt-6 space-y-2.5">
+          <div className="mt-5 space-y-2.5 sm:mt-6">
             <Feature
               icon={<BrainCircuit size={16} />}
               title="100 AI Credits"
@@ -181,10 +188,12 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
               transition-colors
             "
           >
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-blue-700 dark:text-blue-400 font-medium">Price   :</span>
+            <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+              <span className="font-semibold tracking-wide text-blue-700 dark:text-blue-400">
+                Price :
+              </span>
 
-              <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+              <div className="flex items-center gap-2 font-bold tracking-wide text-slate-900 dark:text-white">
                 {/* Logo USDC + Base Network Badge */}
                 <div className="relative flex shrink-0 items-center justify-center">
                   <img
@@ -195,16 +204,20 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                   <img
                     src="/chains/base.svg"
                     alt="Base Network"
-                    className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-[1.5px] border-blue-50 dark:border-[#131823] bg-white"
+                    className="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-[1.5px] border-blue-50 bg-white dark:border-[#131823]"
                   />
                 </div>
                 <span>0.10 USDC</span>
               </div>
             </div>
 
-            <div className="mt-2.5 flex justify-between items-center text-sm">
-              <span className="text-blue-700 dark:text-blue-400 font-medium">Credits :</span>
-              <span className="font-bold text-slate-900 dark:text-white">+100</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+              <span className="font-semibold tracking-wide text-blue-700 dark:text-blue-400">
+                Credits :
+              </span>
+              <span className="font-bold tracking-wide text-slate-900 dark:text-white">
+                +100
+              </span>
             </div>
           </div>
 
@@ -217,7 +230,9 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 border-red-500/30
                 bg-red-500/10
                 p-3
-                text-sm
+                text-xs
+                font-medium
+                tracking-normal
                 text-red-500
               "
             >
@@ -234,7 +249,9 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 border-green-500/30
                 bg-green-500/10
                 p-3
-                text-sm
+                text-xs
+                font-semibold
+                tracking-wide
                 text-green-500
               "
             >
@@ -257,12 +274,14 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 border border-slate-200 dark:border-slate-800/60
                 bg-slate-100 dark:bg-[#131823]
                 py-3.5
+                text-xs
                 font-semibold
+                tracking-wider
                 text-slate-400 dark:text-slate-500
                 transition-colors
               "
             >
-              <Wallet size={18} />
+              <Wallet size={18} className="shrink-0" />
               Connect Wallet First
             </button>
           ) : (
@@ -280,8 +299,9 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 rounded-xl
                 bg-blue-600 dark:bg-blue-500
                 py-3.5
-                text-sm sm:text-base
+                text-xs sm:text-sm
                 font-semibold
+                tracking-wider
                 text-white
                 shadow-lg shadow-blue-500/20
                 transition-all
@@ -298,7 +318,7 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 <>
                   <Loader2
                     size={18}
-                    className="animate-spin"
+                    className="shrink-0 animate-spin"
                   />
                   {step === "approve"
                     ? "Approving USDC..."
@@ -306,12 +326,12 @@ export default function PaymentModal({ open, onClose }: PaymentModalProps) {
                 </>
               ) : success ? (
                 <>
-                  <CheckCircle2 size={18} />
+                  <CheckCircle2 size={18} className="shrink-0" />
                   Credits Added
                 </>
               ) : (
                 <>
-                  <Coins size={18} />
+                  <Coins size={18} className="shrink-0" />
                   Buy 100 AI Credits
                 </>
               )}
@@ -356,11 +376,11 @@ function Feature({ icon, title, description }: FeatureProps) {
         {icon}
       </div>
 
-      <div className="flex flex-col justify-center">
-        <h4 className="text-sm font-semibold text-slate-900 dark:text-white leading-none">
+      <div className="flex min-w-0 flex-col justify-center">
+        <h4 className="text-xs font-bold leading-none tracking-wide text-slate-900 dark:text-white sm:text-sm">
           {title}
         </h4>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-tight">
+        <p className="mt-1 text-[11px] font-medium leading-tight tracking-normal text-slate-500 dark:text-slate-400 sm:text-xs">
           {description}
         </p>
       </div>

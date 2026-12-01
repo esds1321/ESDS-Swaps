@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Dialog,
@@ -18,6 +19,10 @@ import { CHAINS } from "@/app/configs/chains";
 
 import type { ChainInfo } from "@/app/types/chain";
 import type { ChainModalBaseProps } from "../ChainModal/types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 const POPULAR_CHAIN_IDS = [
   8453,   // Base
@@ -101,7 +106,8 @@ export default function ChainModal({
     >
       <DialogContent
         showCloseButton={false}
-        className="
+        className={`
+          ${orbitron.className}
           h-[90dvh]
           max-h-[90dvh]
 
@@ -117,7 +123,7 @@ export default function ChainModal({
           bg-background
           p-0
           shadow-2xl
-        "
+        `}
       >
         <div className="flex h-full w-full overflow-hidden">
 

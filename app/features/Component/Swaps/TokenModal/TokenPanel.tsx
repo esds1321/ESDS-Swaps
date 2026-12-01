@@ -1,12 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import RecentTokens from "./RecentTokens";
 import TokenTabs from "./TokenTabs";
 import TokenList from "./TokenList";
 
 import type { TokenInfo } from "@/app/types/token";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenPanelProps {
   loading: boolean;
@@ -62,7 +67,8 @@ export default function TokenPanel({
   if (loading) {
     return (
       <div
-        className="
+        className={`
+          ${orbitron.className}
           flex
           flex-1
           items-center
@@ -70,7 +76,7 @@ export default function TokenPanel({
 
           text-sm
           text-muted-foreground
-        "
+        `}
       >
         Loading tokens...
       </div>
@@ -79,12 +85,13 @@ export default function TokenPanel({
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         flex
         flex-1
         min-h-0
         flex-col
-      "
+      `}
     >
       {/* Recent */}
 

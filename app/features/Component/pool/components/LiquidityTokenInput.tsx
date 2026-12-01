@@ -1,7 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { Orbitron } from "next/font/google";
 import { Button } from "@/app/features/Component/Swaps/ui/button";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenInfo {
   symbol: string;
@@ -45,7 +50,7 @@ export default function LiquidityTokenInput({
 }: LiquidityTokenInputProps) {
   return (
     <div
-      className="
+      className={`${orbitron.className}
         rounded-3xl
         border
         border-slate-200
@@ -57,7 +62,7 @@ export default function LiquidityTokenInput({
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
         dark:shadow-none
-      "
+      `}
     >
       {/* ===================================== */}
       {/* HEADER */}

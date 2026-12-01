@@ -1,10 +1,15 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
+import { Orbitron } from "next/font/google";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import TokenItem from "./TokenItem";
 import type { TokenInfo } from "@/app/types/token";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface RecentTokensProps {
   tokens: TokenInfo[];
@@ -58,7 +63,7 @@ export default function RecentTokens({
   if (!tokens.length) return null;
 
   return (
-    <section className="space-y-3">
+    <section className={`${orbitron.className} space-y-3`}>
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

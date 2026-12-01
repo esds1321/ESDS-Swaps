@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 import {
   Activity,
@@ -15,6 +16,10 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type Category = "All" | "Technology" | "Finance" | "Automotive";
 
@@ -164,7 +169,7 @@ export default function PredictionDashboard() {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#050816] dark:text-white"
+      className={`${orbitron.className} min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#050816] dark:text-white`}
     >
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
         {/* HEADER */}

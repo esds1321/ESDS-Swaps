@@ -5,6 +5,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Search,
@@ -14,6 +15,10 @@ import {
 import { usePoolStore } from "../stores/pool-store";
 
 import PoolSelectorCard from "./PoolSelectorCard";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   open: boolean;
@@ -80,7 +85,7 @@ export default function PoolSelectorModal({
   return (
     <div
       onClick={onClose}
-      className="
+      className={`${orbitron.className}
         fixed inset-0
         z-[70]
         flex
@@ -90,7 +95,7 @@ export default function PoolSelectorModal({
         p-4
         backdrop-blur-sm
         dark:bg-black/60
-      "
+      `}
     >
       <div
         onClick={(e) => e.stopPropagation()}

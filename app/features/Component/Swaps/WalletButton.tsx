@@ -1,6 +1,6 @@
 "use client";
 
-
+import { Orbitron } from "next/font/google";
 import {
   useAccount,
   useDisconnect,
@@ -15,6 +15,10 @@ import {
 import {
   useWallet,
 } from "@/app/features/Component/hooks/useWallet";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 
 
@@ -150,12 +154,13 @@ return (
 
 <div
 
-className="
+className={`
+${orbitron.className}
 mt-4
 flex
 w-full
 justify-center
-"
+`}
 
 >
 
@@ -183,14 +188,15 @@ return (
 
 <div
 
-className="
+className={`
+${orbitron.className}
 mt-4
 rounded-2xl
 border
 border-white/10
 bg-slate-800
 p-4
-"
+`}
 
 >
 

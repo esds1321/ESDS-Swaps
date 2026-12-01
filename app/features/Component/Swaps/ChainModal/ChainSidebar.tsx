@@ -1,10 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { Orbitron } from "next/font/google";
 import { Star, Flame } from "lucide-react";
 
 import type { ChainInfo } from "@/app/types/chain";
 import { getChainLogo } from "@/app/configs/chains";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface ChainSidebarProps {
   chains: ChainInfo[];
@@ -37,7 +42,8 @@ export default function ChainSidebar({
 
   return (
     <aside
-      className="
+      className={`
+        ${orbitron.className}
         hidden
         md:flex
         flex-col
@@ -54,7 +60,7 @@ export default function ChainSidebar({
         border-border
 
         bg-muted/20
-      "
+      `}
     >
       {/* Header */}
 

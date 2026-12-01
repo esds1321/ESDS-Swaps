@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Orbitron } from "next/font/google";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useAccount } from "wagmi";
 import { parseUnits } from "viem";
@@ -13,6 +14,10 @@ import { useSwapExecution } from "@/app/features/Component/hooks/useSwapExecutio
 import { useSwapValidation } from "@/app/features/Component/hooks/useSwapValidation";
 import { useSwitchNetwork } from "@/app/features/Component/hooks/useSwitchNetwork";
 import { isNativeToken } from "@/app/utills/token";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 // ==========================================
 // HELPER: PEMBERSIH PESAN ERROR DARI WAGMI/VIEM
@@ -197,14 +202,14 @@ export default function SwapAction() {
 
   if (!address) {
     return (
-      <div className="w-full flex justify-center">
+      <div className={`${orbitron.className} w-full flex justify-center`}>
         <ConnectButton />
       </div>
     );
   }
 
   return (
-    <div className="w-full flex flex-col gap-3">
+    <div className={`${orbitron.className} w-full flex flex-col gap-3`}>
       {displayErrorMessage && showError && (
         <div className="w-full rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 p-3 text-xs md:text-sm text-red-600 dark:text-red-400 font-medium shadow-sm flex items-start justify-between gap-2 transition-colors">
           <div className="break-all overflow-y-auto max-h-[100px] [scrollbar-width:thin] flex-1">

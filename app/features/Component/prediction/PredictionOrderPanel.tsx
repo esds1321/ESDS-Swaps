@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -10,6 +10,10 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export type PredictionOutcome = "YES" | "NO";
 
@@ -145,7 +149,7 @@ export default function PredictionOrderPanel({
   }
 
   return (
-    <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0c1220]">
+    <aside className={`${orbitron.className} overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0c1220]`}>
       {/* HEADER */}
       <div className="border-b border-slate-200 p-5 dark:border-slate-800">
         <div className="flex items-center justify-between gap-3">

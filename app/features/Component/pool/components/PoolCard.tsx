@@ -1,10 +1,15 @@
 "use client";
 
 import { memo, useMemo } from "react";
+import { Orbitron } from "next/font/google";
 import Image from "next/image";
 import { getChain } from "../utils/chain";
 import type { PoolItem } from "../types/pool";
 import { usePoolStore } from "../stores/pool-store"; // Sesuaikan path ini dengan letak file pool-store.ts Anda
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   pool: PoolItem;
@@ -113,7 +118,7 @@ function PoolCard({
   return (
     <div
       onClick={onClick}
-      className={`
+      className={`${orbitron.className}
         group
         flex
         h-full

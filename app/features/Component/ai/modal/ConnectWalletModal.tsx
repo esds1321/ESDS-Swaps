@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   BrainCircuit,
@@ -13,6 +14,11 @@ import {
 
 import { useAccount } from "wagmi";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 interface Props {
   open: boolean;
@@ -37,14 +43,15 @@ export default function ConnectWalletModal({
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         fixed inset-0
         z-[99999]
         flex items-center justify-center
         bg-slate-900/40 dark:bg-black/60
         backdrop-blur-sm
         p-4 sm:p-5
-      "
+      `}
     >
       <div
         className="
@@ -113,21 +120,21 @@ export default function ConnectWalletModal({
             "
           >
             <BrainCircuit
-              className="text-white h-8 w-8 sm:h-10 sm:w-10"
+              className="h-8 w-8 text-white sm:h-10 sm:w-10"
             />
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-bold tracking-wide text-slate-900 dark:text-white sm:text-2xl">
             Connect your wallet
           </h2>
 
-          <p className="mt-3 sm:mt-5 text-sm sm:text-base leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-3 text-xs font-medium leading-relaxed tracking-normal text-slate-500 dark:text-slate-400 sm:mt-4 sm:text-sm">
             ESDS AI requires a connected wallet to identify your AI
             quota, securely process premium requests, and unlock
             advanced blockchain tools.
           </p>
 
-          <div className="mt-6 sm:mt-10 space-y-3 sm:space-y-4">
+          <div className="mt-6 space-y-3 sm:mt-8 sm:space-y-4">
             <Item
               icon={<ShieldCheck size={18} />}
               title="Secure Identity"
@@ -151,7 +158,7 @@ export default function ConnectWalletModal({
             type="button"
             onClick={() => openConnectModal?.()}
             className="
-              mt-6 sm:mt-10
+              mt-6 sm:mt-8
               flex
               w-full
               items-center
@@ -160,8 +167,9 @@ export default function ConnectWalletModal({
               rounded-2xl
               bg-blue-600 dark:bg-blue-500
               py-3.5 sm:py-4
-              text-sm sm:text-base
+              text-xs sm:text-sm
               font-semibold
+              tracking-wider
               text-white
               shadow-lg shadow-blue-500/20
               transition-all duration-300
@@ -170,7 +178,7 @@ export default function ConnectWalletModal({
             "
           >
             Connect Wallet
-            <ArrowRight size={18} />
+            <ArrowRight size={18} className="shrink-0" />
           </button>
 
           <button
@@ -184,8 +192,9 @@ export default function ConnectWalletModal({
               border-slate-200 dark:border-slate-800/60
               bg-slate-50 dark:bg-[#131823]
               py-3.5 sm:py-4
-              text-sm
-              font-medium
+              text-xs
+              font-semibold
+              tracking-wider
               text-slate-600 dark:text-slate-400
               transition-colors
               hover:border-blue-500/40 hover:bg-blue-50 hover:text-blue-600
@@ -236,12 +245,12 @@ function Item({ icon, title, text }: ItemProps) {
         {icon}
       </div>
 
-      <div>
-        <h4 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+      <div className="min-w-0">
+        <h4 className="text-xs font-bold tracking-wide text-slate-900 dark:text-white sm:text-sm">
           {title}
         </h4>
 
-        <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="mt-0.5 text-[11px] font-medium leading-relaxed tracking-normal text-slate-500 dark:text-slate-400 sm:mt-1 sm:text-xs">
           {text}
         </p>
       </div>

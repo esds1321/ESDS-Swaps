@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   CheckCircle2,
   Circle,
@@ -7,6 +8,10 @@ import {
 } from "lucide-react";
 
 import type { RoadmapQuarter } from "./types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface RoadmapCardProps {
   item: RoadmapQuarter;
@@ -47,7 +52,8 @@ export default function RoadmapCard({
 
   return (
     <article
-      className="
+      className={`
+        ${orbitron.className}
         group
         rounded-3xl
         border
@@ -65,7 +71,7 @@ export default function RoadmapCard({
         dark:bg-[#0b0e14]
         dark:shadow-none
         dark:hover:border-blue-500/40
-      "
+      `}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-5">

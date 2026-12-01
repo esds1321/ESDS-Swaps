@@ -1,9 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 export default function TermsContent() {
   return (
     <article
-      className="
+      className={`
+        ${orbitron.className}
         mx-auto
         max-w-4xl
         space-y-10
@@ -12,12 +19,12 @@ export default function TermsContent() {
         text-slate-600
         transition-colors
         dark:text-slate-300
-      "
+      `}
     >
       {/* Acceptance */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          1. Acceptance of Terms
+1. Acceptance of Terms
         </h3>
 
         <p className="mt-4">
@@ -36,7 +43,7 @@ export default function TermsContent() {
       {/* Eligibility */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          2. Eligibility
+2. Eligibility
         </h3>
 
         <p className="mt-4">
@@ -55,7 +62,7 @@ export default function TermsContent() {
       {/* Non-Custodial */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          3. Non-Custodial Protocol
+3. Non-Custodial Protocol
         </h3>
 
         <p className="mt-4">
@@ -73,7 +80,7 @@ export default function TermsContent() {
       {/* Responsibilities */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          4. User Responsibilities
+4. User Responsibilities
         </h3>
 
         <p className="mt-4">
@@ -93,7 +100,7 @@ export default function TermsContent() {
       {/* Prohibited */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          5. Prohibited Activities
+5. Prohibited Activities
         </h3>
 
         <p className="mt-4">
@@ -114,7 +121,7 @@ export default function TermsContent() {
       {/* Intellectual Property */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          6. Intellectual Property
+6. Intellectual Property
         </h3>
 
         <p className="mt-4">
@@ -132,7 +139,7 @@ export default function TermsContent() {
       {/* Disclaimer */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          7. Disclaimer of Warranties
+7. Disclaimer of Warranties
         </h3>
 
         <p className="mt-4">
@@ -149,7 +156,7 @@ export default function TermsContent() {
       {/* Liability */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          8. Limitation of Liability
+8. Limitation of Liability
         </h3>
 
         <p className="mt-4">
@@ -169,7 +176,7 @@ export default function TermsContent() {
       {/* Updates */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          9. Changes to These Terms
+9. Changes to These Terms
         </h3>
 
         <p className="mt-4">
@@ -187,7 +194,7 @@ export default function TermsContent() {
       {/* Governing Law */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          10. Governing Law
+10. Governing Law
         </h3>
 
         <p className="mt-4">
@@ -200,7 +207,7 @@ export default function TermsContent() {
       {/* Final Agreement */}
       <section className="rounded-2xl border border-blue-600/20 bg-blue-50/80 p-6 transition-colors dark:border-blue-400/20 dark:bg-blue-500/10">
         <h3 className="text-xl font-semibold text-blue-600 transition-colors dark:text-blue-400">
-          11. Final Acknowledgement
+11. Final Acknowledgement
         </h3>
 
         <p className="mt-4 text-slate-700 transition-colors dark:text-slate-300">

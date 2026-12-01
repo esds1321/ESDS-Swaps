@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Coins,
@@ -15,6 +16,10 @@ import {
 } from "lucide-react";
 
 import { useLiquidityPreview } from "../hooks/useLiquidityPreview";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 function formatUsd(value?: number) {
   return new Intl.NumberFormat("en-US", {
@@ -48,7 +53,7 @@ export default function LiquidityPreview() {
 
   return (
     <div
-      className="
+      className={`${orbitron.className}
         rounded-2xl
         md:rounded-3xl
         border
@@ -61,7 +66,7 @@ export default function LiquidityPreview() {
         backdrop-blur-xl
         transition-all
         duration-300
-      "
+      `}
     >
       {/* ===================================================== */}
       {/* HEADER (CLICKABLE / COLLAPSIBLE) */}

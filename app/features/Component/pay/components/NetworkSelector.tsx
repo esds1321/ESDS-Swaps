@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import { Check, ChevronDown, Search } from "lucide-react";
 
 import {
@@ -15,6 +16,10 @@ import { Input } from "@/app/features/Component/Swaps/ui/input";
 // ASUMSI: Sesuaikan import ini dengan nama variabel yang diekspor dari ChainsLogo.ts
 // Misalnya jika berupa object map: { 1: "/eth.png", 56: "/bnb.png" }
 import { getChainLogo } from "@/app/utills/ChainsLogo"; 
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Network {
   id: number;
@@ -120,7 +125,7 @@ export default function NetworkSelector({
   }, [search]);
 
   return (
-    <div className="flex w-full flex-col space-y-1.5 min-w-0">
+    <div className={`${orbitron.className} flex w-full flex-col space-y-1.5 min-w-0`}>
       <label className="text-xs sm:text-sm font-medium text-muted-foreground">
         Payment Network
       </label>
@@ -149,7 +154,7 @@ export default function NetworkSelector({
           </div>
         </DialogTrigger>
 
-        <DialogContent className="w-[95vw] max-w-lg rounded-2xl p-4 sm:p-6">
+        <DialogContent className={`${orbitron.className} w-[95vw] max-w-lg rounded-2xl p-4 sm:p-6`}>
           <DialogHeader>
             <DialogTitle>Select Network</DialogTitle>
           </DialogHeader>

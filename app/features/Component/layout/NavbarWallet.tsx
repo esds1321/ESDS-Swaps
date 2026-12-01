@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { Orbitron } from "next/font/google";
 
 import {
   Copy,
@@ -21,6 +22,11 @@ import { getChainIcon } from "@/app/utills/ChainsLogo";
 import { getExplorerUrl } from "@/app/configs/chains";
 
 import ConnectWalletButton from "@/app/features/Component/Swaps/WalletButton";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 export default function NavbarWallet() {
   const [open, setOpen] = useState(false);
@@ -150,7 +156,11 @@ export default function NavbarWallet() {
   // --------------------------------------------------
 
   if (!isConnected || !address) {
-    return <ConnectWalletButton />;
+    return (
+      <div className={`${orbitron.className} relative z-50 shrink-0`}>
+        <ConnectWalletButton />
+      </div>
+    );
   }
 
   const shortAddress = `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -160,8 +170,7 @@ export default function NavbarWallet() {
   // --------------------------------------------------
 
   return (
-    <div ref={wrapperRef} className="relative z-50">
-
+    <div ref={wrapperRef} className={`${orbitron.className} relative z-50 shrink-0`}>
       {/* WALLET BUTTON */}
       <button
         type="button"
@@ -169,7 +178,7 @@ export default function NavbarWallet() {
         aria-expanded={open}
         aria-label="Wallet menu"
         className="
-          flex items-center gap-2 sm:gap-3
+          flex items-center gap-2 sm:gap-2.5
           rounded-xl border
           border-slate-200 dark:border-slate-800/60
           bg-slate-50 dark:bg-[#131823]
@@ -188,17 +197,17 @@ export default function NavbarWallet() {
             alt={chain.name}
             width={20}
             height={20}
-            className="rounded-full"
+            className="shrink-0 rounded-full"
           />
         )}
 
-        <span className="text-xs font-semibold sm:text-sm">
+        <span className="text-xs font-semibold tracking-wider">
           {shortAddress}
         </span>
 
         <ChevronDown
           size={15}
-          className={`shrink-0 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
+          className={`shrink-0 text-slate-500 transition-transform duration-200 dark:text-slate-400 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -221,11 +230,9 @@ export default function NavbarWallet() {
           }
         `}
       >
-
         {/* WALLET INFORMATION */}
         <div className="border-b border-slate-200 p-4 dark:border-slate-800/60">
           <div className="flex items-center gap-3">
-
             {chain && (
               <div
                 className="
@@ -246,11 +253,11 @@ export default function NavbarWallet() {
             )}
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-xs font-bold tracking-wide text-slate-900 dark:text-white">
                 {chain?.name || "Connected Wallet"}
               </p>
 
-              <p className="mt-0.5 truncate font-mono text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 truncate text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
                 {shortAddress}
               </p>
             </div>
@@ -262,9 +269,9 @@ export default function NavbarWallet() {
           onClick={copyAddress}
           icon={
             copied ? (
-              <Check size={16} className="text-green-500" />
+              <Check size={16} className="shrink-0 text-green-500" />
             ) : (
-              <Copy size={16} />
+              <Copy size={16} className="shrink-0" />
             )
           }
           label={copied ? "Copied!" : "Copy Address"}
@@ -278,7 +285,7 @@ export default function NavbarWallet() {
         {/* EXPLORER */}
         <MenuButton
           onClick={openExplorer}
-          icon={<ExternalLink size={16} />}
+          icon={<ExternalLink size={16} className="shrink-0" />}
           label="View Explorer"
         />
 
@@ -290,7 +297,7 @@ export default function NavbarWallet() {
             flex w-full items-center gap-3
             border-t border-slate-200
             px-4 py-3
-            text-sm font-medium
+            text-xs font-semibold tracking-wide
             text-red-600
             transition-colors
             hover:bg-red-500/5
@@ -299,7 +306,7 @@ export default function NavbarWallet() {
             dark:hover:bg-red-500/10
           "
         >
-          <LogOut size={16} />
+          <LogOut size={16} className="shrink-0" />
           Disconnect
         </button>
       </div>
@@ -329,7 +336,7 @@ function MenuButton({
       className={`
         flex w-full items-center gap-3
         px-4 py-3
-        text-sm font-medium
+        text-xs font-semibold tracking-wide
         text-slate-700
         transition-colors
         hover:bg-slate-100

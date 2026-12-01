@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-
+import { Orbitron } from "next/font/google";
 import {
   FaDiscord,
   FaGithub,
   FaTelegram,
   FaXTwitter,
 } from "react-icons/fa6";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 const PRODUCT = [
   {
@@ -39,7 +44,7 @@ const RESOURCES = [
   },
   {
     name: "GitHub",
-    href: "https://github.com",
+    href: "https://github.com/esds1321",
   },
   {
     name: "FAQ",
@@ -68,11 +73,20 @@ const COMPANY = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 transition-colors duration-300 dark:border-white/10 dark:bg-[#040712]">
-      {/* PERBAIKAN: Mengubah py-20 menjadi py-12 di mobile agar tidak terlalu renggang */}
-      <div className="mx-auto max-w-7xl px-6 py-12 lg:py-20">
-        {/* PERBAIKAN: Mengurangi gap dari 14 menjadi 10 di mobile */}
-        <div className="grid gap-10 lg:grid-cols-5 lg:gap-14">
+    <footer
+      className={`
+        ${orbitron.className}
+        border-t
+        border-slate-200
+        bg-slate-50
+        transition-colors
+        duration-300
+        dark:border-white/10
+        dark:bg-[#040712]
+      `}
+    >
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-20">
+        <div className="grid gap-8 lg:grid-cols-5 lg:gap-14">
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link
@@ -81,46 +95,54 @@ export default function Footer() {
               className="inline-flex items-center transition-opacity hover:opacity-90"
             >
               <img
-                src="/logo/NewESDS.png"
+                src="/logo/EsdsFavicon.png"
                 alt="ESDS"
-                className="block h-16 w-auto max-w-none shrink-0 object-contain object-left sm:h-20 lg:h-24"
+                className="block h-12 w-auto max-w-none shrink-0 object-contain object-left sm:h-16 lg:h-20"
               />
             </Link>
 
-            <p className="mt-6 max-w-md leading-8 text-slate-600 dark:text-slate-400">
-              ESDS Swap is a next-generation Cross-Chain DEX Aggregator
-              powered by Delora Protocol. Fast, secure and optimized to
-              deliver the best liquidity across multiple blockchains.
+            <p className="mt-4 max-w-md text-xs leading-6 tracking-normal text-slate-600 dark:text-slate-400 sm:mt-6 sm:text-sm sm:leading-7 lg:text-base lg:leading-8">
+              ESDS Swap is a next-generation cross-chain DEX aggregator powered
+              by Delora Protocol, connecting crypto and tokenized stock markets
+              with optimized liquidity, competitive rates, and seamless swaps
+              across multiple blockchains.
             </p>
 
-            <div className="mt-8 flex gap-4">
+            {/* Social Grid */}
+            <div className="mt-6 grid w-fit grid-cols-4 gap-2.5 sm:mt-8 sm:gap-3">
               <SocialButton
                 href="https://x.com/esds1321"
-                icon={<FaXTwitter size={18} />}
+                label="X"
+                icon={<FaXTwitter size={17} />}
               />
               <SocialButton
                 href="https://discord.gg/esds1321"
-                icon={<FaDiscord size={18} />}
+                label="Discord"
+                icon={<FaDiscord size={17} />}
               />
               <SocialButton
-                href="https://github.com"
-                icon={<FaGithub size={18} />}
+                href="https://github.com/esds1321"
+                label="GitHub"
+                icon={<FaGithub size={17} />}
               />
               <SocialButton
-                href="https://t.me"
-                icon={<FaTelegram size={18} />}
+                href="https://t.me/Esds1321"
+                label="Telegram"
+                icon={<FaTelegram size={17} />}
               />
             </div>
           </div>
 
-          <FooterColumn title="Product" items={PRODUCT} />
-          <FooterColumn title="Resources" items={RESOURCES} />
-          <FooterColumn title="Company" items={COMPANY} />
+          {/* Links Grid: 3 kolom di mobile, menyatu di grid 5 kolom desktop */}
+          <div className="grid grid-cols-3 gap-4 sm:gap-6 lg:col-span-3 lg:gap-10">
+            <FooterColumn title="Product" items={PRODUCT} />
+            <FooterColumn title="Resources" items={RESOURCES} />
+            <FooterColumn title="Company" items={COMPANY} />
+          </div>
         </div>
 
-        {/* PERBAIKAN UTAMA: Menghapus div bersarang ganda. Margin mt diubah menjadi mt-12 untuk mobile, mt-20 untuk desktop */}
-        <div className="mt-12 border-t border-slate-200 pt-8 text-center transition-colors dark:border-white/10 lg:mt-20">
-          <p className="text-sm text-slate-500">
+        <div className="mt-10 border-t border-slate-200 pt-6 text-center transition-colors dark:border-white/10 sm:mt-12 sm:pt-8 lg:mt-20">
+          <p className="text-[11px] tracking-wider text-slate-500 sm:text-xs">
             © 2026 ESDS Swaps. All rights reserved.
           </p>
         </div>
@@ -140,42 +162,50 @@ interface FooterColumnProps {
 function FooterColumn({ title, items }: FooterColumnProps) {
   return (
     <div>
-      <h3 className="mb-6 font-semibold text-slate-900 dark:text-white">
+      <h3 className="mb-3 text-xs font-bold tracking-wider text-slate-900 dark:text-white sm:mb-5 sm:text-sm lg:mb-6 lg:text-base">
         {title}
       </h3>
-      <div className="space-y-4">
-        {items.map((item) => (
-          <Link
-            key={item.name}
-            href={item.href}
-            className="block text-slate-600 transition hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-400"
-          >
-            {item.name}
-          </Link>
-        ))}
-      </div>
+      <ul className="grid grid-cols-1 gap-2 sm:gap-3 lg:gap-4">
+        {items.map((item) => {
+          const isExternal = item.href.startsWith("http");
+          return (
+            <li key={item.name}>
+              <Link
+                href={item.href}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                className="block break-words text-[11px] font-medium tracking-wide text-slate-600 transition hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-400 sm:text-xs lg:text-sm"
+              >
+                {item.name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
 
 interface SocialButtonProps {
   href: string;
+  label: string;
   icon: React.ReactNode;
 }
 
-function SocialButton({ href, icon }: SocialButtonProps) {
+function SocialButton({ href, label, icon }: SocialButtonProps) {
   return (
     <Link
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={label}
       className="
         flex
-        h-11
-        w-11
+        h-10
+        w-10
         items-center
         justify-center
-        rounded-full
+        rounded-xl
         border
         border-slate-200
         bg-white
@@ -191,6 +221,8 @@ function SocialButton({ href, icon }: SocialButtonProps) {
         dark:text-slate-400
         dark:hover:bg-slate-800
         dark:hover:text-white
+        sm:h-11
+        sm:w-11
       "
     >
       {icon}

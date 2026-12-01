@@ -1,11 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { Database } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function EmptyPool() {
   return (
     <div
-      className="
+      className={`${orbitron.className}
         flex
         flex-col
         items-center
@@ -20,7 +25,7 @@ export default function EmptyPool() {
         text-center
         transition-colors
         duration-300
-      "
+      `}
     >
       <div
         className="

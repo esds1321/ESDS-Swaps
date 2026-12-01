@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import AIInput from "./AIInput";
 import AIMessage from "./AIMessage";
@@ -12,6 +13,11 @@ import type {
   AgentType,
   ChatMessage,
 } from "../types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 /* -------------------------------------------------------------------------- */
 /*                                   Props                                    */
@@ -83,7 +89,8 @@ export default function AIChatWindow({
 
   return (
     <section
-      className="
+      className={`
+        ${orbitron.className}
         flex
         h-full
         w-full
@@ -95,7 +102,7 @@ export default function AIChatWindow({
         duration-300
         dark:bg-[#0b0e14]
         dark:text-slate-200
-      "
+      `}
     >
       {/* Messages */}
 
@@ -221,10 +228,12 @@ function EmptyState() {
       <h2
         className="
           mt-6
-          text-2xl
-          font-semibold
+          text-xl
+          font-bold
+          tracking-wide
           text-slate-900
           dark:text-white
+          sm:text-2xl
         "
       >
         ESDS AI
@@ -234,10 +243,13 @@ function EmptyState() {
         className="
           mt-3
           max-w-md
-          text-sm
-          leading-7
+          text-xs
+          leading-6
+          tracking-normal
           text-slate-500
           dark:text-slate-400
+          sm:text-sm
+          sm:leading-7
         "
       >
         Ask anything about blockchain,
@@ -268,8 +280,9 @@ function ThinkingBubble() {
           bg-blue-50
           px-4
           py-3
-          text-sm
-          font-medium
+          text-xs
+          font-semibold
+          tracking-wide
           text-blue-700
           dark:border-blue-400/20
           dark:bg-[#131823]

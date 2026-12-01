@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 import { ArrowLeftRight, ShieldCheck, Wallet } from "lucide-react";
 
 import Navbar from "@/app/features/Component/layout/Navbar";
@@ -12,6 +13,11 @@ import type {
   QRScanResult,
 } from "@/app/features/Component/pay/types/qris";
 
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
 export default function PayPage() {
   const [qr, setQr] = useState<QRCodeData | null>(null);
 
@@ -21,12 +27,13 @@ export default function PayPage() {
 
   return (
     <main
-      className="
+      className={`
+        ${orbitron.className}
         relative min-h-screen w-full overflow-x-hidden
         bg-[#F5F7FB] text-slate-900
         transition-colors duration-300
         dark:bg-[#080B12] dark:text-white
-      "
+      `}
     >
       {/* Background Decoration */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -87,17 +94,18 @@ export default function PayPage() {
                 bg-blue-500/[0.06]
                 px-3 py-1.5
                 text-xs font-semibold
+                tracking-wider
                 text-blue-600
                 dark:text-blue-400
               "
             >
-              <Wallet className="h-3.5 w-3.5" />
+              <Wallet className="h-3.5 w-3.5 shrink-0" />
               Web3 Payment
             </div>
 
             <h1
               className="
-                text-2xl font-bold tracking-tight
+                text-2xl font-bold tracking-wide
                 text-slate-900
                 dark:text-white
                 sm:text-3xl lg:text-4xl
@@ -109,10 +117,10 @@ export default function PayPage() {
             <p
               className="
                 mt-2 max-w-2xl
-                text-sm leading-relaxed
+                text-xs font-medium leading-relaxed tracking-normal
                 text-slate-500
                 dark:text-zinc-400
-                sm:text-base
+                sm:text-sm sm:leading-7
               "
             >
               Scan QR codes or generate payment requests
@@ -137,11 +145,11 @@ export default function PayPage() {
             />
 
             <div>
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <p className="text-xs font-semibold tracking-wide text-emerald-600 dark:text-emerald-400">
                 Secure Payment
               </p>
 
-              <p className="text-[10px] text-slate-500 dark:text-zinc-500">
+              <p className="mt-0.5 text-[10px] font-medium tracking-wider text-slate-500 dark:text-zinc-500">
                 Powered by blockchain
               </p>
             </div>
@@ -191,7 +199,7 @@ export default function PayPage() {
                 <div className="flex items-center gap-3">
                   <div
                     className="
-                      flex h-10 w-10
+                      flex h-10 w-10 shrink-0
                       items-center justify-center
                       rounded-xl
                       bg-blue-500/10
@@ -204,10 +212,10 @@ export default function PayPage() {
                   <div>
                     <h2
                       className="
-                        text-sm font-semibold
+                        text-xs font-bold tracking-wide
                         text-slate-900
                         dark:text-white
-                        sm:text-base
+                        sm:text-sm
                       "
                     >
                       QR Payment
@@ -215,7 +223,7 @@ export default function PayPage() {
 
                     <p
                       className="
-                        mt-0.5 text-xs
+                        mt-0.5 text-[11px] font-medium tracking-normal
                         text-slate-500
                         dark:text-zinc-500
                       "
@@ -232,7 +240,7 @@ export default function PayPage() {
                     border-emerald-500/20
                     bg-emerald-500/[0.06]
                     px-2.5 py-1
-                    text-[10px] font-medium
+                    text-[10px] font-semibold tracking-wider
                     text-emerald-600
                     dark:text-emerald-400
                     sm:inline-flex
@@ -278,11 +286,11 @@ export default function PayPage() {
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
 
                 <div>
-                  <p className="text-xs font-medium text-slate-800 dark:text-zinc-200">
+                  <p className="text-xs font-semibold tracking-wide text-slate-800 dark:text-zinc-200">
                     Secure Transactions
                   </p>
 
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-500">
+                  <p className="mt-1 text-[11px] font-medium leading-relaxed tracking-normal text-slate-500 dark:text-zinc-500">
                     Payments are processed securely through supported blockchain networks.
                   </p>
                 </div>
@@ -302,11 +310,11 @@ export default function PayPage() {
                 <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
 
                 <div>
-                  <p className="text-xs font-medium text-slate-800 dark:text-zinc-200">
+                  <p className="text-xs font-semibold tracking-wide text-slate-800 dark:text-zinc-200">
                     Multi-Network
                   </p>
 
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-500">
+                  <p className="mt-1 text-[11px] font-medium leading-relaxed tracking-normal text-slate-500 dark:text-zinc-500">
                     Choose your preferred network and supported payment currency.
                   </p>
                 </div>
@@ -337,11 +345,11 @@ export default function PayPage() {
               sm:justify-between sm:text-left
             "
           >
-            <p className="text-xs text-slate-500 dark:text-zinc-500">
+            <p className="text-[11px] font-medium tracking-wide text-slate-500 dark:text-zinc-500">
               ESDS Pay · Decentralized Payment Infrastructure
             </p>
 
-            <p className="text-xs text-slate-400 dark:text-zinc-600">
+            <p className="text-[11px] font-medium tracking-wide text-slate-400 dark:text-zinc-600">
               Payments powered by blockchain technology
             </p>
           </div>

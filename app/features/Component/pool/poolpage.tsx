@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Orbitron } from "next/font/google";
 import { Droplets, Plus } from "lucide-react";
 import { useAccount, usePublicClient } from "wagmi";
 
@@ -21,6 +22,10 @@ import { useLoadPools } from "./hooks/useLoadPools";
 import { useRemoveExecution } from "./hooks/useRemoveExecution";
 import { getDexName, getFactoryAddress, getRouterAddress } from "./config/router-config";
 import { Address } from "viem";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function PoolPage() {
   const publicClient = usePublicClient();
@@ -130,7 +135,7 @@ export default function PoolPage() {
   ========================================================== */
   return (
     <>
-      <main className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-[#050816] dark:text-white">
+      <main className={`${orbitron.className} min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-[#050816] dark:text-white`}>
         <Navbar />
 
         <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 lg:px-8">
@@ -218,27 +223,29 @@ export default function PoolPage() {
       {/* ========================================================= */}
       {/* MODALS */}
       {/* ========================================================= */}
-      <PoolSelectorModal
-        open={showPoolSelector}
-        onClose={handleCloseSelector}
-        onSelect={handlePoolSelected}
-      />
-
-      <AddLiquidityModal
-        open={showAddLiquidity && !!selectedPool}
-        onClose={handleCloseAdd}
-      />
-
-      {selectedPool && position && (
-        <RemoveLiquidityModal
-          isOpen={showRemoveLiquidity}
-          onClose={handleCloseRemove}
-          pool={selectedPool}
-          position={position}
-          loading={removing}
-          onRemove={handleExecuteRemove}
+      <div className={orbitron.className}>
+        <PoolSelectorModal
+          open={showPoolSelector}
+          onClose={handleCloseSelector}
+          onSelect={handlePoolSelected}
         />
-      )}
+
+        <AddLiquidityModal
+          open={showAddLiquidity && !!selectedPool}
+          onClose={handleCloseAdd}
+        />
+
+        {selectedPool && position && (
+          <RemoveLiquidityModal
+            isOpen={showRemoveLiquidity}
+            onClose={handleCloseRemove}
+            pool={selectedPool}
+            position={position}
+            loading={removing}
+            onRemove={handleExecuteRemove}
+          />
+        )}
+      </div>
     </>
   );
 }

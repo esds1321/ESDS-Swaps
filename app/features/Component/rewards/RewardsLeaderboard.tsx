@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -7,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Trophy,
@@ -22,6 +22,10 @@ import {
   AlertCircle,
   UserRound,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface LeaderboardUser {
   rank: number;
@@ -187,34 +191,30 @@ export function RewardsLeaderboard({
     useState("");
 
   /*
-   * Wallet identity comes exclusively from RewardsPage.
+- Wallet identity comes exclusively from RewardsPage.
    */
   const activeWallet =
     authenticated
       ? normalizeAddress(wallet)
       : "";
 
+  const activeWalletRef = useRef(activeWallet);
+  activeWalletRef.current = activeWallet;
+
   /*
-   * Prevent outdated requests from overwriting
-   * the latest leaderboard state.
+- Prevent outdated requests from overwriting
+- the latest leaderboard state.
    */
   const requestIdRef = useRef(0);
-
-  /* =========================================================
-     CLEAR PRIVATE DATA ON WALLET CHANGE
-  ========================================================= */
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    setCurrentRank(null);
-    setCurrentXP(0);
-
-    setLeaderboard((previous) =>
-      previous.map((user) => ({
-        ...user,
-      }))
-    );
-
-  }, [activeWallet]);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestIdRef.current++;
+    };
+  }, []);
 
   /* =========================================================
      LOAD LEADERBOARD
@@ -222,8 +222,7 @@ export function RewardsLeaderboard({
 
   const loadLeaderboard = useCallback(async () => {
     const requestId = ++requestIdRef.current;
-
-    const walletAtRequest = activeWallet;
+    const walletAtRequest = activeWalletRef.current;
 
     try {
       setLoading(true);
@@ -255,22 +254,14 @@ export function RewardsLeaderboard({
       const result: LeaderboardData =
         await response.json();
 
-      /*
-       * Ignore outdated requests.
-       */
       if (
         requestId !== requestIdRef.current ||
-        walletAtRequest !== activeWallet
+        !mountedRef.current ||
+        walletAtRequest !== activeWalletRef.current
       ) {
         return;
       }
 
-      /*
-       * Normalize public leaderboard.
-       *
-       * API is used only for public ranking data.
-       * API isCurrentUser is never trusted.
-       */
       const rawLeaderboard =
         Array.isArray(result.leaderboard)
           ? result.leaderboard
@@ -284,9 +275,6 @@ export function RewardsLeaderboard({
           level: Number(user.level ?? 1),
         }));
 
-      /*
-       * Update public leaderboard.
-       */
       setLeaderboard(normalizedLeaderboard);
 
       setParticipants(
@@ -296,12 +284,6 @@ export function RewardsLeaderboard({
         )
       );
 
-      /*
-       * Match the active wallet directly.
-       *
-       * This is the ONLY identity comparison
-       * used by the leaderboard.
-       */
       const currentUser =
         walletAtRequest !== ""
           ? normalizedLeaderboard.find(
@@ -311,12 +293,6 @@ export function RewardsLeaderboard({
             )
           : undefined;
 
-      /*
-       * API private summary is accepted only when
-       * its authenticated wallet matches the active wallet.
-       *
-       * This does not determine the YOU badge.
-       */
       const apiWallet = normalizeAddress(
         result.wallet
       );
@@ -335,21 +311,17 @@ export function RewardsLeaderboard({
             : currentUser?.rank ?? null
         );
 
+        const resolvedXP =
+          currentUser?.xp ??
+          (apiSessionMatchesWallet &&
+          result.summary?.totalXP != null
+            ? Number(result.summary.totalXP)
+            : 0);
+
         setCurrentXP(
-          Number(
-            currentUser?.xp ??
-              (
-                apiSessionMatchesWallet
-                  ? result.summary?.totalXP
-                  : 0
-              ) ??
-              0
-          )
+          Number.isFinite(resolvedXP) ? resolvedXP : 0
         );
       } else {
-        /*
-         * Logged-out users have no private statistics.
-         */
         setCurrentRank(null);
         setCurrentXP(0);
       }
@@ -358,7 +330,8 @@ export function RewardsLeaderboard({
     } catch (err) {
       if (
         requestId !== requestIdRef.current ||
-        walletAtRequest !== activeWallet
+        !mountedRef.current ||
+        walletAtRequest !== activeWalletRef.current
       ) {
         return;
       }
@@ -376,24 +349,23 @@ export function RewardsLeaderboard({
     } finally {
       if (
         requestId === requestIdRef.current &&
-        walletAtRequest === activeWallet
+        mountedRef.current &&
+        walletAtRequest === activeWalletRef.current
       ) {
         setLoading(false);
       }
     }
-  }, [activeWallet]);
+  }, []);
 
   /* =========================================================
      INITIAL LOAD / WALLET CHANGE
   ========================================================= */
 
   useEffect(() => {
+    setCurrentRank(null);
+    setCurrentXP(0);
     void loadLeaderboard();
-
-    return () => {
-      requestIdRef.current++;
-    };
-  }, [loadLeaderboard]);
+  }, [activeWallet, loadLeaderboard]);
 
   /* =========================================================
      CURRENT USER
@@ -425,7 +397,7 @@ export function RewardsLeaderboard({
   ========================================================= */
 
   return (
-    <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-foreground shadow-sm dark:border-slate-800/60 dark:bg-[#0b0e14]">
+    <section className={`${orbitron.className} w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-foreground shadow-sm dark:border-slate-800/60 dark:bg-[#0b0e14]`}>
 
       {/* HEADER */}
       <div className="flex flex-col gap-4 border-b border-slate-200 p-4 dark:border-slate-800/60 sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -587,9 +559,6 @@ export function RewardsLeaderboard({
               {topThree.map((user) => {
                 const isFirst = user.rank === 1;
 
-                /*
-                 * YOU is determined only by active props.
-                 */
                 const showYou =
                   authenticated &&
                   activeWallet !== "" &&

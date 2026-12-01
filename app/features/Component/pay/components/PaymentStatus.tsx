@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -13,6 +14,10 @@ import { Badge } from "@/app/features/Component/Swaps/ui/badge";
 import type {
   PaymentStatus as PaymentStatusType,
 } from "../types/payment";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface PaymentStatusProps {
   status: PaymentStatusType;
@@ -89,7 +94,7 @@ export default function PaymentStatus({
   return (
     <Badge
       variant="outline"
-      className={`${current.className} ${className}`}
+      className={`${orbitron.className} ${current.className} ${className}`}
     >
       {showIcon && (
         <Icon

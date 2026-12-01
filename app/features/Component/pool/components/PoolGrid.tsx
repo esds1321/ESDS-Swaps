@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useCallback } from "react";
+import { Orbitron } from "next/font/google";
 import type { Address } from "viem";
 
 import PoolCard from "./PoolCard";
@@ -8,6 +9,10 @@ import EmptyPool from "./EmptyPool";
 
 import { usePoolStore } from "../stores/pool-store";
 import { usePoolRealtimeSync } from "../hooks/usePoolRealtimeSync";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface PoolGridProps {
   onAddLiquidity?: (poolId?: Address) => void;
@@ -129,7 +134,7 @@ export default function PoolGrid({
 
   if (loading) {
     return (
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className={`${orbitron.className} grid gap-5 md:grid-cols-2 xl:grid-cols-3`}>
         {Array.from({ length: 6 }).map(
           (_, index) => (
             <div
@@ -159,7 +164,7 @@ export default function PoolGrid({
   if (error) {
     return (
       <div
-        className="
+        className={`${orbitron.className}
           rounded-3xl
           border
           border-red-500/20
@@ -168,7 +173,7 @@ export default function PoolGrid({
           text-center
           transition-colors
           dark:bg-red-500/10
-        "
+        `}
       >
         <h3 className="text-lg font-semibold text-red-600 dark:text-red-400">
           Failed to load pools
@@ -186,7 +191,11 @@ export default function PoolGrid({
   ========================================================== */
 
   if (list.length === 0) {
-    return <EmptyPool />;
+    return (
+      <div className={orbitron.className}>
+        <EmptyPool />
+      </div>
+    );
   }
 
   /* ==========================================================
@@ -194,7 +203,7 @@ export default function PoolGrid({
   ========================================================== */
 
   return (
-    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div className={`${orbitron.className} grid gap-5 md:grid-cols-2 xl:grid-cols-3`}>
       {list.map((pool) => (
         <PoolCard
           key={pool.poolAddress}

@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import { useSwapStore } from "@/app/store/swap-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function TransactionDeadline() {
   const swapStore = useSwapStore() as any;
@@ -43,7 +48,7 @@ export default function TransactionDeadline() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className={`${orbitron.className} space-y-3`}>
 
       <div>
 

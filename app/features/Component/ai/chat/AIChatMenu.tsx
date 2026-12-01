@@ -4,6 +4,7 @@ import type {
   ReactNode,
   MouseEvent,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Pencil,
@@ -12,6 +13,11 @@ import {
   Download,
   Trash2,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 interface AIChatMenuProps {
   onRename: () => void;
@@ -52,7 +58,8 @@ export default function AIChatMenu({
       onClick={(event) =>
         event.stopPropagation()
       }
-      className="
+      className={`
+        ${orbitron.className}
         absolute
         right-0
         top-12
@@ -72,7 +79,7 @@ export default function AIChatMenu({
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
         dark:ring-white/5
-      "
+      `}
     >
       <MenuItem
         icon={<Pencil size={16} />}
@@ -147,7 +154,7 @@ function MenuItem({
         rounded-xl
         px-3
         py-2.5
-        text-sm
+        text-xs
         transition-all
 
         ${
@@ -172,11 +179,11 @@ function MenuItem({
       `}
     >
       <div className="flex items-center gap-3">
-        <span className="opacity-85">
+        <span className="shrink-0 opacity-85">
           {icon}
         </span>
 
-        <span className="font-medium">
+        <span className="font-semibold tracking-wide">
           {label}
         </span>
       </div>
@@ -192,6 +199,7 @@ function MenuItem({
             py-0.5
             text-[10px]
             font-medium
+            tracking-wider
             text-slate-500
             transition-colors
             group-hover:border-blue-500/30

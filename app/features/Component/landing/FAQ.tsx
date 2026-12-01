@@ -1,11 +1,17 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/app/features/Component/Swaps/ui/accordion";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "900"],
+});
 
 const FAQS = [
   {
@@ -42,18 +48,26 @@ const FAQS = [
 
 export default function FAQ() {
   return (
-    // PERBAIKAN: Mengubah warna background section untuk Light & Dark Mode
     <section
       id="faq"
-      className="relative overflow-hidden bg-slate-50 dark:bg-[#050816] py-16 lg:py-28 transition-colors duration-300"
+      className={`
+        ${orbitron.className}
+        relative
+        overflow-hidden
+        bg-slate-50
+        py-16
+        transition-colors
+        duration-300
+        dark:bg-[#050816]
+        lg:py-28
+      `}
     >
       {/* Background Glow */}
-      <div className="absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-500/20 dark:bg-blue-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-500/20 blur-[120px] dark:bg-blue-500/10" />
 
       <div className="relative mx-auto max-w-5xl px-6">
-        
         {/* Header Section */}
-        <div className="mb-10 lg:mb-16 text-center">
+        <div className="mb-10 text-center lg:mb-16">
           <span
             className="
               inline-block
@@ -61,26 +75,26 @@ export default function FAQ() {
               border
               border-blue-500/30
               bg-blue-100
-              dark:bg-blue-500/10
               px-4
               py-2
               text-xs
-              sm:text-sm
               font-medium
+              tracking-wider
               text-blue-700
-              dark:text-blue-400
               transition-colors
+              dark:bg-blue-500/10
+              dark:text-blue-400
+              sm:text-sm
             "
           >
             Frequently Asked Questions
           </span>
 
-          {/* Judul dengan dukungan kontras warna di Light/Dark Mode */}
-          <h2 className="mt-6 text-3xl font-black text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mt-6 text-3xl font-black tracking-wide text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
             Got Questions?
           </h2>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed lg:leading-8 text-slate-600 dark:text-slate-400">
+          <p className="mx-auto mt-4 max-w-2xl text-xs leading-relaxed tracking-normal text-slate-600 dark:text-slate-400 sm:text-sm lg:text-base lg:leading-8">
             Find answers to the most frequently asked questions
             about ESDS Swap and AI Agency.
           </p>
@@ -90,64 +104,62 @@ export default function FAQ() {
         <div
           className="
             rounded-2xl
-            lg:rounded-3xl
             border
             border-slate-200
-            dark:border-white/10
             bg-white
-            dark:bg-slate-900/70
             p-1
-            sm:p-3
-            backdrop-blur-xl
             shadow-sm
-            dark:shadow-none
+            backdrop-blur-xl
             transition-colors
+            dark:border-white/10
+            dark:bg-slate-900/70
+            dark:shadow-none
+            sm:p-3
+            lg:rounded-3xl
           "
         >
-          <Accordion
-            type="single"
-            collapsible
-            className="w-full"
-          >
+          <Accordion type="single" collapsible className="w-full">
             {FAQS.map((faq, index) => (
               <AccordionItem
                 key={index}
                 value={`item-${index}`}
-                className="border-slate-200 dark:border-white/10 last:border-0"
+                className="border-slate-200 last:border-0 dark:border-white/10"
               >
-                <AccordionTrigger 
+                <AccordionTrigger
                   className="
-                    px-4 
-                    py-4 
-                    sm:px-6 
-                    sm:py-5 
-                    text-left 
-                    text-sm 
-                    sm:text-base 
-                    lg:text-lg 
-                    font-semibold 
-                    text-slate-900 
-                    dark:text-white 
-                    hover:no-underline
+                    px-4
+                    py-4
+                    text-left
+                    text-xs
+                    font-semibold
+                    tracking-wide
+                    text-slate-900
                     transition-colors
+                    hover:no-underline
+                    dark:text-white
+                    sm:px-6
+                    sm:py-5
+                    sm:text-sm
+                    lg:text-base
                   "
                 >
                   {faq.question}
                 </AccordionTrigger>
 
-                <AccordionContent 
+                <AccordionContent
                   className="
-                    px-4 
-                    pb-4 
-                    sm:px-6 
-                    sm:pb-6 
-                    text-xs 
-                    sm:text-sm 
-                    lg:text-base 
-                    leading-relaxed 
-                    lg:leading-8 
-                    text-slate-600 
+                    px-4
+                    pb-4
+                    text-xs
+                    leading-relaxed
+                    tracking-normal
+                    text-slate-600
                     dark:text-slate-400
+                    sm:px-6
+                    sm:pb-6
+                    sm:text-sm
+                    lg:text-base
+                    lg:leading-8
                   "
                 >
                   {faq.answer}
@@ -156,7 +168,6 @@ export default function FAQ() {
             ))}
           </Accordion>
         </div>
-
       </div>
     </section>
   );

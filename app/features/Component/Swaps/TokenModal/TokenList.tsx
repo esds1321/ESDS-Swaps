@@ -1,10 +1,15 @@
 "use client";
 
 import { useRef, useMemo } from "react";
+import { Orbitron } from "next/font/google";
 import { useVirtualizer } from "@tanstack/react-virtual";
 
 import TokenItem from "./TokenItem";
 import type { TokenInfo } from "@/app/types/token";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenListProps {
   loading: boolean;
@@ -57,7 +62,7 @@ export default function TokenList({
   // State: Loading
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+      <div className={`${orbitron.className} flex h-full items-center justify-center text-sm text-slate-500 dark:text-slate-400`}>
         Loading tokens...
       </div>
     );
@@ -66,7 +71,7 @@ export default function TokenList({
   // State: Empty / Not Found
   if (sortedTokens.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center text-center">
+      <div className={`${orbitron.className} flex h-full flex-col items-center justify-center text-center`}>
         <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
           No tokens found
         </p>
@@ -81,11 +86,12 @@ export default function TokenList({
   return (
     <div
       ref={parentRef}
-      className="
+      className={`
+        ${orbitron.className}
         h-full overflow-y-auto
         scrollbar-thin scrollbar-track-transparent 
         scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700
-      "
+      `}
     >
       <div
         style={{

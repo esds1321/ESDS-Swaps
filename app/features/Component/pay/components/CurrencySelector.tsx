@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { currencyLogos } from "@/app/utills/CurrencyLogo";
 import { Button } from "@/app/features/Component/Swaps/ui/button";
@@ -13,6 +14,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/app/features/Component/Swaps/ui/dialog";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 interface Currency {
   code: string;
@@ -83,7 +89,7 @@ const CurrencyLogo = ({ logo, name, className = "" }: { logo: string; name: stri
   }
 
   // Render emoji jika tidak berupa gambar
-  return <span className={`shrink-0 flex items-center justify-center ${className}`}>{logo}</span>;
+  return <span className={`flex shrink-0 items-center justify-center ${className}`}>{logo}</span>;
 };
 
 interface Props {
@@ -106,8 +112,8 @@ export default function CurrencySelector({ value, onChange }: Props) {
   }, [search]);
 
   return (
-    <div className="flex w-full flex-col space-y-1.5 min-w-0">
-      <label className="text-xs sm:text-sm font-medium text-muted-foreground">
+    <div className={`${orbitron.className} flex w-full min-w-0 flex-col space-y-1.5`}>
+      <label className="text-[11px] font-semibold tracking-wider text-muted-foreground sm:text-xs">
         Fiat Currency
       </label>
 
@@ -116,20 +122,20 @@ export default function CurrencySelector({ value, onChange }: Props) {
           render={
             <Button
               variant="outline"
-              className="flex h-[52px] w-full min-w-0 items-center justify-between gap-1 border-gray-200 px-3 py-2 shadow-sm dark:border-zinc-800"
+              className={`${orbitron.className} flex h-[52px] w-full min-w-0 items-center justify-between gap-1 border-gray-200 px-3 py-2 shadow-sm dark:border-zinc-800`}
             >
               <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                <CurrencyLogo 
-                  logo={current.logo} 
-                  name={current.name} 
-                  className="h-6 w-6 sm:h-7 sm:w-7 text-xl sm:text-2xl"
+                <CurrencyLogo
+                  logo={current.logo}
+                  name={current.name}
+                  className="h-6 w-6 text-xl sm:h-7 sm:w-7 sm:text-2xl"
                 />
 
                 <div className="flex min-w-0 flex-col items-start overflow-hidden text-left">
-                  <span className="w-full truncate font-medium text-sm leading-tight text-foreground">
+                  <span className="w-full truncate text-xs font-bold leading-tight tracking-wide text-foreground sm:text-sm">
                     {current.code}
                   </span>
-                  <span className="w-full truncate text-[10px] leading-tight text-muted-foreground sm:text-xs">
+                  <span className="w-full truncate text-[10px] font-medium leading-tight tracking-normal text-muted-foreground">
                     {current.name}
                   </span>
                 </div>
@@ -140,9 +146,11 @@ export default function CurrencySelector({ value, onChange }: Props) {
           }
         />
 
-        <DialogContent className="w-[95vw] max-w-md rounded-2xl p-4 sm:p-6">
+        <DialogContent className={`${orbitron.className} w-[95vw] max-w-md rounded-2xl p-4 sm:p-6`}>
           <DialogHeader>
-            <DialogTitle>Select Currency</DialogTitle>
+            <DialogTitle className="text-sm font-bold tracking-wide sm:text-base">
+              Select Currency
+            </DialogTitle>
           </DialogHeader>
 
           <div className="relative mt-2">
@@ -151,7 +159,7 @@ export default function CurrencySelector({ value, onChange }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search currency..."
-              className="pl-9 bg-muted/50"
+              className={`${orbitron.className} bg-muted/50 pl-9 text-xs tracking-wide`}
             />
           </div>
 
@@ -159,6 +167,7 @@ export default function CurrencySelector({ value, onChange }: Props) {
             {filtered.map((currency) => (
               <button
                 key={currency.code}
+                type="button"
                 onClick={() => {
                   onChange(currency.code);
                   setOpen(false);
@@ -167,18 +176,18 @@ export default function CurrencySelector({ value, onChange }: Props) {
                   currency.code === value ? "bg-accent/50" : ""
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <CurrencyLogo 
-                    logo={currency.logo} 
-                    name={currency.name} 
+                <div className="flex min-w-0 items-center gap-3">
+                  <CurrencyLogo
+                    logo={currency.logo}
+                    name={currency.name}
                     className="h-8 w-8 text-2xl"
                   />
-                  
-                  <div>
-                    <p className="font-medium text-foreground">
+
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold tracking-wide text-foreground sm:text-sm">
                       {currency.code}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="truncate text-[11px] font-medium tracking-normal text-muted-foreground">
                       {currency.name}
                     </p>
                   </div>
@@ -191,7 +200,7 @@ export default function CurrencySelector({ value, onChange }: Props) {
             ))}
 
             {filtered.length === 0 && (
-              <div className="py-8 text-center text-sm text-muted-foreground">
+              <div className="py-8 text-center text-xs font-medium tracking-wide text-muted-foreground">
                 No currency found.
               </div>
             )}

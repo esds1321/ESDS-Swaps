@@ -1,7 +1,12 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { X } from "lucide-react";
 import History from "../History";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   open: boolean;
@@ -17,7 +22,8 @@ export default function HistoryModal({
   return (
     <div
       onClick={onClose}
-      className="
+      className={`
+        ${orbitron.className}
         fixed
         inset-0
         z-50
@@ -28,7 +34,7 @@ export default function HistoryModal({
         backdrop-blur-sm
         p-4
         transition-colors duration-300
-      "
+      `}
     >
       <div
         onClick={(e) => e.stopPropagation()}

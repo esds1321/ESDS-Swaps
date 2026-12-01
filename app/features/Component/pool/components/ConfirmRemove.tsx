@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   CircleMinus,
   ArrowRight,
@@ -8,6 +9,10 @@ import {
 
 import { usePoolStore } from "../stores/pool-store";
 import { useLiquidityStore } from "../stores/liquidity-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function ConfirmRemove() {
   const { selectedPool } = usePoolStore();
@@ -30,7 +35,7 @@ export default function ConfirmRemove() {
 
   return (
     <div
-      className="
+      className={`${orbitron.className}
         rounded-3xl
         border
         border-slate-200
@@ -41,7 +46,7 @@ export default function ConfirmRemove() {
         duration-300
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
-      "
+      `}
     >
       {/* Header */}
 

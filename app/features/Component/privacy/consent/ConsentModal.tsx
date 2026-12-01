@@ -1,6 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import ConsentWizard from "../ConsentWizard";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   open: boolean;
@@ -15,7 +20,8 @@ export default function ConsentModal({
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         fixed
         inset-0
         z-[99999]
@@ -28,7 +34,7 @@ export default function ConsentModal({
         transition-colors
         duration-300
         dark:bg-[#050811]/80
-      "
+      `}
     >
       <div
         className="

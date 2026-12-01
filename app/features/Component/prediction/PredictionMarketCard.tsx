@@ -1,6 +1,6 @@
-
 "use client";
 
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowDownRight,
@@ -9,6 +9,10 @@ import {
   Clock3,
   TrendingUp,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export type PredictionMarket = {
   id: string;
@@ -57,7 +61,7 @@ export default function PredictionMarketCard({
   };
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-xl hover:shadow-blue-500/5 dark:border-slate-800 dark:bg-[#0c1220]">
+    <article className={`${orbitron.className} group relative overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-blue-500/40 hover:shadow-xl hover:shadow-blue-500/5 dark:border-slate-800 dark:bg-[#0c1220]`}>
       {/* Market information */}
       <div className="p-5">
         {/* Header */}

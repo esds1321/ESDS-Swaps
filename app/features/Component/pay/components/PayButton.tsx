@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   ArrowRight,
   CheckCircle2,
@@ -14,6 +15,10 @@ import { Button } from "@/app/features/Component/Swaps/ui/button";
 import type {
   PaymentStatus,
 } from "../types/payment";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface PayButtonProps {
   status?: PaymentStatus;
@@ -64,7 +69,7 @@ export default function PayButton({
   }
 
   return (
-    <div className="space-y-4">
+    <div className={`${orbitron.className} space-y-4`}>
       <Button
         onClick={onClick}
         disabled={

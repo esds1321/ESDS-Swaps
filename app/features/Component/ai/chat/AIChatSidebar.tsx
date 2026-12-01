@@ -4,6 +4,7 @@ import {
   useMemo,
   useCallback,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Plus,
@@ -22,6 +23,11 @@ import type {
   AgentType,
   ChatSession,
 } from "../types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 /* -------------------------------------------------------------------------- */
 
@@ -143,7 +149,8 @@ export default function AIChatSidebar({
 
   return (
     <aside
-      className="
+      className={`
+        ${orbitron.className}
         flex
         h-full
         flex-col
@@ -154,7 +161,7 @@ export default function AIChatSidebar({
         duration-300
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
-      "
+      `}
     >
       {/* Header */}
 
@@ -171,7 +178,9 @@ export default function AIChatSidebar({
             rounded-xl
             bg-blue-600
             py-3
+            text-xs
             font-semibold
+            tracking-wider
             text-white
             shadow-lg
             shadow-blue-500/20
@@ -181,7 +190,7 @@ export default function AIChatSidebar({
             dark:hover:bg-blue-400
           "
         >
-          <Plus size={18} />
+          <Plus size={18} className="shrink-0" />
 
           New Chat
         </button>
@@ -190,7 +199,7 @@ export default function AIChatSidebar({
       {/* History */}
 
       <div className="flex-1 overflow-y-auto px-5">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <h2 className="mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
           Chats
         </h2>
 
@@ -245,10 +254,10 @@ export default function AIChatSidebar({
         {/* Agents */}
 
         <div className="mt-8">
-          <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h2 className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
             <Sparkles
               size={13}
-              className="text-blue-600 dark:text-blue-400"
+              className="shrink-0 text-blue-600 dark:text-blue-400"
             />
 
             AI Agents
@@ -280,7 +289,9 @@ export default function AIChatSidebar({
                       rounded-xl
                       px-3
                       py-3
-                      text-sm
+                      text-xs
+                      font-medium
+                      tracking-wide
                       text-slate-700
                       transition-colors
                       hover:bg-blue-50
@@ -292,7 +303,7 @@ export default function AIChatSidebar({
                   >
                     <Icon
                       size={18}
-                      className="text-slate-500 transition-colors group-hover:text-blue-600 dark:text-slate-400 dark:group-hover:text-blue-400"
+                      className="shrink-0 text-slate-500 transition-colors group-hover:text-blue-600 dark:text-slate-400 dark:group-hover:text-blue-400"
                     />
 
                     {agent.title}
@@ -325,11 +336,11 @@ export default function AIChatSidebar({
             dark:bg-[#131823]
           "
         >
-          <h3 className="font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-xs font-bold tracking-wide text-slate-900 dark:text-white">
             ESDS AI Beta
           </h3>
 
-          <p className="mt-4 text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="mt-3 text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
             Version 0.1.0
           </p>
         </div>

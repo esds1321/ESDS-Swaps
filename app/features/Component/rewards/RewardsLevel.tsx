@@ -1,6 +1,6 @@
-
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   Trophy,
   Zap,
@@ -11,6 +11,10 @@ import {
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface RewardsLevelProps {
   summary: {
@@ -33,19 +37,18 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
   );
 
   return (
-    <section className="relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors dark:border-slate-800/60 dark:bg-[#0b0e14] dark:text-white">
+    <section className={`${orbitron.className} relative w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors dark:border-slate-800/60 dark:bg-[#0b0e14] dark:text-white`}>
       {/* BACKGROUND EFFECTS */}
-      <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-primary/10 blur-[100px]" />
-
-      <div className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-blue-500/5 blur-[100px]" />
+      <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-blue-500/10 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-sky-500/10 blur-[100px]" />
 
       <div className="relative p-4 sm:p-6 lg:p-7">
         {/* HEADER */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-                <Trophy className="h-5 w-5 text-primary" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10">
+                <Trophy className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               </div>
 
               <div>
@@ -53,28 +56,28 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
                   Level Progress
                 </h2>
 
-                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   ESDS Rewards Journey
                 </p>
               </div>
             </div>
 
-            <p className="mt-3 max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            <p className="mt-3 max-w-xl text-xs leading-relaxed text-slate-500 dark:text-slate-400 sm:text-sm">
               Keep participating in the ESDS ecosystem to earn XP,
               increase your level, and unlock achievements.
             </p>
           </div>
 
           {/* CURRENT LEVEL */}
-          <div className="flex items-center gap-3 self-start rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 sm:self-auto">
-            <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-              <Star className="h-6 w-6 fill-primary/20 text-primary" />
+          <div className="flex items-center gap-3 self-start rounded-2xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 sm:self-auto">
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10">
+              <Star className="h-6 w-6 fill-blue-500/20 text-blue-600 dark:text-blue-400" />
 
               <Sparkles className="absolute -right-1 -top-1 h-4 w-4 text-yellow-500" />
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Current Level
               </p>
 
@@ -86,8 +89,8 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
         </div>
 
         {/* MAIN XP CARD */}
-        <div className="relative mt-7 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/[0.08] via-transparent to-blue-500/[0.06] p-5 sm:p-6">
-          <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative mt-7 overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-500/[0.08] via-transparent to-sky-500/[0.06] p-5 sm:p-6">
+          <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-blue-500/10 blur-3xl" />
 
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -96,7 +99,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
                   <Zap className="h-4 w-4 text-yellow-500" />
                 </div>
 
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Total Experience Points
                 </span>
               </div>
@@ -106,12 +109,12 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
                   {formatXP(currentXP)}
                 </h3>
 
-                <span className="text-sm font-bold text-primary">
+                <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
                   XP
                 </span>
               </div>
 
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 Your accumulated experience in ESDS Swap.
               </p>
             </div>
@@ -122,7 +125,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
               </div>
 
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Your Status
                 </p>
 
@@ -131,7 +134,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
                 </p>
               </div>
 
-              <ArrowUpRight className="h-4 w-4 text-primary" />
+              <ArrowUpRight className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
           </div>
         </div>
@@ -144,7 +147,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
                 Level Progress
               </h3>
 
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Track your journey toward the next level.
               </p>
             </div>
@@ -155,7 +158,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
             </span>
           </div>
 
-          {/* Progress bar unavailable until level rules exist */}
+          {/* Progress bar */}
           <div
             className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-[#131823]"
             role="progressbar"
@@ -164,10 +167,10 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
             aria-valuemax={100}
             aria-label="Level progress unavailable because XP thresholds are not configured"
           >
-            <div className="h-full w-0 rounded-full bg-gradient-to-r from-primary via-primary/80 to-blue-500" />
+            <div className="h-full w-0 rounded-full bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400" />
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{formatXP(currentXP)} XP earned</span>
 
             <span>Next level requirement unavailable</span>
@@ -183,16 +186,16 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
                 <Zap className="h-4 w-4 text-yellow-500" />
               </div>
 
-              <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+              <ShieldCheck className="h-4 w-4 text-slate-400" />
             </div>
 
-            <p className="mt-4 text-xs font-medium text-muted-foreground">
+            <p className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
               Total XP
             </p>
 
             <p className="mt-1 text-xl font-extrabold">
               {formatXP(currentXP)}
-              <span className="ml-1 text-xs font-semibold text-muted-foreground">
+              <span className="ml-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 XP
               </span>
             </p>
@@ -201,14 +204,14 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
           {/* CURRENT LEVEL */}
           <div className="group rounded-xl border border-slate-200 bg-slate-50 p-4 transition-colors hover:bg-slate-100 dark:border-slate-800/60 dark:bg-[#131823] dark:hover:bg-[#1a2130]">
             <div className="flex items-center justify-between">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
-                <Trophy className="h-4 w-4 text-primary" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10">
+                <Trophy className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               </div>
 
-              <Star className="h-4 w-4 text-primary" />
+              <Star className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
 
-            <p className="mt-4 text-xs font-medium text-muted-foreground">
+            <p className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
               Current Level
             </p>
 
@@ -218,16 +221,16 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
           </div>
 
           {/* NEXT MILESTONE */}
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 transition-colors hover:bg-primary/10">
+          <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 transition-colors hover:bg-blue-500/10">
             <div className="flex items-center justify-between">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/10">
                 <Sparkles className="h-4 w-4 text-purple-500" />
               </div>
 
-              <ArrowUpRight className="h-4 w-4 text-primary" />
+              <ArrowUpRight className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             </div>
 
-            <p className="mt-4 text-xs font-medium text-muted-foreground">
+            <p className="mt-4 text-xs font-medium text-slate-500 dark:text-slate-400">
               Next Milestone
             </p>
 
@@ -235,7 +238,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
               Level {currentLevel + 1}
             </p>
 
-            <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
               XP requirement has not been configured.
             </p>
           </div>
@@ -244,7 +247,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
         {/* FOOTER */}
         <div className="mt-6 flex items-start gap-3 rounded-xl border border-blue-500/10 bg-blue-500/[0.04] p-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10">
-            <Sparkles className="h-4 w-4 text-blue-500" />
+            <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
           </div>
 
           <div>
@@ -252,7 +255,7 @@ export function RewardsLevel({ summary }: RewardsLevelProps) {
               Keep Building Your Rewards Journey
             </p>
 
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               Participate in eligible ESDS Swap activities to
               accumulate XP and progress through the rewards program.
             </p>

@@ -1,11 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   CheckCircle2,
   Clock3,
   Rocket,
   TrendingUp,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function RoadmapProgress() {
   const progress = 42;
@@ -35,7 +40,7 @@ export default function RoadmapProgress() {
   ];
 
   return (
-    <section className="space-y-12">
+    <section className={`${orbitron.className} space-y-12`}>
       {/* Header */}
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600 transition-colors dark:text-blue-400">

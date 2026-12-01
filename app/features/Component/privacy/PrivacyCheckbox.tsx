@@ -1,6 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { Check } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   checked: boolean;
@@ -13,7 +18,8 @@ export default function PrivacyCheckbox({
 }: Props) {
   return (
     <label
-      className="
+      className={`
+        ${orbitron.className}
         group
         flex
         cursor-pointer
@@ -34,7 +40,7 @@ export default function PrivacyCheckbox({
         dark:bg-[#131823]
         dark:hover:border-blue-500/40
         dark:hover:bg-blue-500/15
-      "
+      `}
     >
       <div className="relative flex items-center justify-center">
         <input

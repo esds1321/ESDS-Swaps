@@ -1,5 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 interface TokenTabsProps {
   value: string;
   onChange: (value: string) => void;
@@ -18,7 +24,8 @@ export default function TokenTabs({
 }: TokenTabsProps) {
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         flex
         w-full
         items-center
@@ -30,7 +37,7 @@ export default function TokenTabs({
         pb-1
 
         scrollbar-none
-      "
+      `}
     >
       {tabs.map((tab) => {
         const active = value === tab.value;

@@ -1,6 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { useSwapStore } from "@/app/store/swap-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function PriceImpactWarning() {
   const { quote } = useSwapStore();
@@ -25,6 +30,7 @@ export default function PriceImpactWarning() {
   return (
     <div
       className={`
+        ${orbitron.className}
         mt-4
         rounded-xl
         border

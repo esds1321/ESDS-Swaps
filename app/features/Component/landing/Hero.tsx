@@ -1,11 +1,27 @@
 "use client";
 
 import Link from "next/link";
+import { Orbitron } from "next/font/google";
 import { Button } from "@/app/features/Component/Swaps/ui/button";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "900"],
+});
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-slate-50 transition-colors duration-300 dark:bg-[#0b0e14]">
+    <section
+      className={`
+        ${orbitron.className}
+        relative
+        overflow-hidden
+        bg-slate-50
+        transition-colors
+        duration-300
+        dark:bg-[#0b0e14]
+      `}
+    >
       {/* Background Glow */}
       <div className="pointer-events-none absolute left-1/2 top-10 h-96 w-96 -translate-x-1/2 rounded-full bg-blue-400/25 blur-[140px] dark:bg-blue-600/20" />
       <div className="pointer-events-none absolute right-0 top-20 h-80 w-80 rounded-full bg-blue-300/25 blur-[140px] dark:bg-blue-500/15" />
@@ -60,7 +76,7 @@ export default function Hero() {
                 />
 
                 <img
-                  src="/logo/NewESDS.png"
+                  src="/logo/EsdsFavicon.png"
                   alt="ESDS"
                   style={{ maxWidth: "none" }}
                   className="
@@ -90,7 +106,7 @@ export default function Hero() {
             </div>
 
             {/* Ukuran teks disesuaikan, ditambahkan mt-4 untuk jarak yang rapi dari logo */}
-            <h1 className="mt-4 text-4xl font-black leading-tight text-slate-900 dark:text-white sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="mt-4 text-4xl font-black leading-tight tracking-wide text-slate-900 dark:text-white sm:text-5xl md:text-6xl lg:text-7xl">
               Stock & Crypto
               <br />
               <span className="bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent dark:from-blue-400 dark:to-blue-300">
@@ -100,7 +116,7 @@ export default function Hero() {
               Made Simple
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg sm:leading-8">
+            <p className="mt-6 max-w-xl text-sm leading-relaxed tracking-normal text-slate-600 dark:text-slate-400 sm:text-base sm:leading-8">
               ESDS Swap enables you to swap both stock and crypto assets across
               blockchains quickly and securely, with low fees and optimal
               liquidity.
@@ -110,9 +126,33 @@ export default function Hero() {
             <div className="mt-10 flex flex-col flex-wrap gap-4 sm:flex-row">
               <Link href="/swap" className="w-full sm:w-auto">
                 <Button
-                  variant="outline"
                   size="lg"
-                  className="h-12 w-full border-slate-300 bg-transparent px-8 text-slate-900 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-slate-800/60 dark:text-white dark:hover:border-blue-500 dark:hover:bg-blue-500 dark:hover:text-white sm:w-auto"
+                  className="
+                    h-12
+                    w-full
+                    border-0
+                    bg-gradient-to-r
+                    from-blue-600
+                    to-blue-500
+                    px-8
+                    font-semibold
+                    tracking-wider
+                    text-white
+                    shadow-lg
+                    shadow-blue-500/20
+                    transition-all
+                    duration-300
+                    hover:scale-[1.02]
+                    hover:from-blue-500
+                    hover:to-blue-400
+                    hover:text-white
+                    hover:shadow-blue-500/35
+                    active:scale-[0.98]
+                    dark:from-blue-500
+                    dark:to-blue-400
+                    dark:text-white
+                    sm:w-auto
+                  "
                 >
                   Launch App
                 </Button>
@@ -122,7 +162,7 @@ export default function Hero() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="h-12 w-full border-slate-300 bg-transparent px-8 text-slate-900 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-slate-800/60 dark:text-white dark:hover:border-blue-500 dark:hover:bg-blue-500 dark:hover:text-white sm:w-auto"
+                  className="h-12 w-full border-slate-300 bg-transparent px-8 font-semibold tracking-wider text-slate-900 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white dark:border-slate-800/60 dark:text-white dark:hover:border-blue-500 dark:hover:bg-blue-500 dark:hover:text-white sm:w-auto"
                 >
                   Learn More
                 </Button>
@@ -173,10 +213,10 @@ function StatCard({ title, value }: StatCardProps) {
         sm:p-8
       "
     >
-      <p className="text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+      <p className="text-xs tracking-wide text-slate-500 dark:text-slate-400 sm:text-sm">
         {title}
       </p>
-      <h2 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white sm:mt-4 sm:text-3xl">
+      <h2 className="mt-2 text-xl font-bold tracking-wide text-slate-900 dark:text-white sm:mt-4 sm:text-2xl lg:text-3xl">
         {value}
       </h2>
     </div>

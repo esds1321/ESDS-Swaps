@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import { Orbitron } from "next/font/google";
 import {
   Plus,
   X,
@@ -19,6 +20,10 @@ import SupplyButton from "./SupplyButton";
 import TransactionStatusModal from "./TransactionStatusModal";
 import Image from "next/image";
 import { getChain } from "../utils/chain";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   open: boolean;
@@ -135,7 +140,7 @@ export default function AddLiquidityModal({
           role="dialog"
           aria-modal="true"
           onClick={closeModal}
-          className="
+          className={`${orbitron.className}
             fixed
             inset-0
             z-[9999]
@@ -145,7 +150,7 @@ export default function AddLiquidityModal({
             bg-black/60
             p-4
             backdrop-blur-sm
-          "
+          `}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -218,7 +223,7 @@ export default function AddLiquidityModal({
         role="dialog"
         aria-modal="true"
         onClick={closeModal}
-        className="
+        className={`${orbitron.className}
           fixed
           inset-0
           z-[9999]
@@ -228,7 +233,7 @@ export default function AddLiquidityModal({
           bg-black/60
           p-4
           backdrop-blur-sm
-        "
+        `}
       >
         <div
           onClick={(e) => e.stopPropagation()}

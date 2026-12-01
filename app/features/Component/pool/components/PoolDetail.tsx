@@ -1,7 +1,12 @@
 "use client";
 
 import { useMemo } from "react";
+import { Orbitron } from "next/font/google";
 import { usePoolStore } from "../stores/pool-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 /* ==========================================================
    HELPERS
@@ -67,7 +72,7 @@ export default function PoolDetail({
 
   if (!selectedPool || !stats) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:shadow-none sm:p-10">
+      <div className={`${orbitron.className} rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:shadow-none sm:p-10`}>
         <h3 className="text-lg font-semibold text-slate-900 dark:text-white sm:text-xl">
           Select a Liquidity Pool
         </h3>
@@ -80,7 +85,7 @@ export default function PoolDetail({
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:shadow-none sm:p-8">
+    <div className={`${orbitron.className} rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14] dark:shadow-none sm:p-8`}>
       {/* HEADER */}
       <div className="flex items-center justify-between gap-4">
         <div>

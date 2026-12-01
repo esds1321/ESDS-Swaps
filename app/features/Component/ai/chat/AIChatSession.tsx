@@ -5,12 +5,18 @@ import {
   useRef,
   useState,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import AIChatMenu from "./AIChatMenu";
 
 import type {
   ChatSession,
 } from "../types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 interface AIChatSessionProps {
   session: ChatSession;
@@ -95,7 +101,7 @@ export default function AIChatSession({
   }
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={`${orbitron.className} relative`}>
       <div
         role="button"
         tabIndex={0}
@@ -132,7 +138,7 @@ export default function AIChatSession({
           }
         `}
       >
-        <div className="flex-1 overflow-hidden">
+        <div className="min-w-0 flex-1 overflow-hidden">
           {editing ? (
             <input
               ref={inputRef}
@@ -148,7 +154,8 @@ export default function AIChatSession({
                   cancelRename();
                 }
               }}
-              className="
+              className={`
+                ${orbitron.className}
                 w-full
                 rounded-lg
                 border
@@ -156,7 +163,9 @@ export default function AIChatSession({
                 bg-slate-50
                 px-2
                 py-1
-                text-sm
+                text-xs
+                font-semibold
+                tracking-wide
                 text-slate-900
                 outline-none
                 focus:border-blue-500
@@ -166,13 +175,13 @@ export default function AIChatSession({
                 dark:bg-[#131823]
                 dark:text-white
                 dark:focus:border-blue-400
-              "
+              `}
             />
           ) : (
             <>
               <div className="flex items-center gap-2">
                 <p
-                  className={`truncate text-sm font-semibold ${
+                  className={`truncate text-xs font-bold tracking-wide ${
                     active
                       ? "text-blue-600 dark:text-blue-400"
                       : "text-slate-900 dark:text-white"
@@ -182,13 +191,13 @@ export default function AIChatSession({
                 </p>
 
                 {session.pinned && (
-                  <span className="text-xs text-blue-600 dark:text-blue-400">
+                  <span className="shrink-0 text-xs text-blue-600 dark:text-blue-400">
                     📌
                   </span>
                 )}
               </div>
 
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
                 {session.messages.length} messages
               </p>
             </>
@@ -206,6 +215,7 @@ export default function AIChatSession({
               flex
               h-8
               w-8
+              shrink-0
               items-center
               justify-center
               rounded-lg

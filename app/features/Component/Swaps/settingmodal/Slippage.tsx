@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 import { useSwapStore } from "@/app/store/swap-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 const OPTIONS = [0.1, 0.5, 1, 3];
 
@@ -25,7 +30,7 @@ export default function Slippage() {
   }
 
   return (
-    <div className="mt-4 rounded-2xl bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700/50 transition-colors">
+    <div className={`${orbitron.className} mt-4 rounded-2xl bg-white dark:bg-slate-800 p-4 border border-slate-200 dark:border-slate-700/50 transition-colors`}>
       <div className="mb-3 flex items-center justify-between">
         <span className="text-sm text-slate-500 dark:text-slate-400 transition-colors">
           Slippage tolerance

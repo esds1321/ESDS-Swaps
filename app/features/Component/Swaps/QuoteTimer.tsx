@@ -4,10 +4,15 @@ import {
   useEffect,
   useState,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   useSwapStore,
 } from "@/app/store/swap-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 const QUOTE_TIMEOUT = 15;
 
@@ -77,12 +82,13 @@ export default function QuoteTimer() {
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         mt-2
         flex
         justify-end
         text-xs
-      "
+      `}
     >
       {isQuoteExpired() ? (
         <span

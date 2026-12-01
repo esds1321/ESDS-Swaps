@@ -1,10 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import { Orbitron } from "next/font/google";
 import { Check } from "lucide-react";
 
 import type { ChainInfo } from "@/app/types/chain";
 import { getChainLogo } from "@/app/configs/chains";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface ChainItemProps {
   chain: ChainInfo;
@@ -23,6 +28,7 @@ export default function ChainItem({
       onClick={() => onClick(chain)}
       aria-pressed={selected}
       className={[
+        orbitron.className,
         "group flex w-full shrink-0 items-center justify-between rounded-2xl border px-4 py-3", // <--- TAMBAHKAN shrink-0 DI SINI
         "transition-all duration-200",
         selected

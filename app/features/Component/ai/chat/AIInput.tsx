@@ -1,8 +1,14 @@
 "use client";
 
 import { KeyboardEvent, useEffect, useRef } from "react";
+import { Orbitron } from "next/font/google";
 import { AlertCircle, Bot, Loader2, SendHorizontal } from "lucide-react";
 import type { AgentType } from "../types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 interface AIInputProps {
   value: string;
@@ -56,12 +62,12 @@ export default function AIInput({
   }
 
   return (
-    <div className="space-y-3">
+    <div className={`${orbitron.className} space-y-3`}>
       {/* Badge Agent */}
       {currentAgent && (
         <div className="flex items-center gap-2">
-          <Bot size={14} className="text-blue-600 dark:text-blue-400" />
-          <span className="rounded-full border border-blue-600/20 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600 dark:border-blue-400/20 dark:bg-blue-500/15 dark:text-blue-400">
+          <Bot size={14} className="shrink-0 text-blue-600 dark:text-blue-400" />
+          <span className="rounded-full border border-blue-600/20 bg-blue-50 px-3 py-1 text-[11px] font-semibold tracking-wider text-blue-600 dark:border-blue-400/20 dark:bg-blue-500/15 dark:text-blue-400">
             {currentAgent}
           </span>
         </div>
@@ -69,8 +75,8 @@ export default function AIInput({
 
       {/* Warning Message Saat Disabled */}
       {disabled && disabledMessage && (
-        <div className="flex items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:border-yellow-500/20 dark:bg-yellow-500/10 dark:text-yellow-300">
-          <AlertCircle size={16} />
+        <div className="flex items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-medium tracking-wide text-amber-800 dark:border-yellow-500/20 dark:bg-yellow-500/10 dark:text-yellow-300">
+          <AlertCircle size={16} className="shrink-0" />
           <span>{disabledMessage}</span>
         </div>
       )}
@@ -95,7 +101,29 @@ export default function AIInput({
           }
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          className="max-h-[220px] min-h-[28px] flex-1 resize-none overflow-y-auto bg-transparent text-sm leading-6 text-slate-900 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed disabled:opacity-70 dark:text-white dark:placeholder:text-slate-500"
+          className={`
+            ${orbitron.className}
+            max-h-[220px]
+            min-h-[28px]
+            flex-1
+            resize-none
+            overflow-y-auto
+            bg-transparent
+            text-xs
+            font-medium
+            leading-6
+            tracking-normal
+            text-slate-900
+            outline-none
+            placeholder:text-[11px]
+            placeholder:tracking-wide
+            placeholder:text-slate-400
+            disabled:cursor-not-allowed
+            disabled:opacity-70
+            dark:text-white
+            dark:placeholder:text-slate-500
+            sm:text-sm
+          `}
         />
 
         {/* Tombol Send Disamakan Dengan Warna Tombol "New Chat" */}
@@ -114,7 +142,7 @@ export default function AIInput({
       </div>
 
       {/* Info Footer */}
-      <div className="flex items-center justify-between px-2 text-xs text-slate-500 dark:text-slate-400">
+      <div className="flex items-center justify-between px-2 text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400 sm:text-xs">
         <span>Enter to send • Shift + Enter for new line</span>
         {value.length > 0 && <span>{value.length} characters</span>}
       </div>

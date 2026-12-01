@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import AIChatSidebar from "./AIChatSidebar";
 import AIChatWindow from "./AIChatWindow";
@@ -18,6 +19,11 @@ import { AI_PROMPTS } from "../agents/prompts";
 import type { ChatSession } from "@/app/features/Component/ai/types";
 
 import AIQuickPanel from "../dashboard/AIQuickPanel";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 export default function AIChat() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -149,7 +155,8 @@ export default function AIChat() {
 
   return (
     <section
-      className="
+      className={`
+        ${orbitron.className}
         relative
         flex
         h-full
@@ -165,7 +172,7 @@ export default function AIChat() {
         dark:md:border-slate-800/60
         md:shadow-xl
         dark:md:shadow-none
-      "
+      `}
     >
       {sidebarOpen && (
         <div

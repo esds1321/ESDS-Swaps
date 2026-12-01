@@ -1,6 +1,6 @@
-
 "use client";
 
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -15,6 +15,10 @@ import {
 
 import PredictionChart from "@/app/features/Component/prediction/PredictionChart";
 import PredictionOrderPanel from "@/app/features/Component/prediction/PredictionOrderPanel";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type MarketStatus = "Active" | "Upcoming" | "Resolved";
 
@@ -209,7 +213,7 @@ export default function PredictionMarketDetail({
 
   if (!market) {
     return (
-      <section className="mx-auto max-w-xl py-20 text-center">
+      <section className={`${orbitron.className} mx-auto max-w-xl py-20 text-center`}>
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-200 dark:bg-slate-800">
           <Info size={26} />
         </div>
@@ -236,7 +240,7 @@ export default function PredictionMarketDetail({
   const noProbability = 100 - market.yesProbability;
 
   return (
-    <section className="space-y-6">
+    <section className={`${orbitron.className} space-y-6`}>
       {/* BREADCRUMB */}
       <Link
         href="/prediction"

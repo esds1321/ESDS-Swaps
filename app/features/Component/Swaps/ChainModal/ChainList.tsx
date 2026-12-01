@@ -1,9 +1,14 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import PopularNetworks from "./PopularNetworks";
 import AllNetworks from "./AllNetworks";
 
 import type { ChainInfo } from "@/app/types/chain";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface ChainListProps {
   popularChains: ChainInfo[];
@@ -20,12 +25,13 @@ export default function ChainList({
 }: ChainListProps) {
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         flex
         flex-col
         w-full
         gap-6
-      "
+      `}
     >
       {popularChains.length > 0 && (
         <PopularNetworks

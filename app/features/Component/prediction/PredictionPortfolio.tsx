@@ -1,6 +1,6 @@
-
 "use client";
 
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
@@ -13,6 +13,10 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type PositionStatus = "Active" | "Won" | "Lost";
 
@@ -170,7 +174,7 @@ export default function PredictionPortfolio() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className={`${orbitron.className} space-y-6`}>
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

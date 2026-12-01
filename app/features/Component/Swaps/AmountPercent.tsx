@@ -1,5 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 interface AmountPercentProps {
   balance: string;
   isNative?: boolean;
@@ -43,7 +49,7 @@ export default function AmountPercent({
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className={`${orbitron.className} flex items-center gap-1.5`}>
       {PERCENTS.map((percent) => (
         <button
           key={percent}

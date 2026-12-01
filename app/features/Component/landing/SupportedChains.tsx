@@ -1,6 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { Orbitron } from "next/font/google";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "900"],
+});
 
 const CHAINS = [
   {
@@ -47,12 +53,10 @@ const CHAINS = [
     name: "WorldChain",
     logo: "/chains/WorldChain.svg",
   },
-
   {
     name: "BeraChain",
-    logo: "/chains/BeraChain.png",
+    logo: "/chains/Berachain.png",
   },
-
   {
     name: "Avalance",
     logo: "/chains/Avalance.png",
@@ -61,7 +65,19 @@ const CHAINS = [
 
 export default function SupportedChains() {
   return (
-    <section className="relative overflow-hidden bg-slate-50 py-20 transition-colors duration-300 dark:bg-[#050816] lg:py-28">
+    <section
+      className={`
+        ${orbitron.className}
+        relative
+        overflow-hidden
+        bg-slate-50
+        py-20
+        transition-colors
+        duration-300
+        dark:bg-[#050816]
+        lg:py-28
+      `}
+    >
       {/* Background Glow */}
       <div className="pointer-events-none absolute right-0 top-0 h-72 w-72 rounded-full bg-violet-500/20 blur-[120px] dark:bg-violet-500/10" />
 
@@ -79,6 +95,7 @@ export default function SupportedChains() {
               py-2
               text-xs
               font-medium
+              tracking-wider
               text-blue-700
               transition-colors
               dark:bg-blue-500/10
@@ -89,13 +106,13 @@ export default function SupportedChains() {
             Supported Networks
           </span>
 
-          <h2 className="mt-6 text-3xl font-black text-slate-900 transition-colors dark:text-white sm:text-4xl md:text-5xl">
+          <h2 className="mt-6 text-3xl font-black tracking-wide text-slate-900 transition-colors dark:text-white sm:text-4xl md:text-5xl">
             Trade Across
             <br />
             Multiple Blockchains
           </h2>
 
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 transition-colors dark:text-slate-400 sm:mt-6 sm:text-lg sm:leading-8">
+          <p className="mx-auto mt-4 max-w-2xl text-xs leading-relaxed tracking-normal text-slate-600 transition-colors dark:text-slate-400 sm:mt-6 sm:text-sm lg:text-base lg:leading-8">
             ESDS Swap supports various popular blockchain networks to provide a
             fast and secure cross-chain experience.
           </p>
@@ -172,7 +189,7 @@ export default function SupportedChains() {
                     />
                   </div>
 
-                  <h3 className="mt-4 text-sm font-bold text-slate-900 transition-colors dark:text-white sm:text-base lg:text-lg">
+                  <h3 className="mt-4 text-xs font-bold tracking-wide text-slate-900 transition-colors dark:text-white sm:text-sm lg:text-base">
                     {chain.name}
                   </h3>
                 </div>

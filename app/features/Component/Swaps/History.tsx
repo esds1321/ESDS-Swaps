@@ -1,6 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { useHistoryStore } from "@/app/store/history-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 function shortHash(hash?: string) {
   if (!hash) return "-";
@@ -16,7 +21,7 @@ export default function History() {
   const { history, clearHistory } = useHistoryStore();
 
   return (
-    <div className="p-4 md:p-5 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+    <div className={`${orbitron.className} p-4 md:p-5 text-slate-900 dark:text-slate-100 transition-colors duration-300`}>
       {/* Header Action */}
       <div className="mb-4 flex items-center justify-end">
         {history.length > 0 && (

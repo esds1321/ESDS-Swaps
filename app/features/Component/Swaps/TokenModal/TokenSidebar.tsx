@@ -1,11 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import { Orbitron } from "next/font/google";
 
 import {
   CHAINS,
   getChainLogo,
 } from "@/app/configs/chains";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenSidebarProps {
   selectedChainId: number;
@@ -18,7 +23,8 @@ export default function TokenSidebar({
 }: TokenSidebarProps) {
   return (
     <aside
-      className="
+      className={`
+        ${orbitron.className}
         shrink-0
 
         /* Layout untuk scroll di desktop */
@@ -37,7 +43,7 @@ export default function TokenSidebar({
         dark:bg-[#0b0e14]
 
         md:w-[220px]
-      "
+      `}
     >
       {/* Desktop Header */}
 

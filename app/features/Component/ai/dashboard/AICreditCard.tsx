@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   ChevronDown,
@@ -11,12 +12,18 @@ import CreditBadge from "./CreditBadge";
 import CreditProgress from "./CreditProgress";
 import BuyCreditsButton from "./BuyCreditsButton";
 
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
 export default function AICreditCard() {
   const [open, setOpen] = useState(false);
 
   return (
     <section
-      className="
+      className={`
+        ${orbitron.className}
         rounded-2xl
         border
         border-slate-200
@@ -27,7 +34,7 @@ export default function AICreditCard() {
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
         dark:shadow-none
-      "
+      `}
     >
       {/* ---------------------------------------------------------------- */}
       {/* Mobile Header */}
@@ -50,15 +57,15 @@ export default function AICreditCard() {
           lg:hidden
         "
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <CreditBadge />
 
-          <div className="text-left">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="min-w-0 text-left">
+            <h2 className="truncate text-xs font-bold tracking-wide text-slate-900 dark:text-white sm:text-sm">
               ESDS AI Credits
             </h2>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 truncate text-[10px] font-medium tracking-wider text-slate-500 dark:text-slate-400 sm:text-xs">
               Tap to view details
             </p>
           </div>
@@ -69,6 +76,7 @@ export default function AICreditCard() {
             flex
             h-8
             w-8
+            shrink-0
             items-center
             justify-center
             rounded-lg
@@ -129,13 +137,13 @@ export default function AICreditCard() {
         "
       >
         <div className="flex flex-1 flex-col gap-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold tracking-wide text-slate-900 dark:text-white">
                 ESDS AI Credits
               </h2>
 
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs font-medium leading-relaxed tracking-normal text-slate-500 dark:text-slate-400">
                 Credits are consumed every time you send a request to ESDS AI.
               </p>
             </div>

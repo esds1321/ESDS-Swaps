@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import {
   Activity,
   ArrowDownRight,
@@ -9,6 +9,10 @@ import {
   Info,
   TrendingUp,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type PredictionChartProps = {
   ticker?: string;
@@ -185,7 +189,7 @@ export default function PredictionChart({
   const changeIsPositive = change >= 0;
 
   return (
-    <section className="w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0c1220] sm:p-6">
+    <section className={`${orbitron.className} w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-[#0c1220] sm:p-6`}>
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>

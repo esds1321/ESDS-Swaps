@@ -1,8 +1,13 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { Search, X } from "lucide-react";
 
 import { Input } from "@/app/features/Component/Swaps/ui/input";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenSearchProps {
   value: string;
@@ -17,7 +22,7 @@ export default function TokenSearch({
   placeholder = "Search name or paste address",
 }: TokenSearchProps) {
   return (
-    <div className="relative">
+    <div className={`${orbitron.className} relative`}>
       {/* Search Icon */}
 
       <Search

@@ -1,6 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { Globe, X } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface ChainHeaderProps {
   onClose: () => void;
@@ -11,7 +16,8 @@ export default function ChainHeader({
 }: ChainHeaderProps) {
   return (
     <header
-      className="
+      className={`
+        ${orbitron.className}
         flex
         shrink-0         {/* <--- PENTING: Mencegah header menyusut tertekan list di mobile */}
         items-center
@@ -25,7 +31,7 @@ export default function ChainHeader({
         border-b
         border-slate-200
         dark:border-white/10
-      "
+      `}
     >
       {/* Left */}
       <div className="flex min-w-0 items-center gap-3"> {/* <--- min-w-0 menahan anak elemen agar tidak meluber */}

@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import type { LucideIcon } from "lucide-react";
 
 import {
@@ -21,6 +21,10 @@ import {
   Search,
   Medal,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface UserAchievement {
   id: number | string;
@@ -138,13 +142,13 @@ const badgeCatalog: BadgeDefinition[] = [
 
 const rarityStyles: Record<Rarity, string> = {
   Common:
-    "border-slate-500/20 bg-slate-500/10 text-slate-500",
+    "border-slate-500/20 bg-slate-500/10 text-slate-500 dark:text-slate-400",
   Rare:
-    "border-blue-500/20 bg-blue-500/10 text-blue-500",
+    "border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400",
   Epic:
-    "border-purple-500/20 bg-purple-500/10 text-purple-500",
+    "border-purple-500/20 bg-purple-500/10 text-purple-600 dark:text-purple-400",
   Legendary:
-    "border-orange-500/20 bg-orange-500/10 text-orange-500",
+    "border-orange-500/20 bg-orange-500/10 text-orange-600 dark:text-orange-400",
 };
 
 const rarityOrder: Record<Rarity, number> = {
@@ -183,18 +187,17 @@ function formatUnlockDate(value?: string) {
   }).format(date);
 }
 
-export function RewardsBadge({
-  achievements,
-}: RewardsBadgeProps) {
+export function RewardsBadge({ achievements }: RewardsBadgeProps) {
   const [activeFilter, setActiveFilter] = useState<
     "all" | "unlocked" | "locked"
   >("all");
 
   const [searchQuery, setSearchQuery] = useState("");
 
-  const safeAchievements = Array.isArray(achievements)
-    ? achievements
-    : [];
+  const safeAchievements = useMemo(
+    () => (Array.isArray(achievements) ? achievements : []),
+    [achievements]
+  );
 
   // --------------------------------------------------
   // MATCH SUPABASE ACHIEVEMENTS
@@ -217,21 +220,17 @@ export function RewardsBadge({
       )
     );
 
-    const knownBadges: DisplayBadge[] = badgeCatalog.map(
-      (badge) => {
-        const matchedAchievement = badge.aliases
-          .map((alias) =>
-            unlockedMap.get(normalizeId(alias))
-          )
-          .find(Boolean);
+    const knownBadges: DisplayBadge[] = badgeCatalog.map((badge) => {
+      const matchedAchievement = badge.aliases
+        .map((alias) => unlockedMap.get(normalizeId(alias)))
+        .find(Boolean);
 
-        return {
-          ...badge,
-          unlocked: Boolean(matchedAchievement),
-          unlockedAt: matchedAchievement?.unlocked_at,
-        };
-      }
-    );
+      return {
+        ...badge,
+        unlocked: Boolean(matchedAchievement),
+        unlockedAt: matchedAchievement?.unlocked_at,
+      };
+    });
 
     // Keep achievements that are not in the catalog.
     const unknownBadges: DisplayBadge[] = [];
@@ -243,7 +242,6 @@ export function RewardsBadge({
         return;
       }
 
-      // Avoid duplicate custom achievements.
       if (
         unknownBadges.some(
           (badge) => badge.id === `custom-${normalized}`
@@ -258,9 +256,9 @@ export function RewardsBadge({
         description: "An exclusive ESDS achievement.",
         icon: Award,
         rarity: "Common",
-        color: "text-primary",
-        bgColor: "bg-primary/10",
-        borderColor: "border-primary/25",
+        color: "text-blue-600 dark:text-blue-400",
+        bgColor: "bg-blue-500/10",
+        borderColor: "border-blue-500/25",
         aliases: [normalized],
         unlocked: true,
         unlockedAt: item.unlocked_at,
@@ -274,20 +272,13 @@ export function RewardsBadge({
   // SUMMARY
   // --------------------------------------------------
 
-  const unlockedCount = badges.filter(
-    (badge) => badge.unlocked
-  ).length;
-
+  const unlockedCount = badges.filter((badge) => badge.unlocked).length;
   const lockedCount = badges.length - unlockedCount;
-
   const completion =
-    badges.length > 0
-      ? (unlockedCount / badges.length) * 100
-      : 0;
+    badges.length > 0 ? (unlockedCount / badges.length) * 100 : 0;
 
   const legendaryCount = badges.filter(
-    (badge) =>
-      badge.unlocked && badge.rarity === "Legendary"
+    (badge) => badge.unlocked && badge.rarity === "Legendary"
   ).length;
 
   // --------------------------------------------------
@@ -322,9 +313,7 @@ export function RewardsBadge({
         return a.unlocked ? -1 : 1;
       }
 
-      return (
-        rarityOrder[b.rarity] - rarityOrder[a.rarity]
-      );
+      return rarityOrder[b.rarity] - rarityOrder[a.rarity];
     });
   }, [badges, activeFilter, searchQuery]);
 
@@ -333,13 +322,13 @@ export function RewardsBadge({
   // --------------------------------------------------
 
   return (
-    <section className="w-full space-y-5">
+    <section className={`${orbitron.className} w-full space-y-5`}>
       {/* HEADER */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-              <Trophy className="h-5 w-5 text-primary" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10">
+              <Trophy className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
 
             <div>
@@ -347,15 +336,15 @@ export function RewardsBadge({
                 Achievements
               </h2>
 
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 Your ESDS badge collection
               </p>
             </div>
           </div>
 
-          <p className="mt-3 max-w-lg text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Complete activities, explore the ecosystem, and
-            collect exclusive achievement badges.
+          <p className="mt-3 max-w-lg text-xs leading-relaxed text-slate-500 dark:text-slate-400 sm:text-sm">
+            Complete activities, explore the ecosystem, and collect exclusive
+            achievement badges.
           </p>
         </div>
 
@@ -368,12 +357,12 @@ export function RewardsBadge({
           <div>
             <p className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               {unlockedCount}
-              <span className="ml-1 text-sm font-medium text-muted-foreground">
+              <span className="ml-1 text-sm font-medium text-slate-500 dark:text-slate-400">
                 / {badges.length}
               </span>
             </p>
 
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Badges Unlocked
             </p>
           </div>
@@ -382,13 +371,13 @@ export function RewardsBadge({
 
       {/* COLLECTION PROGRESS */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800/70 dark:bg-[#0f131c] sm:p-5">
-        <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-primary/5 blur-3xl" />
+        <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-blue-500/10 blur-3xl" />
 
         <div className="relative">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-                <Sparkles className="h-5 w-5 text-primary" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10">
+                <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               </div>
 
               <div>
@@ -396,18 +385,18 @@ export function RewardsBadge({
                   Collection Progress
                 </h3>
 
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {unlockedCount} unlocked · {lockedCount} remaining
                 </p>
               </div>
             </div>
 
             <div className="sm:text-right">
-              <p className="text-2xl font-bold tracking-tight text-primary">
+              <p className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
                 {completion.toFixed(0)}%
               </p>
 
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400">
                 Collection completed
               </p>
             </div>
@@ -423,7 +412,7 @@ export function RewardsBadge({
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-primary to-blue-500 transition-all duration-700"
+              className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all duration-700"
               style={{ width: `${completion}%` }}
             />
           </div>
@@ -433,7 +422,7 @@ export function RewardsBadge({
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/70 dark:bg-[#131823]">
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
-                <span className="text-[9px] font-semibold text-muted-foreground sm:text-[10px]">
+                <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400 sm:text-[10px]">
                   Unlocked
                 </span>
               </div>
@@ -445,8 +434,8 @@ export function RewardsBadge({
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/70 dark:bg-[#131823]">
               <div className="flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[9px] font-semibold text-muted-foreground sm:text-[10px]">
+                <Lock className="h-3.5 w-3.5 text-slate-400" />
+                <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400 sm:text-[10px]">
                   Locked
                 </span>
               </div>
@@ -459,7 +448,7 @@ export function RewardsBadge({
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800/70 dark:bg-[#131823]">
               <div className="flex items-center gap-1.5">
                 <Crown className="h-3.5 w-3.5 text-orange-500" />
-                <span className="text-[9px] font-semibold text-muted-foreground sm:text-[10px]">
+                <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400 sm:text-[10px]">
                   Legendary
                 </span>
               </div>
@@ -483,7 +472,6 @@ export function RewardsBadge({
             ] as const
           ).map((filter) => {
             const active = activeFilter === filter.value;
-
             const count =
               filter.value === "all"
                 ? badges.length
@@ -502,8 +490,8 @@ export function RewardsBadge({
                   transition-all sm:text-xs
                   ${
                     active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-slate-200 bg-white text-muted-foreground hover:border-primary/40 hover:text-foreground dark:border-slate-800/70 dark:bg-[#131823]"
+                      ? "border-blue-600 bg-blue-600 text-white dark:border-blue-500 dark:bg-blue-500"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-blue-500/40 hover:text-slate-900 dark:border-slate-800/70 dark:bg-[#131823] dark:text-slate-300 dark:hover:bg-[#1a2130] dark:hover:text-white"
                   }
                 `}
               >
@@ -513,7 +501,7 @@ export function RewardsBadge({
                   className={`rounded-md px-1.5 py-0.5 text-[9px] ${
                     active
                       ? "bg-white/20 text-white"
-                      : "bg-slate-100 text-muted-foreground dark:bg-slate-800"
+                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                   }`}
                 >
                   {count}
@@ -525,14 +513,12 @@ export function RewardsBadge({
 
         {/* SEARCH */}
         <div className="relative w-full sm:max-w-[220px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
           <input
             type="text"
             value={searchQuery}
-            onChange={(event) =>
-              setSearchQuery(event.target.value)
-            }
+            onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search badges..."
             aria-label="Search achievements"
             className="
@@ -540,8 +526,8 @@ export function RewardsBadge({
               border-slate-200 bg-white
               pl-9 pr-3 text-xs text-slate-900
               outline-none transition-colors
-              placeholder:text-muted-foreground
-              focus:border-primary/50 focus:ring-2 focus:ring-primary/10
+              placeholder:text-slate-400
+              focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/10
               dark:border-slate-800/70 dark:bg-[#131823]
               dark:text-white
             "
@@ -554,9 +540,7 @@ export function RewardsBadge({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           {filteredBadges.map((badge) => {
             const Icon = badge.icon;
-            const unlockedDate = formatUnlockDate(
-              badge.unlockedAt
-            );
+            const unlockedDate = formatUnlockDate(badge.unlockedAt);
 
             return (
               <div
@@ -610,7 +594,7 @@ export function RewardsBadge({
                     {badge.unlocked ? (
                       <CheckCircle2 className="h-4 w-4 text-green-500" />
                     ) : (
-                      <Lock className="h-3 w-3 text-muted-foreground" />
+                      <Lock className="h-3 w-3 text-slate-400" />
                     )}
                   </div>
                 </div>
@@ -621,7 +605,7 @@ export function RewardsBadge({
                 </h3>
 
                 {/* DESCRIPTION */}
-                <p className="mt-1 min-h-[38px] text-[10px] leading-relaxed text-muted-foreground sm:text-[11px]">
+                <p className="mt-1 min-h-[38px] text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 sm:text-[11px]">
                   {badge.description}
                 </p>
 
@@ -659,13 +643,13 @@ export function RewardsBadge({
                       </div>
 
                       {unlockedDate && (
-                        <span className="mt-1 text-[9px] text-muted-foreground">
+                        <span className="mt-1 text-[9px] text-slate-500 dark:text-slate-400">
                           {unlockedDate}
                         </span>
                       )}
                     </>
                   ) : (
-                    <div className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
+                    <div className="flex items-center gap-1 text-[10px] font-semibold text-slate-400">
                       <Lock className="h-3 w-3" />
                       Not unlocked
                     </div>
@@ -679,14 +663,14 @@ export function RewardsBadge({
         /* EMPTY STATE */
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-12 text-center dark:border-slate-800/70">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800/70 dark:bg-[#131823]">
-            <Search className="h-6 w-6 text-muted-foreground" />
+            <Search className="h-6 w-6 text-slate-400" />
           </div>
 
           <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
             No badges found
           </h3>
 
-          <p className="mt-1 max-w-[250px] text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-1 max-w-[250px] text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             Try another search or change your achievement filter.
           </p>
 
@@ -705,17 +689,16 @@ export function RewardsBadge({
 
       {/* FOOTER */}
       <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800/70 dark:bg-[#131823]">
-        <Target className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <Target className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
 
         <div>
           <p className="text-xs font-bold text-slate-900 dark:text-white">
             Keep building your collection
           </p>
 
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            Complete swaps, provide liquidity, earn XP, and
-            participate in the ESDS community to unlock more
-            achievements.
+          <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+            Complete swaps, provide liquidity, earn XP, and participate in the
+            ESDS community to unlock more achievements.
           </p>
         </div>
       </div>

@@ -1,8 +1,13 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { X } from "lucide-react";
 import Slippage from "./settingmodal/Slippage";
 import QuoteTimer from "./QuoteTimer";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface SwapSettingsProps {
   open: boolean;
@@ -18,13 +23,14 @@ export default function SwapSettings({
   return (
     <div
       onClick={onClose}
-      className="
+      className={`
+        ${orbitron.className}
         fixed inset-0 z-50 flex items-center justify-center
         bg-slate-900/20 dark:bg-black/70 
         backdrop-blur-sm
         transition-colors duration-300
         p-4
-      "
+      `}
     >
       <div
         onClick={(e) => e.stopPropagation()}

@@ -1,8 +1,13 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { AlertTriangle, Download } from "lucide-react";
 
 import { Button } from "@/app/features/Component/Swaps/ui/button";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenImportProps {
   isAddressSearch: boolean;
@@ -31,7 +36,7 @@ export default function TokenImport({
   }
 
   return (
-    <div className="space-y-4 p-4">
+    <div className={`${orbitron.className} space-y-4 p-4`}>
       {canImport && (
         <div
           className="

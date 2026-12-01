@@ -1,8 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
+import { Orbitron } from "next/font/google";
 
 import { useAIPayment } from "../hooks/useAIPayment";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 const MAX_CREDITS = 100;
 
@@ -24,21 +30,24 @@ export default function CreditProgress() {
   }, [credits]);
 
   return (
-    <div className="min-w-[220px] flex-1">
+    <div className={`${orbitron.className} min-w-[220px] flex-1`}>
       <div
         className="
           mb-2
           flex
           items-center
           justify-between
-          text-xs
+          text-[11px]
+          font-medium
+          tracking-wider
           text-slate-500
           dark:text-slate-400
+          sm:text-xs
         "
       >
         <span>Remaining Credits</span>
 
-        <span className="font-medium text-blue-600 dark:text-blue-400">
+        <span className="font-bold text-blue-600 dark:text-blue-400">
           {loading ? "Loading..." : credits.toLocaleString()}
         </span>
       </div>
@@ -75,7 +84,9 @@ export default function CreditProgress() {
           mt-2
           flex
           justify-between
-          text-[11px]
+          text-[10px]
+          font-medium
+          tracking-wider
           text-slate-400
           dark:text-slate-500
         "

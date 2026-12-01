@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   Wallet,
   Network,
@@ -7,6 +8,11 @@ import {
   PenSquare,
   CircleCheckBig,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "900"],
+});
 
 const STEPS = [
   {
@@ -43,13 +49,25 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section className="relative overflow-hidden bg-slate-50 py-16 transition-colors duration-300 dark:bg-[#050816] lg:py-28">
+    <section
+      className={`
+        ${orbitron.className}
+        relative
+        overflow-hidden
+        bg-slate-50
+        py-16
+        transition-colors
+        duration-300
+        dark:bg-[#050816]
+        lg:py-28
+      `}
+    >
       {/* Background Glow */}
       <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-blue-500/20 blur-[120px] dark:bg-blue-500/10" />
 
-      <div className="relative mx-auto max-w-7xl px-6">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         {/* Header Section */}
-        <div className="mx-auto mb-12 max-w-3xl text-center lg:mb-20">
+        <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12 lg:mb-20">
           <span
             className="
               inline-block
@@ -61,6 +79,7 @@ export default function HowItWorks() {
               py-2
               text-xs
               font-medium
+              tracking-wider
               text-blue-700
               transition-colors
               dark:bg-blue-500/10
@@ -71,21 +90,21 @@ export default function HowItWorks() {
             How It Works
           </span>
 
-          <h2 className="mt-6 text-3xl font-black text-slate-900 transition-colors dark:text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mt-5 text-2xl font-black tracking-wide text-slate-900 transition-colors dark:text-white sm:mt-6 sm:text-4xl lg:text-5xl">
             Swap Stocks & Crypto In
             <span className="bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-cyan-400">
               {" "}5 Simple Steps
             </span>
           </h2>
 
-          <p className="mt-4 text-sm leading-relaxed text-slate-600 transition-colors dark:text-slate-400 sm:text-base lg:text-lg">
+          <p className="mt-3 text-xs leading-relaxed tracking-normal text-slate-600 transition-colors dark:text-slate-400 sm:mt-4 sm:text-sm lg:text-base lg:leading-8">
             ESDS Swap is designed to let anyone swap both stocks and crypto
             across chains smoothly in just a few steps.
           </p>
         </div>
 
-        {/* Steps Grid */}
-        <div className="grid gap-4 lg:grid-cols-5 lg:gap-8">
+        {/* Steps Grid: 2 kolom di mobile, 5 kolom di desktop */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-5 lg:gap-8">
           {STEPS.map((step, index) => {
             const Icon = step.icon;
 
@@ -96,13 +115,12 @@ export default function HowItWorks() {
                   group
                   relative
                   flex
-                  items-start
-                  gap-4
+                  flex-col
                   rounded-2xl
                   border
                   border-slate-200
                   bg-white
-                  p-5
+                  p-4
                   shadow-sm
                   backdrop-blur-xl
                   transition-all
@@ -113,6 +131,7 @@ export default function HowItWorks() {
                   dark:bg-slate-900/70
                   dark:shadow-none
                   dark:hover:border-blue-500/40
+                  sm:p-6
                   lg:block
                   lg:rounded-3xl
                   lg:p-8
@@ -122,13 +141,16 @@ export default function HowItWorks() {
                 <div
                   className="
                     absolute
-                    right-4
-                    top-4
-                    text-3xl
+                    right-3
+                    top-3
+                    text-xl
                     font-black
                     text-slate-200
                     transition-colors
                     dark:text-white/5
+                    sm:right-4
+                    sm:top-4
+                    sm:text-3xl
                     lg:right-5
                     lg:top-5
                     lg:text-5xl
@@ -141,29 +163,35 @@ export default function HowItWorks() {
                 <div
                   className="
                     inline-flex
-                    flex-shrink-0
+                    h-10
+                    w-10
+                    shrink-0
+                    items-center
+                    justify-center
                     rounded-xl
                     bg-blue-50
-                    p-3
                     text-blue-600
                     transition-colors
                     dark:bg-blue-500/10
                     dark:text-blue-400
+                    sm:h-12
+                    sm:w-12
                     lg:mb-8
+                    lg:h-14
+                    lg:w-14
                     lg:rounded-2xl
-                    lg:p-4
                   "
                 >
-                  <Icon className="h-6 w-6 lg:h-8 lg:w-8" />
+                  <Icon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6 lg:h-7 lg:w-7" />
                 </div>
 
                 {/* Text Content */}
-                <div className="flex-1 lg:block">
-                  <h3 className="text-base font-bold text-slate-900 transition-colors dark:text-white sm:text-lg lg:text-2xl">
+                <div className="mt-3 flex-1 lg:mt-0 lg:block">
+                  <h3 className="text-sm font-bold leading-snug tracking-wide text-slate-900 transition-colors dark:text-white sm:text-base lg:text-xl">
                     {step.title}
                   </h3>
 
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 transition-colors dark:text-slate-400 sm:text-sm lg:mt-4 lg:text-base lg:leading-7">
+                  <p className="mt-1.5 text-[11px] leading-relaxed tracking-normal text-slate-600 transition-colors dark:text-slate-400 sm:mt-2 sm:text-xs lg:mt-4 lg:text-sm lg:leading-7">
                     {step.description}
                   </p>
                 </div>

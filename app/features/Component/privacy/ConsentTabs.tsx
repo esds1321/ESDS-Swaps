@@ -1,8 +1,13 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import PrivacyContent from "./content/PrivacyContent";
 import RiskContent from "./content/RiskContent";
 import TermsContent from "./content/TermsContent";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export type ConsentTab =
   | "privacy"
@@ -39,7 +44,7 @@ export default function ConsentTabs({
   const current = CONTENT[active];
 
   return (
-    <div className="flex h-full flex-col">
+    <div className={`${orbitron.className} flex h-full flex-col`}>
       {/* Header */}
       <header className="mb-8 border-b border-slate-200 pb-6 transition-colors dark:border-slate-800/60">
         <span

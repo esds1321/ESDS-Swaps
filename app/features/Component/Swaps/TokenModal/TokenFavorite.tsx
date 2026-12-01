@@ -1,7 +1,12 @@
 "use client";
 
 import { memo } from "react";
+import { Orbitron } from "next/font/google";
 import { Star } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenFavoriteProps {
   active: boolean;
@@ -22,11 +27,12 @@ function TokenFavorite({ active, onToggle }: TokenFavoriteProps) {
       onClick={handleClick}
       aria-label={active ? "Remove from favorites" : "Add to favorites"}
       // 2. Tambahkan class "group" di sini agar "group-hover" pada ikon Star berfungsi
-      className="
+      className={`
+        ${orbitron.className}
         group 
         flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200
         hover:bg-slate-100 dark:hover:bg-[#171c26] active:scale-95
-      "
+      `}
     >
       <Star
         size={16}

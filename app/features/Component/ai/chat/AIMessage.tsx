@@ -6,6 +6,7 @@ import {
   useState,
   useEffect,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Bot,
@@ -16,6 +17,11 @@ import {
 import type {
   ChatMessage,
 } from "../types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 interface AIMessageProps {
   message: ChatMessage;
@@ -53,7 +59,7 @@ function AIMessage({
   // Helper untuk merender format markdown sederhana (Code Blocks & Bold)
   const renderFormattedMessage = (text: string) => {
     const parts = text.split(/(```[\s\S]*?```)/g);
-    
+
     return parts.map((part, index) => {
       // 1. Render Blok Kode (JSON, Code, dll)
       if (part.startsWith("```")) {
@@ -62,23 +68,23 @@ function AIMessage({
         const codeText = match ? match[2] : part.slice(3, -3);
 
         return (
-          <div 
-            key={index} 
-            className="my-3 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-100 shadow-md"
+          <div
+            key={index}
+            className="my-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-950 text-slate-100 shadow-md dark:border-slate-800"
           >
-            <div className="flex items-center justify-between bg-slate-900/80 px-4 py-2 text-xs font-mono text-slate-400 border-b border-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-900 bg-slate-900/80 px-4 py-2 font-mono text-xs text-slate-400">
               <span className="uppercase tracking-wider">{lang}</span>
               <button
                 type="button"
                 onClick={async () => {
                   await navigator.clipboard.writeText(codeText.trim());
                 }}
-                className="hover:text-cyan-400 transition-colors flex items-center gap-1 active:scale-95"
+                className="flex items-center gap-1 transition-colors hover:text-cyan-400 active:scale-95"
               >
                 Copy
               </button>
             </div>
-            <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed max-w-full">
+            <pre className="max-w-full overflow-x-auto p-4 font-mono text-xs leading-relaxed">
               <code>{codeText.trim()}</code>
             </pre>
           </div>
@@ -88,11 +94,17 @@ function AIMessage({
       // 2. Render teks biasa dengan dukungan format Tebal (**text**)
       const boldParts = part.split(/(\*\*.*?\*\*)/g);
       return (
-        <p key={index} className="whitespace-pre-wrap break-words leading-relaxed text-[14px] md:text-[15px]">
+        <p
+          key={index}
+          className="whitespace-pre-wrap break-words text-xs font-medium leading-relaxed tracking-normal sm:text-sm sm:leading-7"
+        >
           {boldParts.map((bPart, bIndex) => {
             if (bPart.startsWith("**") && bPart.endsWith("**")) {
               return (
-                <strong key={bIndex} className="font-bold text-slate-900 dark:text-white">
+                <strong
+                  key={bIndex}
+                  className="font-bold text-slate-900 dark:text-white"
+                >
                   {bPart.slice(2, -2)}
                 </strong>
               );
@@ -119,9 +131,11 @@ function AIMessage({
 
   return (
     <article
-      className={`flex w-full gap-2 md:gap-3 py-1 ${
-        isUser ? "justify-end" : "justify-start"
-      }`}
+      className={`
+        ${orbitron.className}
+        flex w-full gap-2 py-1 md:gap-3
+        ${isUser ? "justify-end" : "justify-start"}
+      `}
     >
       {/* Avatar AI */}
       {!isUser && (
@@ -130,8 +144,6 @@ function AIMessage({
             flex
             h-8
             w-8
-            md:h-9
-            md:w-9
             shrink-0
             items-center
             justify-center
@@ -142,9 +154,11 @@ function AIMessage({
             text-white
             shadow-md
             shadow-cyan-500/10
+            md:h-9
+            md:w-9
           "
         >
-          <Bot size={16} className="md:w-[18px] md:h-[18px]" />
+          <Bot size={16} className="md:h-[18px] md:w-[18px]" />
         </div>
       )}
 
@@ -153,14 +167,14 @@ function AIMessage({
         className={`
           flex
           max-w-[90%]
-          md:max-w-[80%]
           flex-col
+          md:max-w-[80%]
           ${isUser ? "items-end" : "items-start"}
         `}
       >
         {/* Nama Pengirim & Waktu */}
-        <div className="mb-1 flex items-center gap-2 px-1 text-[11px] text-slate-400 dark:text-slate-500">
-          <span className="font-medium text-slate-500 dark:text-slate-400">
+        <div className="mb-1 flex items-center gap-2 px-1 text-[10px] tracking-wider text-slate-400 dark:text-slate-500">
+          <span className="font-semibold text-slate-500 dark:text-slate-400">
             {isUser ? "You" : "ESDS AI"}
           </span>
           <span>•</span>
@@ -172,12 +186,12 @@ function AIMessage({
           className={`
             w-full
             rounded-2xl
+            border
             px-4
             py-3
+            shadow-sm
             md:px-5
             md:py-4
-            shadow-sm
-            border
             ${
               isUser
                 ? "rounded-tr-sm border-transparent bg-gradient-to-tr from-cyan-600 to-blue-600 text-white shadow-cyan-500/5"
@@ -186,7 +200,7 @@ function AIMessage({
           `}
         >
           {isUser ? (
-            <p className="whitespace-pre-wrap break-words text-[14px] md:text-[15px] leading-relaxed">
+            <p className="whitespace-pre-wrap break-words text-xs font-medium leading-relaxed tracking-normal sm:text-sm sm:leading-7">
               {content}
             </p>
           ) : (
@@ -208,25 +222,26 @@ function AIMessage({
             rounded-md
             px-2
             py-1
-            text-[11px]
-            font-medium
+            text-[10px]
+            font-semibold
+            tracking-wider
             transition-all
             active:scale-95
             ${
               copied
-                ? "text-emerald-500 dark:text-emerald-400 bg-emerald-500/10"
-                : "text-slate-400 hover:text-cyan-500 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                ? "bg-emerald-500/10 text-emerald-500 dark:text-emerald-400"
+                : "text-slate-400 hover:bg-slate-100 hover:text-cyan-500 dark:hover:bg-slate-800/60"
             }
           `}
         >
           {copied ? (
             <>
-              <Check size={12} className="stroke-[2.5]" />
+              <Check size={12} className="shrink-0 stroke-[2.5]" />
               Copied!
             </>
           ) : (
             <>
-              <Copy size={12} />
+              <Copy size={12} className="shrink-0" />
               Copy
             </>
           )}

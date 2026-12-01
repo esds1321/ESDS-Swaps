@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Rocket,
@@ -9,10 +10,15 @@ import {
   Target,
 } from "lucide-react";
 
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 export default function RoadmapHero() {
   return (
     <section
-      className="
+      className={`
+        ${orbitron.className}
         relative
         overflow-hidden
         border-b
@@ -22,7 +28,7 @@ export default function RoadmapHero() {
         duration-300
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
-      "
+      `}
     >
       {/* Background Glow */}
       <div

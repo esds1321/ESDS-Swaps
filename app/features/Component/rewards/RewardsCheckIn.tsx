@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   CalendarCheck,
@@ -17,6 +18,10 @@ import {
   Loader2,
   ChevronDown,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 // ==================================================
 // TYPES
@@ -114,7 +119,7 @@ export function RewardsCheckIn({
     useState<CheckInStatus | null>(null);
 
   const [loading, setLoading] =
-    useState(true);
+    useState(false);
 
   const [claiming, setClaiming] =
     useState(false);
@@ -129,19 +134,19 @@ export function RewardsCheckIn({
   const [isOpen, setIsOpen] = useState(true);
 
   const requestIdRef = useRef(0);
-
   const previousWalletRef = useRef("");
-
-  const mountedRef = useRef(false);
+  const userToggledRef = useRef(false);
 
   // ==================================================
   // LOAD CHECK-IN STATUS
   // ==================================================
 
   const loadStatus = useCallback(
-    async (showLoading = true) => {
-      const requestId =
-        ++requestIdRef.current;
+    async (
+      showLoading = true,
+      autoOpenIfNotToggled = false
+    ) => {
+      const requestId = ++requestIdRef.current;
 
       if (!authenticated || !wallet) {
         setStatus(null);
@@ -176,16 +181,11 @@ export function RewardsCheckIn({
             response
           );
 
-        if (
-          requestId !== requestIdRef.current
-        ) {
+        if (requestId !== requestIdRef.current) {
           return;
         }
 
-        if (
-          !response.ok ||
-          result.success !== true
-        ) {
+        if (!response.ok || result.success !== true) {
           throw new Error(
             (
               result as CheckInStatus & {
@@ -206,14 +206,16 @@ export function RewardsCheckIn({
 
         setStatus(result);
 
-        // Automatically reveal the check-in panel
-        // after status has loaded successfully.
-        setIsOpen(true);
-
-      } catch (error) {
+        // Hanya buka otomatis saat pertama kali wallet terautentikasi
+        // dan pengguna belum menutup/membukanya secara manual.
         if (
-          requestId !== requestIdRef.current
+          autoOpenIfNotToggled &&
+          !userToggledRef.current
         ) {
+          setIsOpen(true);
+        }
+      } catch (error) {
+        if (requestId !== requestIdRef.current) {
           return;
         }
 
@@ -231,11 +233,8 @@ export function RewardsCheckIn({
         );
 
         setMessageType("error");
-
       } finally {
-        if (
-          requestId === requestIdRef.current
-        ) {
+        if (requestId === requestIdRef.current) {
           setLoading(false);
         }
       }
@@ -248,8 +247,6 @@ export function RewardsCheckIn({
   // ==================================================
 
   useEffect(() => {
-    mountedRef.current = true;
-
     const normalizedWallet =
       wallet?.toLowerCase() ?? "";
 
@@ -260,36 +257,36 @@ export function RewardsCheckIn({
     if (walletChanged) {
       previousWalletRef.current =
         normalizedWallet;
-
+      userToggledRef.current = false;
       setStatus(null);
       setMessage("");
       setMessageType("");
-
-      // Open panel automatically for a new wallet.
       setIsOpen(true);
     }
 
     if (!authenticated || !wallet) {
       requestIdRef.current += 1;
-
       setStatus(null);
       setLoading(false);
       setClaiming(false);
-
       return;
     }
 
-    void loadStatus(true);
+    void loadStatus(true, true);
 
     return () => {
-      mountedRef.current = false;
       requestIdRef.current += 1;
     };
-  }, [
-    authenticated,
-    wallet,
-    loadStatus,
-  ]);
+  }, [authenticated, wallet, loadStatus]);
+
+  // ==================================================
+  // TOGGLE ACCORDION (MOBILE & DESKTOP SAFE)
+  // ==================================================
+
+  const handleToggleOpen = () => {
+    userToggledRef.current = true;
+    setIsOpen((prev) => !prev);
+  };
 
   // ==================================================
   // CLAIM DAILY REWARD
@@ -331,10 +328,7 @@ export function RewardsCheckIn({
           response
         );
 
-      if (
-        !response.ok ||
-        result.success !== true
-      ) {
+      if (!response.ok || result.success !== true) {
         throw new Error(
           result.message ||
             "Unable to claim daily reward."
@@ -355,12 +349,11 @@ export function RewardsCheckIn({
 
       setMessageType("success");
 
-      // Refresh check-in data.
-      await loadStatus(false);
+      // Refresh check-in data tanpa menimpa pilihan buka/tutup pengguna.
+      await loadStatus(false, false);
 
       // Refresh XP and overview in parent.
       onClaimed?.();
-
     } catch (error) {
       console.error(
         "CLAIM CHECK-IN ERROR:",
@@ -374,7 +367,6 @@ export function RewardsCheckIn({
       );
 
       setMessageType("error");
-
     } finally {
       setClaiming(false);
     }
@@ -387,27 +379,27 @@ export function RewardsCheckIn({
   if (!authenticated || !wallet) {
     return (
       <section
-        className="
+        className={`
+          ${orbitron.className}
+          relative z-10
           rounded-xl
           border border-slate-200
           bg-white
           p-3
           dark:border-slate-800/60
           dark:bg-[#131823]
-        "
+        `}
       >
         <div className="flex items-center gap-3">
           <div
             className="
-              flex h-9 w-9
+              flex h-9 w-9 shrink-0
               items-center justify-center
               rounded-lg
               bg-blue-500/10
             "
           >
-            <CalendarCheck
-              className="h-4 w-4 text-blue-500"
-            />
+            <CalendarCheck className="h-4 w-4 text-blue-500" />
           </div>
 
           <div className="min-w-0">
@@ -445,15 +437,9 @@ export function RewardsCheckIn({
     Math.max(1, status?.nextDay ?? 1)
   );
 
-  const claimedDays =
-    status?.claimedDays ?? [];
-
-  const todayClaimed =
-    status?.todayClaimed ?? false;
-
-  const currentReward =
-    rewards[currentDay - 1] ?? 0;
-
+  const claimedDays = status?.claimedDays ?? [];
+  const todayClaimed = status?.todayClaimed ?? false;
+  const currentReward = rewards[currentDay - 1] ?? 0;
   const progress = todayClaimed
     ? currentDay
     : currentDay - 1;
@@ -464,32 +450,38 @@ export function RewardsCheckIn({
 
   return (
     <section
-      className="
+      className={`
+        ${orbitron.className}
+        relative z-10
         overflow-hidden
         rounded-xl
         border border-slate-200
         bg-white
         dark:border-slate-800/60
         dark:bg-[#131823]
-      "
+      `}
     >
       {/* HEADER */}
 
       <button
         type="button"
-        onClick={() =>
-          setIsOpen((previous) => !previous)
-        }
+        onClick={handleToggleOpen}
         aria-expanded={isOpen}
         className="
           flex w-full
+          min-h-[52px]
+          cursor-pointer
+          touch-manipulation
+          select-none
           items-center justify-between
           gap-3
           p-3
           text-left
           transition
           hover:bg-slate-50
+          active:bg-slate-100
           dark:hover:bg-white/[0.02]
+          dark:active:bg-white/[0.04]
         "
       >
         <div className="flex min-w-0 items-center gap-3">
@@ -501,9 +493,7 @@ export function RewardsCheckIn({
               bg-blue-500/10
             "
           >
-            <CalendarCheck
-              className="h-4 w-4 text-blue-500"
-            />
+            <CalendarCheck className="h-4 w-4 text-blue-500" />
           </div>
 
           <div className="min-w-0">
@@ -546,7 +536,6 @@ export function RewardsCheckIn({
             "
           >
             <Flame className="h-3.5 w-3.5" />
-
             {progress}/30
           </span>
 
@@ -554,11 +543,7 @@ export function RewardsCheckIn({
             className={`
               h-4 w-4 text-slate-500
               transition-transform duration-200
-              ${
-                isOpen
-                  ? "rotate-180"
-                  : ""
-              }
+              ${isOpen ? "rotate-180" : ""}
             `}
           />
         </div>
@@ -584,10 +569,7 @@ export function RewardsCheckIn({
                 text-sm text-slate-500
               "
             >
-              <Loader2
-                className="h-4 w-4 animate-spin"
-              />
-
+              <Loader2 className="h-4 w-4 animate-spin" />
               Loading check-in status...
             </div>
           )}
@@ -615,9 +597,11 @@ export function RewardsCheckIn({
 
               <button
                 type="button"
-                onClick={() => void loadStatus(true)}
+                onClick={() =>
+                  void loadStatus(true, false)
+                }
                 className="
-                  mt-3 rounded-lg
+                  mt-3 touch-manipulation rounded-lg
                   bg-blue-600
                   px-3 py-2
                   text-xs font-semibold
@@ -679,9 +663,7 @@ export function RewardsCheckIn({
                       transition-all duration-500
                     "
                     style={{
-                      width: `${
-                        (progress / 30) * 100
-                      }%`,
+                      width: `${(progress / 30) * 100}%`,
                     }}
                   />
                 </div>
@@ -713,10 +695,7 @@ export function RewardsCheckIn({
                     dark:text-slate-400
                   "
                 >
-                  <Sparkles
-                    className="h-3 w-3 text-amber-500"
-                  />
-
+                  <Sparkles className="h-3 w-3 text-amber-500" />
                   Bonus milestones
                 </span>
               </div>
@@ -732,18 +711,14 @@ export function RewardsCheckIn({
                   { length: 30 },
                   (_, index) => {
                     const day = index + 1;
-
                     const claimed =
                       claimedDays.includes(day);
-
                     const isCurrent =
                       !todayClaimed &&
                       day === currentDay;
-
                     const isTodayClaimed =
                       todayClaimed &&
                       day === currentDay;
-
                     const milestone =
                       milestoneDays.includes(day);
 
@@ -759,8 +734,7 @@ export function RewardsCheckIn({
                           rounded-lg
                           border p-1
                           ${
-                            claimed ||
-                            isTodayClaimed
+                            claimed || isTodayClaimed
                               ? `
                                 border-emerald-500/30
                                 bg-emerald-500/10
@@ -815,28 +789,12 @@ export function RewardsCheckIn({
                           {day}
                         </span>
 
-                        {claimed ||
-                        isTodayClaimed ? (
-                          <Check
-                            className="
-                              h-3 w-3
-                              text-emerald-500
-                            "
-                          />
+                        {claimed || isTodayClaimed ? (
+                          <Check className="h-3 w-3 text-emerald-500" />
                         ) : isCurrent ? (
-                          <Sparkles
-                            className="
-                              h-3 w-3
-                              text-blue-500
-                            "
-                          />
+                          <Sparkles className="h-3 w-3 text-blue-500" />
                         ) : (
-                          <Lock
-                            className="
-                              h-2.5 w-2.5
-                              text-slate-400
-                            "
-                          />
+                          <Lock className="h-2.5 w-2.5 text-slate-400" />
                         )}
 
                         <span
@@ -889,14 +847,8 @@ export function RewardsCheckIn({
                       : `Day ${currentDay} Reward`}
                   </p>
 
-                  <div
-                    className="
-                      mt-1 flex items-center gap-2
-                    "
-                  >
-                    <Gift
-                      className="h-4 w-4 text-amber-500"
-                    />
+                  <div className="mt-1 flex items-center gap-2">
+                    <Gift className="h-4 w-4 text-amber-500" />
 
                     <span
                       className="
@@ -936,6 +888,7 @@ export function RewardsCheckIn({
                   className="
                     flex w-full
                     min-h-[46px]
+                    touch-manipulation
                     items-center justify-center
                     gap-2
                     rounded-lg
@@ -954,24 +907,17 @@ export function RewardsCheckIn({
                 >
                   {claiming ? (
                     <>
-                      <Loader2
-                        className="
-                          h-4 w-4 animate-spin
-                        "
-                      />
-
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       Claiming...
                     </>
                   ) : todayClaimed ? (
                     <>
                       <Check className="h-4 w-4" />
-
                       Claimed Today
                     </>
                   ) : (
                     <>
                       <Gift className="h-4 w-4" />
-
                       Claim Reward
                     </>
                   )}

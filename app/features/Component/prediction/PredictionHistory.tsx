@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowDownLeft,
@@ -15,6 +15,10 @@ import {
   X,
   ExternalLink,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type TradeStatus = "Won" | "Lost" | "Pending";
 type Outcome = "YES" | "NO";
@@ -142,7 +146,7 @@ export default function PredictionHistory() {
   const simulatedProfit = totalPayout - settledVolume;
 
   return (
-    <section className="space-y-6">
+    <section className={`${orbitron.className} space-y-6`}>
 
       {/* HEADER */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

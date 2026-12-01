@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   CircleCheck,
   ArrowRight,
@@ -8,6 +9,10 @@ import {
 
 import { usePoolStore } from "../stores/pool-store";
 import { useLiquidityStore } from "../stores/liquidity-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function ConfirmSupply() {
   const { selectedPool } = usePoolStore();
@@ -29,7 +34,7 @@ export default function ConfirmSupply() {
 
   return (
     <div
-      className="
+      className={`${orbitron.className}
         rounded-3xl
         border
         border-slate-200
@@ -40,7 +45,7 @@ export default function ConfirmSupply() {
         duration-300
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
-      "
+      `}
     >
       <div className="mb-6 flex items-center gap-3">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">

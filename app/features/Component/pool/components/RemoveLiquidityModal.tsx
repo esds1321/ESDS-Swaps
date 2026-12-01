@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
+import { Orbitron } from "next/font/google";
 import { X } from "lucide-react";
 
 import { Button } from "@/app/features/Component/Swaps/ui/button";
@@ -9,6 +10,10 @@ import type {
   Pool,
   UserPosition,
 } from "../types/pool";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 /* ==========================================================
    INTERFACES
@@ -87,7 +92,7 @@ export default function RemoveLiquidityModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/60">
+    <div className={`${orbitron.className} fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm dark:bg-black/60`}>
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl transition-colors duration-300 dark:border-slate-800/60 dark:bg-[#0b0e14]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-200 p-5 dark:border-slate-800/60">

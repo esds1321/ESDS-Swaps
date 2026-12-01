@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -16,6 +17,11 @@ import type {
 
 import PaymentStatus from "./PaymentStatus";
 
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
+
 interface HistoryCardProps {
   payment: Payment;
 }
@@ -27,14 +33,16 @@ export default function HistoryCard({
     payment.type === "pay";
 
   return (
-    <Card className="rounded-2xl p-5 transition-all hover:shadow-lg">
-
-      <div className="flex items-start justify-between">
-
-        <div className="flex items-center gap-4">
-
+    <Card
+      className={`
+        ${orbitron.className}
+        rounded-2xl p-5 transition-all hover:shadow-lg
+      `}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-4">
           <div
-            className={`flex h-12 w-12 items-center justify-center rounded-full ${
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
               isPay
                 ? "bg-red-500/10"
                 : "bg-green-500/10"
@@ -47,108 +55,97 @@ export default function HistoryCard({
             )}
           </div>
 
-          <div>
-
-            <h3 className="font-semibold">
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-bold tracking-wide sm:text-base">
               {payment.merchantName}
             </h3>
 
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-0.5 truncate text-xs font-medium tracking-wider text-muted-foreground">
               {payment.invoiceId}
             </p>
-
           </div>
-
         </div>
 
         <PaymentStatus
           status={payment.status}
         />
-
       </div>
 
-      <div className="mt-5 grid gap-3 text-sm">
-
-        <div className="flex items-center justify-between">
-
-          <span className="text-muted-foreground">
+      <div className="mt-5 grid gap-3 text-xs sm:text-sm">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-medium tracking-normal text-muted-foreground">
             Amount
           </span>
 
-          <span className="font-semibold">
+          <span className="font-bold tracking-wide">
             {payment.currency}{" "}
             {payment.amount.toLocaleString()}
           </span>
-
         </div>
 
-        <div className="flex items-center justify-between">
-
-          <span className="text-muted-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-medium tracking-normal text-muted-foreground">
             Token
           </span>
 
-          <Badge variant="outline">
+          <Badge
+            variant="outline"
+            className={`${orbitron.className} text-[11px] font-semibold tracking-wider`}
+          >
             {payment.token}
           </Badge>
-
         </div>
 
-        <div className="flex items-center justify-between">
-
-          <span className="text-muted-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-medium tracking-normal text-muted-foreground">
             Network
           </span>
 
-          <Badge variant="secondary">
+          <Badge
+            variant="secondary"
+            className={`${orbitron.className} text-[11px] font-semibold tracking-wider`}
+          >
             {payment.network}
           </Badge>
-
         </div>
 
         {payment.txHash && (
-          <div className="flex items-center justify-between">
-
-            <span className="text-muted-foreground">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium tracking-normal text-muted-foreground">
               Tx Hash
             </span>
 
             <span className="max-w-40 truncate font-mono text-xs">
               {payment.txHash}
             </span>
-
           </div>
         )}
-
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t pt-4 text-xs text-muted-foreground">
+      <div className="mt-5 flex items-center justify-between gap-2 border-t pt-4 text-[11px] font-medium tracking-wider text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-2">
+          <Clock3 className="h-4 w-4 shrink-0" />
 
-        <div className="flex items-center gap-2">
-
-          <Clock3 className="h-4 w-4" />
-
-          {new Date(
-            payment.createdAt,
-          ).toLocaleString()}
-
+          <span className="truncate">
+            {new Date(
+              payment.createdAt,
+            ).toLocaleString()}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 font-semibold">
+          <ReceiptText className="h-4 w-4 shrink-0" />
 
-          <ReceiptText className="h-4 w-4" />
-
-          {payment.type === "pay"
-            ? "Payment"
-            : payment.type ===
-                "receive"
-              ? "Receive"
-              : "Refund"}
-
+          <span>
+            {payment.type === "pay"
+              ? "Payment"
+              : payment.type ===
+                  "receive"
+                ? "Receive"
+                : "Refund"}
+          </span>
         </div>
-
       </div>
-
     </Card>
   );
 }

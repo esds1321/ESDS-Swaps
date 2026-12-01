@@ -1,6 +1,11 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { X } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenHeaderProps {
   onClose: () => void;
@@ -11,7 +16,8 @@ export default function TokenHeader({
 }: TokenHeaderProps) {
   return (
     <header
-      className="
+      className={`
+        ${orbitron.className}
         flex
         h-16
         shrink-0
@@ -24,7 +30,7 @@ export default function TokenHeader({
         bg-background
 
         px-5
-      "
+      `}
     >
       {/* Left */}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Orbitron } from "next/font/google";
 import {
   Coins,
   TrendingUp,
@@ -8,6 +9,10 @@ import {
   Flame,
   Info,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface InfoItem {
   icon: ReactNode;
@@ -45,7 +50,7 @@ const ITEMS: InfoItem[] = [
 export default function DepositInfo() {
   return (
     <div
-      className="
+      className={`${orbitron.className}
         rounded-2xl
         md:rounded-3xl
         border
@@ -59,7 +64,7 @@ export default function DepositInfo() {
         dark:shadow-none
         transition-colors
         duration-300
-      "
+      `}
     >
       {/* Header */}
       <div className="mb-6 flex items-start gap-3">

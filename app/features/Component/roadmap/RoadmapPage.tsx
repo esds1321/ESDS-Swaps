@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import LandingNavbar from "@/app/features/Component/landing/LandingNavbar";
 
 import RoadmapHero from "./RoadmapHero";
@@ -7,10 +8,15 @@ import RoadmapTimeline from "./RoadmapTimeline";
 import RoadmapProgress from "./RoadmapProgress";
 import RoadmapVision from "./RoadmapVision";
 
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 export default function RoadmapPage() {
   return (
     <main
-      className="
+      className={`
+        ${orbitron.className}
         min-h-screen
         bg-slate-50
         text-slate-900
@@ -18,7 +24,7 @@ export default function RoadmapPage() {
         duration-300
         dark:bg-[#0b0e14]
         dark:text-white
-      "
+      `}
     >
       {/* Navigation */}
       <LandingNavbar />

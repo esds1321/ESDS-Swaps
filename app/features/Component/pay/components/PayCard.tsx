@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import { FileText, History, X } from "lucide-react";
 
 import { Card } from "@/app/features/Component/Swaps/ui/card";
@@ -23,6 +24,10 @@ import PaymentSummary from "./PaymentSummary";
 import NetworkSelector from "./NetworkSelector";
 // 1. TAMBAHKAN IMPORT INI
 import CurrencySelector from "./CurrencySelector";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface PayCardProps {
   onGenerateQr: (qr: QRCodeData) => void;
@@ -114,7 +119,7 @@ export default function PayCard({ onGenerateQr }: PayCardProps) {
 
   return (
     <>
-      <Card className="w-full overflow-hidden rounded-2xl border-gray-200 bg-white shadow-xl dark:border-white/5 dark:bg-[#0B0E14] sm:rounded-3xl">
+      <Card className={`${orbitron.className} w-full overflow-hidden rounded-2xl border-gray-200 bg-white shadow-xl dark:border-white/5 dark:bg-[#0B0E14] sm:rounded-3xl`}>
 
         {/* Header */}
         <div className="flex flex-row items-center justify-between p-4 sm:p-5">

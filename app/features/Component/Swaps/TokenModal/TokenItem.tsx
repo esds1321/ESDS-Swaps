@@ -9,6 +9,7 @@ import React, {
 } from "react";
 
 import Image from "next/image";
+import { Orbitron } from "next/font/google";
 import { Star, CheckCircle2 } from "lucide-react";
 
 import { TokenInfo } from "@/app/types/token";
@@ -17,6 +18,10 @@ import { CHAINS } from "@/app/configs/chains";
 import { usePriceStore } from "@/app/store/price-store";
 import { useTokenBalance } from "@/app/features/Component/hooks/useTokenBalance";
 import { getTokenPrice } from "@/app/features/Component/services/prices";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenItemProps {
   token: TokenInfo;
@@ -139,7 +144,7 @@ function TokenItem({
       onMouseEnter={handleMouseEnter}
       onTouchStart={handleMouseEnter}
       // 5. Rapikan class Tailwind menjadi single-line string
-      className={`group flex items-center justify-between rounded-xl border px-3 py-2 transition-all duration-200 cursor-pointer ${
+      className={`${orbitron.className} group flex items-center justify-between rounded-xl border px-3 py-2 transition-all duration-200 cursor-pointer ${
         active
           ? "border-blue-500/40 bg-blue-50 dark:bg-blue-500/10"
           : "border-slate-200 dark:border-slate-800/60 bg-white dark:bg-[#0b0e14] hover:border-blue-500/30 hover:bg-slate-50 dark:hover:bg-[#131823]"

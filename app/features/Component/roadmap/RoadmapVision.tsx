@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   Rocket,
   Globe,
@@ -8,6 +9,10 @@ import {
   Users,
   Sparkles,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 const visions = [
   {
@@ -39,7 +44,8 @@ const visions = [
 export default function RoadmapVision() {
   return (
     <section
-      className="
+      className={`
+        ${orbitron.className}
         overflow-hidden
         rounded-3xl
         border
@@ -57,7 +63,7 @@ export default function RoadmapVision() {
         dark:via-[#131823]
         dark:to-[#131823]
         dark:shadow-none
-      "
+      `}
     >
       {/* Header */}
       <div className="mx-auto max-w-3xl text-center">

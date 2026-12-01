@@ -1,9 +1,14 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import { Orbitron } from "next/font/google";
 import Image from "next/image";
 import { AlertCircle, Wallet } from "lucide-react";
 import { formatUnits } from "viem";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export interface TokenBalance {
   raw: bigint;
@@ -113,7 +118,7 @@ export default function TokenAmountInput({
 
   return (
     <div
-      className={`
+      className={`${orbitron.className}
         rounded-2xl
         border
         p-5

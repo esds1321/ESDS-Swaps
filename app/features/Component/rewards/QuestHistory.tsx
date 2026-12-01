@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
+import { Orbitron } from "next/font/google";
 import type { LucideIcon } from "lucide-react";
 
 import {
@@ -21,7 +21,12 @@ import {
   Search,
   ExternalLink,
   CalendarDays,
+  Check,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface RewardHistoryItem {
   id: number | string;
@@ -37,6 +42,14 @@ interface RewardsHistoryProps {
   history: RewardHistoryItem[];
 }
 
+type FilterCategory =
+  | "all"
+  | "swap"
+  | "daily"
+  | "referral"
+  | "achievement"
+  | "liquidity";
+
 interface ActivityConfig {
   title: string;
   icon: LucideIcon;
@@ -45,7 +58,7 @@ interface ActivityConfig {
   borderColor: string;
 }
 
-const filters = [
+const filters: { label: string; value: FilterCategory }[] = [
   { label: "All Activities", value: "all" },
   { label: "Swaps", value: "swap" },
   { label: "Daily", value: "daily" },
@@ -54,7 +67,10 @@ const filters = [
   { label: "Liquidity", value: "liquidity" },
 ];
 
-const activityConfig: Record<string, ActivityConfig> = {
+const activityConfig: Record<
+  Exclude<FilterCategory, "all">,
+  ActivityConfig
+> = {
   swap: {
     title: "Swap Completed",
     icon: Zap,
@@ -99,13 +115,10 @@ function normalizeType(type: string) {
     .replace(/[\s-]+/g, "_");
 }
 
-function getCategory(type: string) {
+function getCategory(type: string): string {
   const normalized = normalizeType(type);
 
-  if (
-    normalized.includes("swap") ||
-    normalized.includes("trade")
-  ) {
+  if (normalized.includes("swap") || normalized.includes("trade")) {
     return "swap";
   }
 
@@ -118,10 +131,7 @@ function getCategory(type: string) {
     return "daily";
   }
 
-  if (
-    normalized.includes("referral") ||
-    normalized.includes("refer")
-  ) {
+  if (normalized.includes("referral") || normalized.includes("refer")) {
     return "referral";
   }
 
@@ -144,7 +154,7 @@ function getCategory(type: string) {
 }
 
 function formatActivityTitle(type: string) {
-  const category = getCategory(type);
+  const category = getCategory(type) as Exclude<FilterCategory, "all">;
 
   if (activityConfig[category]) {
     return activityConfig[category].title;
@@ -159,31 +169,17 @@ function formatActivityTitle(type: string) {
 }
 
 function getActivityConfig(type: string): ActivityConfig {
-  const category = getCategory(type);
+  const category = getCategory(type) as Exclude<FilterCategory, "all">;
 
   return (
     activityConfig[category] ?? {
       title: formatActivityTitle(type),
       icon: Activity,
-      color: "text-primary",
-      bgColor: "bg-primary/10",
-      borderColor: "border-primary/20",
+      color: "text-blue-500",
+      bgColor: "bg-blue-500/10",
+      borderColor: "border-blue-500/20",
     }
   );
-}
-
-function formatDate(value: string) {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Unknown date";
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
 }
 
 function formatTime(value: string) {
@@ -244,14 +240,16 @@ function groupByDate(items: RewardHistoryItem[]) {
   });
 }
 
-export function RewardsHistory({
-  history,
-}: RewardsHistoryProps) {
-  const [activeFilter, setActiveFilter] = useState("all");
+export function RewardsHistory({ history }: RewardsHistoryProps) {
+  const [activeFilter, setActiveFilter] = useState<FilterCategory>("all");
   const [visibleCount, setVisibleCount] = useState(8);
   const [searchQuery, setSearchQuery] = useState("");
+  const [copiedId, setCopiedId] = useState<string | number | null>(null);
 
-  const safeHistory = Array.isArray(history) ? history : [];
+  const safeHistory = useMemo(
+    () => (Array.isArray(history) ? history : []),
+    [history]
+  );
 
   // --------------------------------------------------
   // SUMMARY
@@ -260,8 +258,7 @@ export function RewardsHistory({
   const totalXP = useMemo(
     () =>
       safeHistory.reduce(
-        (total, item) =>
-          total + Number(item.xp_amount || 0),
+        (total, item) => total + Number(item.xp_amount || 0),
         0
       ),
     [safeHistory]
@@ -277,7 +274,7 @@ export function RewardsHistory({
   // --------------------------------------------------
 
   const filterCounts = useMemo(() => {
-    const counts: Record<string, number> = {
+    const counts: Record<FilterCategory, number> = {
       all: safeHistory.length,
       swap: 0,
       daily: 0,
@@ -287,9 +284,9 @@ export function RewardsHistory({
     };
 
     safeHistory.forEach((item) => {
-      const category = getCategory(item.reward_type);
+      const category = getCategory(item.reward_type) as FilterCategory;
 
-      if (category in counts && category !== "all") {
+      if (category !== "all" && category in counts) {
         counts[category]++;
       }
     });
@@ -306,8 +303,7 @@ export function RewardsHistory({
 
     if (activeFilter !== "all") {
       result = result.filter(
-        (item) =>
-          getCategory(item.reward_type) === activeFilter
+        (item) => getCategory(item.reward_type) === activeFilter
       );
     }
 
@@ -340,42 +336,64 @@ export function RewardsHistory({
     });
   }, [safeHistory, activeFilter, searchQuery]);
 
-  const visibleHistory = filteredHistory.slice(
-    0,
-    visibleCount
-  );
+  const visibleHistory = filteredHistory.slice(0, visibleCount);
 
   const groupedHistory = useMemo(
     () => groupByDate(visibleHistory),
     [visibleHistory]
   );
 
+  const handleCopyHash = async (
+    id: string | number,
+    hash: string
+  ) => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(hash);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = hash;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((current) => (current === id ? null : current));
+      }, 1500);
+    } catch (error) {
+      console.error("Copy transaction hash failed:", error);
+    }
+  };
+
   // --------------------------------------------------
   // RENDER
   // --------------------------------------------------
 
   return (
-    <section className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800/70 dark:bg-[#0b0e14]">
+    <section className={`${orbitron.className} w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800/70 dark:bg-[#0b0e14]`}>
       {/* HEADER */}
       <div className="relative overflow-hidden border-b border-slate-200 p-4 dark:border-slate-800/70 sm:p-6">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-primary/5 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-blue-500/10 blur-3xl" />
 
         <div className="relative flex items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-                <History className="h-5 w-5 text-primary" />
-              </div>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10">
+              <History className="h-5 w-5 text-blue-500" />
+            </div>
 
-              <div>
-                <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
-                  Quest History
-                </h2>
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
+                Quest History
+              </h2>
 
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Your rewards activity and XP records
-                </p>
-              </div>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                Your rewards activity and XP records
+              </p>
             </div>
           </div>
 
@@ -391,7 +409,7 @@ export function RewardsHistory({
         <div className="mt-6 grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800/70 dark:bg-[#131823] sm:p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                 <Zap className="h-4 w-4 text-yellow-500" />
                 <span className="text-[10px] font-medium sm:text-xs">
                   Total XP Earned
@@ -406,26 +424,26 @@ export function RewardsHistory({
                 {formatXP(totalXP)}
               </p>
 
-              <span className="text-xs font-bold text-primary">
+              <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
                 XP
               </span>
             </div>
 
-            <p className="mt-1 text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
               Across all recorded activities
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800/70 dark:bg-[#131823] sm:p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                 <Activity className="h-4 w-4 text-blue-500" />
                 <span className="text-[10px] font-medium sm:text-xs">
                   Total Activities
                 </span>
               </div>
 
-              <Sparkles className="h-4 w-4 text-primary" />
+              <Sparkles className="h-4 w-4 text-blue-500" />
             </div>
 
             <div className="mt-3 flex items-baseline gap-1.5">
@@ -433,12 +451,12 @@ export function RewardsHistory({
                 {formatXP(safeHistory.length)}
               </p>
 
-              <span className="text-xs font-semibold text-muted-foreground">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Records
               </span>
             </div>
 
-            <p className="mt-1 text-[10px] text-muted-foreground">
+            <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
               {formatXP(averageXP)} XP average per activity
             </p>
           </div>
@@ -448,14 +466,14 @@ export function RewardsHistory({
       {/* FILTERS */}
       <div className="border-b border-slate-200 px-4 py-4 dark:border-slate-800/70 sm:px-6">
         <div className="mb-3 flex items-center gap-2">
-          <Filter className="h-4 w-4 text-muted-foreground" />
+          <Filter className="h-4 w-4 text-slate-500 dark:text-slate-400" />
 
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
             Activity Categories
           </span>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex gap-2 overflow-x-auto pb-1">
           {filters.map((filter) => {
             const isActive = activeFilter === filter.value;
             const count = filterCounts[filter.value] ?? 0;
@@ -473,8 +491,8 @@ export function RewardsHistory({
                   text-[11px] font-semibold transition-all sm:text-xs
                   ${
                     isActive
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-slate-200 bg-white text-muted-foreground hover:border-primary/40 hover:text-foreground dark:border-slate-800/70 dark:bg-[#131823] dark:hover:bg-[#1a2130]"
+                      ? "border-blue-600 bg-blue-600 text-white shadow-sm dark:border-blue-500 dark:bg-blue-500"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-blue-500/40 hover:text-slate-900 dark:border-slate-800/70 dark:bg-[#131823] dark:text-slate-300 dark:hover:bg-[#1a2130] dark:hover:text-white"
                   }
                 `}
               >
@@ -486,7 +504,7 @@ export function RewardsHistory({
                     ${
                       isActive
                         ? "bg-white/20 text-white"
-                        : "bg-slate-100 text-muted-foreground dark:bg-slate-800"
+                        : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                     }
                   `}
                 >
@@ -505,14 +523,14 @@ export function RewardsHistory({
             Recent Activities
           </h3>
 
-          <p className="mt-1 text-[10px] text-muted-foreground">
+          <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
             Showing {visibleHistory.length} of{" "}
             {filteredHistory.length} activities
           </p>
         </div>
 
         <div className="relative w-full sm:max-w-[230px]">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
 
           <input
             type="text"
@@ -528,8 +546,8 @@ export function RewardsHistory({
               border-slate-200 bg-slate-50
               pl-9 pr-3 text-xs text-slate-900
               outline-none transition-colors
-              placeholder:text-muted-foreground
-              focus:border-primary/50 focus:ring-2 focus:ring-primary/10
+              placeholder:text-slate-400
+              focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/10
               dark:border-slate-800/70 dark:bg-[#131823]
               dark:text-white
             "
@@ -545,19 +563,17 @@ export function RewardsHistory({
               <div key={dateKey}>
                 {/* DATE GROUP */}
                 <div className="mb-2 flex items-center gap-2">
-                  <CalendarDays className="h-3.5 w-3.5 text-muted-foreground" />
+                  <CalendarDays className="h-3.5 w-3.5 text-slate-400" />
 
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {dateKey === "unknown"
                       ? "Unknown Date"
-                      : formatFullDate(
-                          `${dateKey}T12:00:00`
-                        )}
+                      : formatFullDate(`${dateKey}T12:00:00`)}
                   </p>
 
                   <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800/70" />
 
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-[9px] text-slate-500 dark:text-slate-400">
                     {items.length}{" "}
                     {items.length === 1 ? "activity" : "activities"}
                   </span>
@@ -566,12 +582,10 @@ export function RewardsHistory({
                 {/* ACTIVITY ITEMS */}
                 <div className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800/70">
                   {items.map((item) => {
-                    const config = getActivityConfig(
-                      item.reward_type
-                    );
-
+                    const config = getActivityConfig(item.reward_type);
                     const Icon = config.icon;
                     const xp = Number(item.xp_amount || 0);
+                    const isCopied = copiedId === item.id;
 
                     return (
                       <div
@@ -601,30 +615,26 @@ export function RewardsHistory({
                             sm:h-11 sm:w-11
                           `}
                         >
-                          <Icon
-                            className={`h-5 w-5 ${config.color}`}
-                          />
+                          <Icon className={`h-5 w-5 ${config.color}`} />
                         </div>
 
                         {/* ACTIVITY INFORMATION */}
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 items-center gap-1.5">
                             <h4 className="truncate text-xs font-bold text-slate-900 dark:text-white sm:text-sm">
-                              {formatActivityTitle(
-                                item.reward_type
-                              )}
+                              {formatActivityTitle(item.reward_type)}
                             </h4>
 
                             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />
                           </div>
 
-                          <p className="mt-1 truncate text-[10px] text-muted-foreground sm:text-xs">
+                          <p className="mt-1 truncate text-[10px] text-slate-500 dark:text-slate-400 sm:text-xs">
                             {item.description ||
                               "Reward transaction recorded"}
                           </p>
 
                           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <span className="flex items-center gap-1 text-[9px] text-muted-foreground sm:text-[10px]">
+                            <span className="flex items-center gap-1 text-[9px] text-slate-500 dark:text-slate-400 sm:text-[10px]">
                               <Clock className="h-3 w-3" />
                               {formatTime(item.created_at)}
                             </span>
@@ -633,7 +643,7 @@ export function RewardsHistory({
                               <>
                                 <span className="h-1 w-1 rounded-full bg-slate-400/50" />
 
-                                <span className="text-[9px] text-muted-foreground sm:text-[10px]">
+                                <span className="text-[9px] text-slate-500 dark:text-slate-400 sm:text-[10px]">
                                   Chain ID: {item.chain_id}
                                 </span>
                               </>
@@ -643,38 +653,33 @@ export function RewardsHistory({
                           {item.transaction_hash && (
                             <button
                               type="button"
-                              onClick={() => {
-                                navigator.clipboard
-                                  .writeText(
-                                    item.transaction_hash!
-                                  )
-                                  .catch((error) =>
-                                    console.error(
-                                      "Copy transaction hash failed:",
-                                      error
-                                    )
-                                  );
-                              }}
+                              onClick={() =>
+                                void handleCopyHash(
+                                  item.id,
+                                  item.transaction_hash!
+                                )
+                              }
                               title="Copy transaction hash"
                               className="
                                 mt-2 flex max-w-full
                                 items-center gap-1.5
-                                text-[9px] text-muted-foreground
+                                text-[9px] text-slate-500
                                 transition-colors
-                                hover:text-primary sm:text-[10px]
+                                hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 sm:text-[10px]
                               "
                             >
                               <span className="truncate font-mono">
                                 TX:{" "}
-                                {item.transaction_hash.slice(
-                                  0,
-                                  10
-                                )}
+                                {item.transaction_hash.slice(0, 10)}
                                 ...
                                 {item.transaction_hash.slice(-6)}
                               </span>
 
-                              <ExternalLink className="h-3 w-3 shrink-0" />
+                              {isCopied ? (
+                                <Check className="h-3 w-3 shrink-0 text-green-500" />
+                              ) : (
+                                <ExternalLink className="h-3 w-3 shrink-0" />
+                              )}
                             </button>
                           )}
                         </div>
@@ -683,16 +688,14 @@ export function RewardsHistory({
                         <div className="shrink-0 text-right">
                           <p
                             className={`text-sm font-bold tracking-tight sm:text-base ${
-                              xp >= 0
-                                ? "text-green-500"
-                                : "text-red-500"
+                              xp >= 0 ? "text-green-500" : "text-red-500"
                             }`}
                           >
                             {xp >= 0 ? "+" : ""}
                             {formatXP(xp)}
                           </p>
 
-                          <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                          <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             XP
                           </p>
 
@@ -716,9 +719,9 @@ export function RewardsHistory({
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-14 text-center dark:border-slate-800/70">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800/70 dark:bg-[#131823]">
               {searchQuery ? (
-                <Search className="h-6 w-6 text-muted-foreground" />
+                <Search className="h-6 w-6 text-slate-400" />
               ) : (
-                <History className="h-6 w-6 text-muted-foreground" />
+                <History className="h-6 w-6 text-slate-400" />
               )}
             </div>
 
@@ -730,7 +733,7 @@ export function RewardsHistory({
                   : "No activities found"}
             </h3>
 
-            <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               {safeHistory.length === 0
                 ? "Your XP rewards and completed quests will appear here once you start earning."
                 : searchQuery
@@ -760,15 +763,13 @@ export function RewardsHistory({
         {visibleCount < filteredHistory.length ? (
           <button
             type="button"
-            onClick={() =>
-              setVisibleCount((prev) => prev + 8)
-            }
+            onClick={() => setVisibleCount((prev) => prev + 8)}
             className="
               flex w-full items-center justify-center gap-2
               rounded-xl border border-slate-200
               bg-slate-50 py-3 text-xs font-semibold
               text-slate-700 transition-all
-              hover:border-primary/40 hover:bg-slate-100
+              hover:border-blue-500/40 hover:bg-slate-100
               dark:border-slate-800/70 dark:bg-[#131823]
               dark:text-slate-200 dark:hover:bg-[#1a2130]
               sm:text-sm
@@ -778,7 +779,7 @@ export function RewardsHistory({
             <ChevronDown className="h-4 w-4" />
           </button>
         ) : (
-          <div className="flex items-center justify-center gap-2 py-1 text-[10px] text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 py-1 text-[10px] text-slate-500 dark:text-slate-400">
             <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
             You are all caught up
           </div>

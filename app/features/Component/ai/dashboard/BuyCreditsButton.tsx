@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 import { Plus } from "lucide-react";
 import { useAccount } from "wagmi";
 
 import ConnectWalletModal from "../modal/ConnectWalletModal";
 import PaymentModal from "../modal/PaymentModal";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
 
 export default function BuyCreditsButton() {
   const { isConnected } = useAccount();
@@ -27,8 +33,10 @@ export default function BuyCreditsButton() {
       <button
         type="button"
         onClick={handleClick}
-        className="
+        className={`
+          ${orbitron.className}
           inline-flex
+          shrink-0
           items-center
           justify-center
           gap-2
@@ -36,7 +44,9 @@ export default function BuyCreditsButton() {
           bg-blue-600
           px-5
           py-3
+          text-xs
           font-semibold
+          tracking-wider
           text-white
           shadow-lg
           shadow-blue-500/20
@@ -47,9 +57,9 @@ export default function BuyCreditsButton() {
           active:scale-95
           dark:bg-blue-500
           dark:hover:bg-blue-400
-        "
+        `}
       >
-        <Plus size={18} />
+        <Plus size={18} className="shrink-0" />
         Buy AI Credits
       </button>
 

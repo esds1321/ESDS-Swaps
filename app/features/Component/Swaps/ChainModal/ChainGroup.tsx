@@ -1,7 +1,12 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import ChainItem from "./ChainItem";
 import type { ChainGroupProps } from "./types";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function ChainGroup({
   title,
@@ -11,7 +16,7 @@ export default function ChainGroup({
   emptyMessage,
 }: ChainGroupProps) {
   return (
-    <section className="space-y-3">
+    <section className={`${orbitron.className} space-y-3`}>
       <div className="flex items-center justify-between">
         <h3
           className="

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Orbitron } from "next/font/google";
 import { Clock3, Fuel, Route, TrendingDown, LucideIcon } from "lucide-react";
 import { useSwapStore } from "@/app/store/swap-store";
 import { useTokenStore } from "@/app/store/token-store";
@@ -8,6 +9,10 @@ import { useTokenStore } from "@/app/store/token-store";
 import { formatPercent, formatTokenAmount } from "@/app/utills/format";
 import RouteFlow from "./RouteFlow";
 import { useNetworkFee } from "@/app/features/Component/hooks/useNetworkFee";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function RoutePreview() {
   const { quote, loading, quoteExpiresAt } = useSwapStore();
@@ -45,7 +50,8 @@ export default function RoutePreview() {
   if (loading) {
     return (
       <div
-        className="
+        className={`
+          ${orbitron.className}
           rounded-xl
           border
           border-slate-200 dark:border-slate-800/60
@@ -53,7 +59,7 @@ export default function RoutePreview() {
           p-3.5
           animate-pulse
           transition-colors
-        "
+        `}
       >
         <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-slate-700/50" />
         <div className="mt-4 space-y-2.5">
@@ -73,7 +79,8 @@ export default function RoutePreview() {
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         overflow-hidden
         rounded-xl
         border
@@ -81,7 +88,7 @@ export default function RoutePreview() {
         bg-white dark:bg-black/20
         transition-all
         duration-300
-      "
+      `}
     >
       {/* Header (Bisa Diklik untuk Toggle) */}
       <div

@@ -1,11 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { ChevronDown } from "lucide-react";
 
 import type { ChainInfo } from "@/app/types/chain";
 import type { TokenInfo } from "@/app/types/token";
 
 import TokenLogo from "@/app/features/Component/common/TokenLogo";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface AssetSelectorProps {
   chain?: ChainInfo | null;
@@ -22,7 +27,8 @@ export default function AssetSelector({
     <button
       type="button"
       onClick={onClick}
-      className="
+      className={`
+        ${orbitron.className}
         group
 
         flex
@@ -50,7 +56,7 @@ export default function AssetSelector({
         dark:hover:bg-black/50
 
         active:scale-[0.99]
-      "
+      `}
     >
       <div className="flex min-w-0 items-center gap-3">
         {token && chain ? (

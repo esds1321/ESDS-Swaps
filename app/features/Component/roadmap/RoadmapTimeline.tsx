@@ -1,5 +1,6 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   CheckCircle2,
   Clock3,
@@ -9,9 +10,13 @@ import {
 import { roadmapData } from "./roadmapData";
 import RoadmapCard from "./RoadmapCard";
 
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 export default function RoadmapTimeline() {
   return (
-    <section className="space-y-14">
+    <section className={`${orbitron.className} space-y-14`}>
       {/* Header */}
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600 transition-colors dark:text-blue-400">

@@ -1,9 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 export default function RiskContent() {
   return (
     <article
-      className="
+      className={`
+        ${orbitron.className}
         mx-auto
         max-w-4xl
         space-y-10
@@ -12,12 +19,12 @@ export default function RiskContent() {
         text-slate-600
         transition-colors
         dark:text-slate-300
-      "
+      `}
     >
       {/* Introduction */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          1. General Risk Notice
+1. General Risk Notice
         </h3>
 
         <p className="mt-4">
@@ -38,7 +45,7 @@ export default function RiskContent() {
       {/* Market */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          2. Market Volatility
+2. Market Volatility
         </h3>
 
         <p className="mt-4">
@@ -59,7 +66,7 @@ export default function RiskContent() {
       {/* Wallet */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          3. Self-Custody Responsibility
+3. Self-Custody Responsibility
         </h3>
 
         <p className="mt-4">
@@ -76,7 +83,7 @@ export default function RiskContent() {
       {/* Smart Contracts */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          4. Smart Contract Risks
+4. Smart Contract Risks
         </h3>
 
         <p className="mt-4">
@@ -94,7 +101,7 @@ export default function RiskContent() {
       {/* Blockchain */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          5. Blockchain Transactions
+5. Blockchain Transactions
         </h3>
 
         <p className="mt-4">
@@ -114,7 +121,7 @@ export default function RiskContent() {
       {/* Security */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          6. Wallet Security
+6. Wallet Security
         </h3>
 
         <p className="mt-4">
@@ -131,7 +138,7 @@ export default function RiskContent() {
       {/* Third Party */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          7. Third-Party Services
+7. Third-Party Services
         </h3>
 
         <p className="mt-4">
@@ -149,7 +156,7 @@ export default function RiskContent() {
       {/* Regulatory */}
       <section>
         <h3 className="text-xl font-semibold text-slate-900 transition-colors dark:text-white">
-          8. Regulatory Risks
+8. Regulatory Risks
         </h3>
 
         <p className="mt-4">
@@ -167,7 +174,7 @@ export default function RiskContent() {
       {/* Disclaimer */}
       <section className="rounded-2xl border border-blue-600/20 bg-blue-50/80 p-6 transition-colors dark:border-blue-400/20 dark:bg-blue-500/10">
         <h3 className="text-xl font-semibold text-blue-600 transition-colors dark:text-blue-400">
-          9. Important Disclaimer
+9. Important Disclaimer
         </h3>
 
         <p className="mt-4 text-slate-700 transition-colors dark:text-slate-300">

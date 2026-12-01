@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Loader2,
@@ -21,6 +22,10 @@ import { useWalletLiquidity } from "../hooks/useWalletLiquidity";
 
 import { useLiquidityStore } from "../stores/liquidity-store";
 import { usePoolStore } from "../stores/pool-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 const ZERO_ADDRESS =
   "0x0000000000000000000000000000000000000000" as Address;
@@ -184,7 +189,7 @@ export default function SupplyButton() {
         onClick={() =>
           openConnectModal?.()
         }
-        className="
+        className={`${orbitron.className}
           flex
           w-full
           items-center
@@ -201,7 +206,7 @@ export default function SupplyButton() {
           hover:bg-blue-700
           dark:bg-blue-500
           dark:hover:bg-blue-400
-        "
+        `}
       >
         <Wallet size={18} />
         Connect Wallet
@@ -218,7 +223,7 @@ export default function SupplyButton() {
       <button
         type="button"
         disabled
-        className="
+        className={`${orbitron.className}
           w-full
           cursor-not-allowed
           rounded-2xl
@@ -231,7 +236,7 @@ export default function SupplyButton() {
           dark:border-slate-800/60
           dark:bg-[#131823]
           dark:text-slate-400
-        "
+        `}
       >
         Select Pool
       </button>
@@ -252,7 +257,7 @@ export default function SupplyButton() {
               selectedPool.chainId,
           })
         }
-        className="
+        className={`${orbitron.className}
           w-full
           rounded-2xl
           bg-amber-500
@@ -261,7 +266,7 @@ export default function SupplyButton() {
           text-white
           transition-colors
           hover:bg-amber-600
-        "
+        `}
       >
         Switch Network
       </button>
@@ -342,7 +347,7 @@ export default function SupplyButton() {
       type="button"
       onClick={handleClick}
       disabled={disabled}
-      className={`flex w-full items-center justify-center gap-2 rounded-2xl py-4 font-semibold transition-all ${
+      className={`${orbitron.className} flex w-full items-center justify-center gap-2 rounded-2xl py-4 font-semibold transition-all ${
         disabled
           ? "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-800/60 dark:bg-[#131823] dark:text-slate-400"
           : "bg-blue-600 text-white shadow-lg shadow-blue-500/20 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400"

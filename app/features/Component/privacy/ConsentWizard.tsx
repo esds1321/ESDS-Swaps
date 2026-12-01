@@ -1,12 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import ConsentTabs, {
   type ConsentTab,
 } from "./ConsentTabs";
 
 import ScrollGuard from "./ScrollGuard";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface Props {
   onAccept: () => void;
@@ -63,12 +68,13 @@ export default function ConsentWizard({
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         flex
         h-full
         min-h-0
         flex-col
-      "
+      `}
     >
       {/* Scrollable Content */}
       <div

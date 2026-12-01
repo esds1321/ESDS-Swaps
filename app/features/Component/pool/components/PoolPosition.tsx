@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   Wallet,
@@ -11,6 +12,10 @@ import {
 } from "lucide-react";
 
 import { usePoolStore } from "../stores/pool-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface PoolPositionProps {
   onAddLiquidity?: () => void;
@@ -81,7 +86,7 @@ function PoolPosition({
   if (!selectedPool) {
     return (
       <div
-        className="
+        className={`${orbitron.className}
           rounded-3xl
           border
           border-slate-200
@@ -93,7 +98,7 @@ function PoolPosition({
           dark:border-slate-800/60
           dark:bg-[#0b0e14]
           dark:shadow-none
-        "
+        `}
       >
         <div className="flex flex-col items-center justify-center py-10 text-center">
           <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-500/15">
@@ -123,7 +128,7 @@ function PoolPosition({
   if (!position) {
     return (
       <div
-        className="
+        className={`${orbitron.className}
           rounded-3xl
           border
           border-slate-200
@@ -135,7 +140,7 @@ function PoolPosition({
           dark:border-slate-800/60
           dark:bg-[#0b0e14]
           dark:shadow-none
-        "
+        `}
       >
         <PositionHeader
           token0={
@@ -202,7 +207,7 @@ function PoolPosition({
 
   return (
     <div
-      className="
+      className={`${orbitron.className}
         rounded-3xl
         border
         border-slate-200
@@ -214,7 +219,7 @@ function PoolPosition({
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
         dark:shadow-none
-      "
+      `}
     >
       <PositionHeader
         token0={selectedPool.token0.symbol}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Orbitron } from "next/font/google";
 import { useAccount, useSwitchChain } from "wagmi";
 import AmountInput from "./AmountInput";
 import AssetSelector from "./AssetSelector";
@@ -27,6 +28,10 @@ import { ChainInfo } from "@/app/types/chain";
 import { CHAINS } from "@/app/configs/chains";
 
 import { ArrowDown, Settings } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 export default function SwapCard() {
   useTokenSync();
@@ -75,14 +80,14 @@ export default function SwapCard() {
   const toUsdValue = Number(toAmount || 0) * toPrice;
 
   /**
-   * Reset quote ketika pair berubah
+- Reset quote ketika pair berubah
    */
   useEffect(() => {
     resetQuote();
   }, [fromChain.id, toChain.id, fromToken?.address, toToken?.address, resetQuote]);
 
   /**
-   * Validasi input
+- Validasi input
    */
   useEffect(() => {
     setValid(
@@ -91,7 +96,7 @@ export default function SwapCard() {
   }, [fromAmount, quote?.calldata, setValid]);
 
   /**
-   * Ganti network
+- Ganti network
    */
   const handleFromChainChange = useCallback(
     async (chain: ChainInfo) => {
@@ -118,7 +123,7 @@ export default function SwapCard() {
   );
 
   /**
-   * Tukar arah swap
+- Tukar arah swap
    */
   const handleDirection = useCallback(() => {
     swapChains();
@@ -127,7 +132,8 @@ export default function SwapCard() {
 
   return (
     <div
-      className="
+      className={`
+        ${orbitron.className}
         mx-auto
         w-full
         md:max-w-[460px]
@@ -141,7 +147,7 @@ export default function SwapCard() {
         min-h-screen md:min-h-fit
         transition-colors
         duration-300
-      "
+      `}
     >
       {/* HEADER */}
       <div className="mb-5 flex items-center justify-between">

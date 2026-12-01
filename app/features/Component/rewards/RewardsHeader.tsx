@@ -1,7 +1,7 @@
-
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 
 import Navbar from "@/app/features/Component/layout/Navbar";
@@ -18,35 +18,39 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
+
 export function RewardsHeader() {
   const [showRules, setShowRules] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className={`${orbitron.className} space-y-6`}>
       {/* NAVBAR */}
       <Navbar />
 
       {/* QUEST HERO */}
       <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800/70 dark:bg-[#0f131c]">
         {/* Background Decoration */}
-        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-blue-500/5 blur-3xl" />
 
         <div className="relative p-5 sm:p-7 lg:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             {/* TITLE */}
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-100 dark:bg-blue-500/10 px-3 py-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
 
-                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-primary">
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-blue-700 dark:text-blue-400">
                   ESDS Rewards Program
                 </span>
               </div>
 
               <div className="mt-4 flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
-                  <Gift className="h-6 w-6 text-primary" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10">
+                  <Gift className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                 </div>
 
                 <div>
@@ -54,7 +58,7 @@ export function RewardsHeader() {
                     Quest Center
                   </h1>
 
-                  <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                  <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                     Explore · Complete · Earn
                   </p>
                 </div>
@@ -72,11 +76,12 @@ export function RewardsHeader() {
                   href="/swap"
                   className="
                     inline-flex items-center justify-center gap-2
-                    rounded-xl bg-primary px-5 py-3
-                    text-sm font-bold text-primary-foreground
+                    rounded-xl bg-blue-600 px-5 py-3
+                    text-sm font-bold text-white
                     shadow-sm transition-all duration-200
-                    hover:opacity-90 hover:shadow-lg
+                    hover:bg-blue-700 hover:shadow-lg
                     active:scale-[0.98]
+                    dark:bg-blue-500 dark:hover:bg-blue-600
                   "
                 >
                   <Zap className="h-4 w-4" />
@@ -98,7 +103,7 @@ export function RewardsHeader() {
                     dark:hover:bg-[#1a2130]
                   "
                 >
-                  <Info className="h-4 w-4 text-primary" />
+                  <Info className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   Quest Rules
                 </button>
               </div>
@@ -107,12 +112,12 @@ export function RewardsHeader() {
             {/* QUEST DECORATION */}
             <div className="hidden shrink-0 lg:block">
               <div className="relative flex h-44 w-44 items-center justify-center">
-                <div className="absolute inset-0 rounded-full border border-primary/10" />
-                <div className="absolute inset-4 rounded-full border border-dashed border-primary/20" />
-                <div className="absolute inset-8 rounded-full bg-primary/5 blur-xl" />
+                <div className="absolute inset-0 rounded-full border border-blue-500/10" />
+                <div className="absolute inset-4 rounded-full border border-dashed border-blue-500/20" />
+                <div className="absolute inset-8 rounded-full bg-blue-500/5 blur-xl" />
 
-                <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-primary/20 bg-primary/10 shadow-xl shadow-primary/5">
-                  <Trophy className="h-12 w-12 text-primary" />
+                <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-blue-500/20 bg-blue-500/10 shadow-xl shadow-blue-500/5">
+                  <Trophy className="h-12 w-12 text-blue-600 dark:text-blue-400" />
                 </div>
 
                 <div className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-xl border border-yellow-500/20 bg-yellow-500/10">
@@ -137,7 +142,7 @@ export function RewardsHeader() {
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
                   Earn XP
                 </p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">
                   Get rewarded for activities
                 </p>
               </div>
@@ -152,7 +157,7 @@ export function RewardsHeader() {
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
                   Unlock Badges
                 </p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">
                   Collect exclusive achievements
                 </p>
               </div>
@@ -167,7 +172,7 @@ export function RewardsHeader() {
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
                   On-chain Ecosystem
                 </p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">
                   Participate in ESDS Swap
                 </p>
               </div>
@@ -195,8 +200,8 @@ export function RewardsHeader() {
           >
             <div className="flex items-center justify-between border-b border-slate-200 p-5 dark:border-slate-800/70">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                  <Info className="h-5 w-5 text-primary" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10">
+                  <Info className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 </div>
 
                 <div>
@@ -207,7 +212,7 @@ export function RewardsHeader() {
                     Quest Rules
                   </h2>
 
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     ESDS Rewards Guidelines
                   </p>
                 </div>
@@ -217,7 +222,7 @@ export function RewardsHeader() {
                 type="button"
                 onClick={() => setShowRules(false)}
                 aria-label="Close quest rules"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-slate-100 dark:hover:bg-[#1a2130]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#1a2130]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -248,8 +253,8 @@ export function RewardsHeader() {
                 description="Connect your wallet to access your personal rewards and quest progress."
               />
 
-              <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
-                <p className="text-xs leading-relaxed text-muted-foreground">
+              <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-3">
+                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   Rewards and XP are subject to backend verification
                   and the eligibility rules of each activity.
                 </p>
@@ -260,7 +265,7 @@ export function RewardsHeader() {
               <button
                 type="button"
                 onClick={() => setShowRules(false)}
-                className="w-full rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90"
+                className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white transition-opacity hover:opacity-90 dark:bg-blue-500"
               >
                 Got It
               </button>
@@ -287,7 +292,7 @@ function RuleItem({
 }) {
   return (
     <div className="flex gap-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-[10px] font-bold text-primary">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10 text-[10px] font-bold text-blue-600 dark:text-blue-400">
         {number}
       </div>
 
@@ -296,7 +301,7 @@ function RuleItem({
           {title}
         </h3>
 
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           {description}
         </p>
       </div>

@@ -1,10 +1,15 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import type { TokenInfo } from "@/app/types/token";
 
 import TokenSearch from "./TokenSearch";
 import TokenImport from "./TokenImport";
 import TokenPanel from "./TokenPanel";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 interface TokenCenterProps {
   search: string;
@@ -66,7 +71,8 @@ export default function TokenCenter({
 }: TokenCenterProps) {
   return (
     <section
-      className="
+      className={`
+        ${orbitron.className}
         flex
         min-w-0
         flex-1
@@ -74,7 +80,7 @@ export default function TokenCenter({
         overflow-hidden
 
         bg-background
-      "
+      `}
     >
       {/* Search */}
 

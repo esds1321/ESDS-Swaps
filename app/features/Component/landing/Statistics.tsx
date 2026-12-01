@@ -1,11 +1,17 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import {
   Activity,
   ArrowLeftRight,
   Globe,
   Wallet,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "900"],
+});
 
 const STATS = [
   {
@@ -40,14 +46,25 @@ const STATS = [
 
 export default function Statistics() {
   return (
-    <section className="relative overflow-hidden bg-slate-50 dark:bg-[#050816] py-16 lg:py-28 transition-colors duration-300">
+    <section
+      className={`
+        ${orbitron.className}
+        relative
+        overflow-hidden
+        bg-slate-50
+        py-16
+        transition-colors
+        duration-300
+        dark:bg-[#050816]
+        lg:py-28
+      `}
+    >
       {/* Background Glow */}
-      <div className="absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-blue-500/20 dark:bg-blue-600/10 blur-[140px]" />
+      <div className="pointer-events-none absolute left-1/2 top-0 h-80 w-80 -translate-x-1/2 rounded-full bg-blue-500/20 blur-[140px] dark:bg-blue-600/10" />
 
-      <div className="relative mx-auto max-w-7xl px-6">
-        
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         {/* Header Section */}
-        <div className="mx-auto mb-12 lg:mb-16 max-w-3xl text-center">
+        <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12 lg:mb-16">
           <span
             className="
               inline-block
@@ -55,35 +72,36 @@ export default function Statistics() {
               border
               border-blue-500/30
               bg-blue-100
-              dark:bg-blue-500/10
               px-4
               py-2
               text-xs
-              sm:text-sm
               font-medium
+              tracking-wider
               text-blue-700
-              dark:text-blue-400
               transition-colors
+              dark:bg-blue-500/10
+              dark:text-blue-400
+              sm:text-sm
             "
           >
             Live Ecosystem
           </span>
 
-          <h2 className="mt-6 text-3xl font-black text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
+          <h2 className="mt-5 text-2xl font-black tracking-wide text-slate-900 dark:text-white sm:mt-6 sm:text-4xl lg:text-5xl">
             ESDS Swap
-            <span className="bg-gradient-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent dark:from-cyan-400 dark:to-blue-500">
               {" "}Statistics
             </span>
           </h2>
 
-          <p className="mt-4 text-sm sm:text-base lg:text-lg leading-relaxed text-slate-600 dark:text-slate-400">
-             Our infrastructure continues to grow alongside transaction volumes,
-             active users, and expanding multi-chain support.
+          <p className="mt-3 text-xs leading-relaxed tracking-normal text-slate-600 dark:text-slate-400 sm:mt-4 sm:text-sm lg:text-base lg:leading-8">
+            Our infrastructure continues to grow alongside transaction volumes,
+            active users, and expanding multi-chain support.
           </p>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 xl:grid-cols-4 lg:gap-8">
+        {/* Stats Grid: 2 kolom di mobile, 4 kolom di layar besar */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:gap-8 xl:grid-cols-4">
           {STATS.map((item) => {
             const Icon = item.icon;
 
@@ -94,64 +112,72 @@ export default function Statistics() {
                   group
                   relative
                   flex
+                  min-h-[140px]
                   flex-col
                   items-center
                   justify-center
-                  aspect-square
                   rounded-2xl
-                  lg:rounded-3xl
                   border
                   border-slate-200
-                  dark:border-white/10
                   bg-white
-                  dark:bg-slate-900/70
                   p-4
-                  sm:p-6
-                  lg:p-8
                   text-center
-                  backdrop-blur-xl
                   shadow-sm
-                  dark:shadow-none
+                  backdrop-blur-xl
                   transition-all
                   duration-300
-                  hover:-translate-y-2
+                  hover:-translate-y-1.5
                   hover:border-cyan-500/60
+                  dark:border-white/10
+                  dark:bg-slate-900/70
+                  dark:shadow-none
                   dark:hover:border-cyan-500/40
+                  sm:min-h-[180px]
+                  sm:p-6
+                  lg:min-h-[240px]
+                  lg:rounded-3xl
+                  lg:p-8
                 "
               >
                 {/* Icon Wrapper Responsif */}
                 <div
                   className={`
                     mb-3
-                    lg:mb-6
-                    inline-flex
+                    flex
+                    h-10
+                    w-10
+                    shrink-0
+                    items-center
+                    justify-center
                     rounded-xl
-                    lg:rounded-2xl
-                    p-2.5
-                    lg:p-4
                     transition-colors
+                    sm:h-12
+                    sm:w-12
+                    lg:mb-6
+                    lg:h-14
+                    lg:w-14
+                    lg:rounded-2xl
                     ${item.bg}
                   `}
                 >
                   <Icon
-                    className={`h-5 w-5 lg:h-8 lg:w-8 ${item.color}`}
+                    className={`h-5 w-5 shrink-0 lg:h-7 lg:w-7 ${item.color}`}
                   />
                 </div>
 
                 {/* Value / Angka Statistik */}
-                <h3 className="text-xl sm:text-2xl lg:text-4xl font-black text-slate-900 dark:text-white transition-colors">
+                <h3 className="text-xl font-black tracking-wide text-slate-900 transition-colors dark:text-white sm:text-2xl lg:text-3xl">
                   {item.value}
                 </h3>
 
                 {/* Title / Label */}
-                <p className="mt-1 lg:mt-3 text-[11px] sm:text-xs lg:text-base text-slate-600 dark:text-slate-400 font-medium transition-colors">
+                <p className="mt-1 text-xs font-medium tracking-wide text-slate-600 transition-colors dark:text-slate-400 sm:text-sm lg:mt-3 lg:text-base">
                   {item.title}
                 </p>
               </div>
             );
           })}
         </div>
-
       </div>
     </section>
   );

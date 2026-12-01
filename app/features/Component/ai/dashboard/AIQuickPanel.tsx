@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Orbitron } from "next/font/google";
 
 import {
   ChevronDown,
@@ -11,6 +12,11 @@ import {
 import CreditBadge from "./CreditBadge";
 import CreditProgress from "./CreditProgress";
 import BuyCreditsButton from "./BuyCreditsButton";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+});
 
 interface AIQuickPanelProps {
   onOpenAgents?: () => void;
@@ -31,7 +37,7 @@ export default function AIQuickPanel({
   }
 
   return (
-    <section className="md:hidden">
+    <section className={`${orbitron.className} md:hidden`}>
       <div
         className="
           overflow-hidden
@@ -82,8 +88,9 @@ export default function AIQuickPanel({
                 border-slate-200
                 bg-slate-50
                 p-1.5
-                text-sm
-                font-medium
+                text-xs
+                font-semibold
+                tracking-wide
                 text-slate-600
                 transition-colors
                 hover:border-blue-500/40
@@ -146,8 +153,9 @@ export default function AIQuickPanel({
             <div>
               <h3
                 className="
-                  text-sm
-                  font-semibold
+                  text-xs
+                  font-bold
+                  tracking-wide
                   text-slate-900
                   dark:text-white
                 "
@@ -158,8 +166,10 @@ export default function AIQuickPanel({
               <p
                 className="
                   mt-1
-                  text-xs
+                  text-[11px]
+                  font-medium
                   leading-5
+                  tracking-normal
                   text-slate-500
                   dark:text-slate-400
                 "

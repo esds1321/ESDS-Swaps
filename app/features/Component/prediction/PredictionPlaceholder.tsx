@@ -1,6 +1,6 @@
-﻿
-"use client";
+﻿"use client";
 
+import { Orbitron } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -13,6 +13,10 @@ import {
   Sparkles,
   Wallet,
 } from "lucide-react";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 type PredictionPlaceholderProps = {
   title: string;
@@ -50,7 +54,7 @@ export default function PredictionPlaceholder({
   };
 
   return (
-    <section className="mx-auto flex min-h-[65vh] max-w-4xl items-center justify-center py-10">
+    <section className={`${orbitron.className} mx-auto flex min-h-[65vh] max-w-4xl items-center justify-center py-10`}>
 
       <div className="relative w-full overflow-hidden rounded-3xl border border-slate-200 bg-white p-7 text-center shadow-sm dark:border-slate-800 dark:bg-[#0c1220] sm:p-12">
 

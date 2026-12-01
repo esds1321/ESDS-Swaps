@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
@@ -11,17 +11,50 @@ import Web3Provider from "./providers/Web3Provider";
 
 export const metadata: Metadata = {
   title: "ESDS SWAP",
-  description: "Decentralized Swap powered by Delora Protocol",
+  description: "Decentralized Swaps All in one place",
 
   icons: {
-    icon: "/logo/NewESDS.png",
-    shortcut: "/logo/NewESDS.png",
-    apple: "/logo/NewESDS.png",
+    icon: [
+      {
+        url: "/logo/EsdsFavicon.png",
+        sizes: "64x64",
+        type: "image/png",
+      },
+      {
+        url: "/logo/EsdsFavicon.png",
+        sizes: "96x96",
+        type: "image/png",
+      },
+    ],
+    shortcut: [
+      {
+        url: "/logo/EsdsFavicon.png",
+        type: "image/png",
+      },
+    ],
+    apple: [
+      {
+        url: "/logo/EsdsFavicon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
 
   other: {
     "base:app_id": "6a856d926ea1f57fed3338b8",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#050816" },
+  ],
 };
 
 const geistSans = Geist({
@@ -47,13 +80,15 @@ export default function RootLayout({
         ${geistSans.variable}
         ${geistMono.variable}
         h-full
+        overflow-x-hidden
         antialiased
       `}
     >
       <body
         suppressHydrationWarning
         className="
-          min-h-screen
+          min-h-[100dvh]
+          overflow-x-hidden
           bg-slate-50
           text-slate-900
           transition-colors

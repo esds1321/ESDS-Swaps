@@ -1,11 +1,16 @@
 "use client";
 
+import { Orbitron } from "next/font/google";
 import { SlidersHorizontal, Globe } from "lucide-react";
 
 import {
   usePoolStore,
   type PoolFilter,
 } from "../stores/pool-store";
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+});
 
 const filters: PoolFilter[] = [
   "All",
@@ -47,7 +52,7 @@ export default function PoolFilter() {
   } = usePoolStore();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={`${orbitron.className} flex flex-col gap-4`}>
       {/* --- BARIS 1: NETWORK FILTER --- */}
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <div
