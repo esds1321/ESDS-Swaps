@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowLeftRight, ShieldCheck, Wallet } from "lucide-react";
 
 import Navbar from "@/app/features/Component/layout/Navbar";
 import PayCard from "@/app/features/Component/pay/components/PayCard";
@@ -21,66 +22,330 @@ export default function PayPage() {
   return (
     <main
       className="
-        min-h-screen
-        w-full
-        overflow-x-hidden
-        bg-slate-50
-        text-slate-900
-        transition-colors
-        dark:bg-[#0B0E14]
-        dark:text-white
-        pb-12
+        relative min-h-screen w-full overflow-x-hidden
+        bg-[#F5F7FB] text-slate-900
+        transition-colors duration-300
+        dark:bg-[#080B12] dark:text-white
       "
     >
-      {/* ---------------------------------------------------------------- */}
-      {/* Navbar (Full Width) */}
-      {/* ---------------------------------------------------------------- */}
-      <header className="w-full shrink-0">
+      {/* Background Decoration */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="
+            absolute -right-40 -top-40
+            h-[500px] w-[500px]
+            rounded-full bg-blue-500/5
+            blur-[140px]
+            dark:bg-blue-500/[0.07]
+          "
+        />
+
+        <div
+          className="
+            absolute -left-40 top-[500px]
+            h-[400px] w-[400px]
+            rounded-full bg-violet-500/5
+            blur-[130px]
+            dark:bg-violet-500/[0.04]
+          "
+        />
+      </div>
+
+      {/* Navbar */}
+      <header className="relative z-20 w-full">
         <Navbar />
       </header>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Main Content (Max Width Container) */}
-      {/* ---------------------------------------------------------------- */}
-      <section className="w-full px-4 pt-6 md:px-8 md:pt-8">
-        <div className="mx-auto w-full max-w-7xl">
-          
-          {/* Header / Title */}
-          <div className="mb-6 flex flex-col gap-2 md:mb-8">
+      {/* Main */}
+      <section
+        className="
+          relative z-10 mx-auto
+          w-full max-w-[1500px]
+          px-4 pb-12 pt-6
+          sm:px-6 sm:pt-8
+          lg:px-8 lg:pt-10
+          xl:px-10
+        "
+      >
+        {/* Page Header */}
+        <div
+          className="
+            mb-7 flex flex-col
+            gap-4
+            sm:mb-9
+            sm:flex-row sm:items-end
+            sm:justify-between
+          "
+        >
+          <div>
+            <div
+              className="
+                mb-3 inline-flex
+                items-center gap-2
+                rounded-full
+                border border-blue-500/20
+                bg-blue-500/[0.06]
+                px-3 py-1.5
+                text-xs font-semibold
+                text-blue-600
+                dark:text-blue-400
+              "
+            >
+              <Wallet className="h-3.5 w-3.5" />
+              Web3 Payment
+            </div>
+
+            <h1
+              className="
+                text-2xl font-bold tracking-tight
+                text-slate-900
+                dark:text-white
+                sm:text-3xl lg:text-4xl
+              "
+            >
+              ESDS Pay
+            </h1>
+
+            <p
+              className="
+                mt-2 max-w-2xl
+                text-sm leading-relaxed
+                text-slate-500
+                dark:text-zinc-400
+                sm:text-base
+              "
+            >
+              Scan QR codes or generate payment requests
+              for fast and secure blockchain payments.
+            </p>
           </div>
 
-          {/* 
-            Grid Layout Responsif 
-            - grid-cols-1 : Default (Mobile) jadi 1 kolom bertumpuk ke bawah
-            - lg:grid-cols-[1fr_420px] : Di tablet/laptop kecil mulai dibagi 2
-            - xl:grid-cols-[1.6fr_520px] : Di layar besar (Desktop) sesuai ukuran awal Anda
-          */}
-          <div className="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_420px] xl:grid-cols-[1.6fr_520px] xl:gap-8">
-            
-            {/* 
-              QR Panel
-              Karena ditulis pertama di dalam kode:
-              - Di HP: Muncul di ATAS
-              - Di Desktop: Muncul di KIRI
-              (Class order-1 dan order-2 sudah dihapus agar mengikuti urutan natural HTML)
-            */}
-            <div className="w-full min-w-0">
-              <QRPanel qr={qr} onScan={handleScan} />
-            </div>
-            
-            {/* 
-              Pay Card (Formulir Pembayaran)
-              Karena ditulis kedua di dalam kode:
-              - Di HP: Muncul di BAWAH QR Panel
-              - Di Desktop: Muncul di KANAN
-            */}
-            <div className="w-full min-w-0">
-              <PayCard onGenerateQr={setQr} />
-            </div>
+          {/* Security Badge */}
+          <div
+            className="
+              flex w-fit items-center gap-2.5
+              rounded-xl border border-emerald-500/15
+              bg-emerald-500/[0.05]
+              px-3.5 py-2.5
+            "
+          >
+            <ShieldCheck
+              className="
+                h-4 w-4 shrink-0
+                text-emerald-500
+              "
+            />
 
+            <div>
+              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                Secure Payment
+              </p>
+
+              <p className="text-[10px] text-slate-500 dark:text-zinc-500">
+                Powered by blockchain
+              </p>
+            </div>
           </div>
-
         </div>
+
+        {/* Payment Layout */}
+        <div
+          className="
+            grid w-full
+            grid-cols-1
+            items-start
+            gap-5
+            lg:grid-cols-[minmax(0,1fr)_400px]
+            lg:gap-6
+            xl:grid-cols-[minmax(0,1.15fr)_460px]
+            xl:gap-8
+            2xl:grid-cols-[minmax(0,1.2fr)_480px]
+          "
+        >
+          {/* QR Scanner / Generator */}
+          <div className="min-w-0">
+            <div
+              className="
+                overflow-hidden
+                rounded-2xl
+                border border-slate-200/80
+                bg-white
+                shadow-[0_8px_40px_-15px_rgba(0,0,0,0.08)]
+                dark:border-white/[0.07]
+                dark:bg-[#0D111A]
+                dark:shadow-[0_15px_60px_-20px_rgba(0,0,0,0.45)]
+                sm:rounded-3xl
+              "
+            >
+              {/* Panel Header */}
+              <div
+                className="
+                  flex items-center
+                  justify-between
+                  border-b border-slate-100
+                  px-4 py-4
+                  dark:border-white/[0.06]
+                  sm:px-5 sm:py-5
+                "
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="
+                      flex h-10 w-10
+                      items-center justify-center
+                      rounded-xl
+                      bg-blue-500/10
+                      text-blue-500
+                    "
+                  >
+                    <ArrowLeftRight className="h-5 w-5" />
+                  </div>
+
+                  <div>
+                    <h2
+                      className="
+                        text-sm font-semibold
+                        text-slate-900
+                        dark:text-white
+                        sm:text-base
+                      "
+                    >
+                      QR Payment
+                    </h2>
+
+                    <p
+                      className="
+                        mt-0.5 text-xs
+                        text-slate-500
+                        dark:text-zinc-500
+                      "
+                    >
+                      Scan or create a payment QR
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className="
+                    hidden items-center gap-1.5
+                    rounded-full border
+                    border-emerald-500/20
+                    bg-emerald-500/[0.06]
+                    px-2.5 py-1
+                    text-[10px] font-medium
+                    text-emerald-600
+                    dark:text-emerald-400
+                    sm:inline-flex
+                  "
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Active
+                </span>
+              </div>
+
+              {/* QRPanel */}
+              <div
+                className="
+                  p-3
+                  sm:p-5
+                  lg:p-5
+                  xl:p-6
+                "
+              >
+                <QRPanel qr={qr} onScan={handleScan} />
+              </div>
+            </div>
+
+            {/* Bottom Info */}
+            <div
+              className="
+                mt-4 grid
+                grid-cols-1 gap-3
+                sm:grid-cols-2
+              "
+            >
+              <div
+                className="
+                  flex items-start gap-3
+                  rounded-xl border
+                  border-slate-200/70
+                  bg-white/70
+                  p-3.5
+                  dark:border-white/[0.06]
+                  dark:bg-white/[0.02]
+                "
+              >
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+
+                <div>
+                  <p className="text-xs font-medium text-slate-800 dark:text-zinc-200">
+                    Secure Transactions
+                  </p>
+
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-500">
+                    Payments are processed securely through supported blockchain networks.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className="
+                  flex items-start gap-3
+                  rounded-xl border
+                  border-slate-200/70
+                  bg-white/70
+                  p-3.5
+                  dark:border-white/[0.06]
+                  dark:bg-white/[0.02]
+                "
+              >
+                <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+
+                <div>
+                  <p className="text-xs font-medium text-slate-800 dark:text-zinc-200">
+                    Multi-Network
+                  </p>
+
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-500">
+                    Choose your preferred network and supported payment currency.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Payment Form */}
+          <div className="min-w-0 lg:sticky lg:top-24">
+            <PayCard onGenerateQr={setQr} />
+          </div>
+        </div>
+
+        {/* Footer */}
+        <footer
+          className="
+            mt-10 border-t
+            border-slate-200/70
+            pt-5
+            dark:border-white/[0.06]
+          "
+        >
+          <div
+            className="
+              flex flex-col gap-2
+              text-center
+              sm:flex-row sm:items-center
+              sm:justify-between sm:text-left
+            "
+          >
+            <p className="text-xs text-slate-500 dark:text-zinc-500">
+              ESDS Pay · Decentralized Payment Infrastructure
+            </p>
+
+            <p className="text-xs text-slate-400 dark:text-zinc-600">
+              Payments powered by blockchain technology
+            </p>
+          </div>
+        </footer>
       </section>
     </main>
   );

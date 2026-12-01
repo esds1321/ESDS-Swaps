@@ -25,7 +25,7 @@ const CHAINS = [
   },
   {
     name: "Hyperliquid",
-    logo: "/chains/hyperliquid.svg",
+    logo: "/chains/Hyperliquid.svg",
   },
   {
     name: "Ink",
@@ -37,15 +37,25 @@ const CHAINS = [
   },
   {
     name: "Soenium",
-    logo: "/chains/soeniumPurple.svg",
+    logo: "/chains/SoeniumPurple.svg",
   },
   {
     name: "Unichain",
-    logo: "/chains/unichain.svg",
+    logo: "/chains/Unichain.svg",
   },
   {
     name: "WorldChain",
-    logo: "/chains/worldchains.svg",
+    logo: "/chains/WorldChain.svg",
+  },
+
+  {
+    name: "BeraChain",
+    logo: "/chains/BeraChain.png",
+  },
+
+  {
+    name: "Avalance",
+    logo: "/chains/Avalance.png",
   },
 ];
 

@@ -143,3 +143,159 @@
   animation: scrollRight 32s linear infinite;
   will-change: transform;
 }
+
+@keyframes scan {
+  0% {
+    transform: translateY(0);
+    opacity: 0.3;
+  }
+
+  50% {
+    transform: translateY(250px);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 0.3;
+  }
+}
+
+/* =========================================
+   ESDS HERO ANIMATIONS
+========================================= */
+
+.hero-line {
+  opacity: 0;
+  transform: translateY(28px);
+  animation: heroReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-line-1 {
+  animation-delay: 0.15s;
+}
+
+.hero-line-2 {
+  animation-delay: 0.35s;
+}
+
+.hero-line-3 {
+  animation-delay: 0.55s;
+}
+
+/* Gradient animation for Swaps */
+.hero-gradient {
+  background: linear-gradient(
+    110deg,
+    #2563eb,
+    #60a5fa,
+    #38bdf8,
+    #2563eb
+  );
+
+  background-size: 300% 100%;
+  background-position: 0% 50%;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation: gradientFlow 5s ease-in-out infinite;
+}
+
+.dark .hero-gradient {
+  background: linear-gradient(
+    110deg,
+    #60a5fa,
+    #93c5fd,
+    #38bdf8,
+    #60a5fa
+  );
+
+  background-size: 300% 100%;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Shine effect */
+.hero-shine {
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 45%,
+    transparent 60%
+  );
+
+  background-size: 250% 100%;
+  background-position: -150% 0;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  opacity: 0;
+
+  animation: shineFlow 4s ease-in-out 1.5s infinite;
+}
+
+/* Hero reveal */
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Gradient movement */
+@keyframes gradientFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Shine movement */
+@keyframes shineFlow {
+  0%,
+  15% {
+    background-position: -150% 0;
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  55%,
+  100% {
+    background-position: 150% 0;
+    opacity: 0;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .hero-line,
+  .hero-gradient,
+  .hero-shine {
+    animation: none !important;
+  }
+
+  .hero-line {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

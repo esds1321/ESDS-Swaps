@@ -113,129 +113,160 @@ export function RewardsCheckIn({
   const [status, setStatus] =
     useState<CheckInStatus | null>(null);
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [claiming, setClaiming] = useState(false);
+  const [claiming, setClaiming] =
+    useState(false);
 
-  const [message, setMessage] = useState("");
+  const [message, setMessage] =
+    useState("");
 
   const [messageType, setMessageType] =
     useState<"success" | "error" | "">("");
 
-  const [isOpen, setIsOpen] = useState(false);
+  // Default open so mobile users immediately see check-in.
+  const [isOpen, setIsOpen] = useState(true);
 
   const requestIdRef = useRef(0);
 
   const previousWalletRef = useRef("");
 
+  const mountedRef = useRef(false);
+
   // ==================================================
   // LOAD CHECK-IN STATUS
   // ==================================================
 
-  const loadStatus = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
+  const loadStatus = useCallback(
+    async (showLoading = true) => {
+      const requestId =
+        ++requestIdRef.current;
 
-    if (!authenticated || !wallet) {
-      setStatus(null);
-      setLoading(false);
-      setMessage("");
-      setMessageType("");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setMessage("");
-      setMessageType("");
-
-      const response = await fetch(
-        "/api/rewards/check-in",
-        {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
-          headers: {
-            Accept: "application/json",
-          },
-        }
-      );
-
-      const result =
-        await readApiResponse<CheckInStatus>(
-          response
-        );
-
-      if (requestId !== requestIdRef.current) {
+      if (!authenticated || !wallet) {
+        setStatus(null);
+        setLoading(false);
+        setMessage("");
+        setMessageType("");
         return;
       }
 
-      if (
-        !response.ok ||
-        result.success !== true
-      ) {
-        throw new Error(
-          (result as CheckInStatus & {
-            message?: string;
-          }).message ||
-            "Failed to load daily check-in."
-        );
-      }
+      try {
+        if (showLoading) {
+          setLoading(true);
+        }
 
-      if (!result.authenticated) {
+        setMessage("");
+        setMessageType("");
+
+        const response = await fetch(
+          "/api/rewards/check-in",
+          {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+            headers: {
+              Accept: "application/json",
+            },
+          }
+        );
+
+        const result =
+          await readApiResponse<CheckInStatus>(
+            response
+          );
+
+        if (
+          requestId !== requestIdRef.current
+        ) {
+          return;
+        }
+
+        if (
+          !response.ok ||
+          result.success !== true
+        ) {
+          throw new Error(
+            (
+              result as CheckInStatus & {
+                message?: string;
+              }
+            ).message ||
+              "Failed to load daily check-in."
+          );
+        }
+
+        if (!result.authenticated) {
+          setStatus(null);
+
+          throw new Error(
+            "Rewards session expired. Please reconnect your wallet from Quest."
+          );
+        }
+
+        setStatus(result);
+
+        // Automatically reveal the check-in panel
+        // after status has loaded successfully.
+        setIsOpen(true);
+
+      } catch (error) {
+        if (
+          requestId !== requestIdRef.current
+        ) {
+          return;
+        }
+
+        console.error(
+          "CHECK-IN STATUS ERROR:",
+          error
+        );
+
         setStatus(null);
 
-        throw new Error(
-          "Rewards session expired. Please reconnect your wallet from Quest."
+        setMessage(
+          error instanceof Error
+            ? error.message
+            : "Failed to load daily check-in."
         );
+
+        setMessageType("error");
+
+      } finally {
+        if (
+          requestId === requestIdRef.current
+        ) {
+          setLoading(false);
+        }
       }
-
-      setStatus(result);
-
-    } catch (error) {
-      if (requestId !== requestIdRef.current) {
-        return;
-      }
-
-      console.error(
-        "CHECK-IN STATUS ERROR:",
-        error
-      );
-
-      setStatus(null);
-
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Failed to load daily check-in."
-      );
-
-      setMessageType("error");
-
-    } finally {
-      if (requestId === requestIdRef.current) {
-        setLoading(false);
-      }
-    }
-  }, [authenticated, wallet]);
+    },
+    [authenticated, wallet]
+  );
 
   // ==================================================
   // SYNC WALLET / AUTH STATUS
   // ==================================================
 
   useEffect(() => {
+    mountedRef.current = true;
+
     const normalizedWallet =
       wallet?.toLowerCase() ?? "";
 
-    if (
+    const walletChanged =
       previousWalletRef.current !==
-      normalizedWallet
-    ) {
+      normalizedWallet;
+
+    if (walletChanged) {
       previousWalletRef.current =
         normalizedWallet;
 
       setStatus(null);
       setMessage("");
       setMessageType("");
+
+      // Open panel automatically for a new wallet.
+      setIsOpen(true);
     }
 
     if (!authenticated || !wallet) {
@@ -248,12 +279,17 @@ export function RewardsCheckIn({
       return;
     }
 
-    void loadStatus();
+    void loadStatus(true);
 
     return () => {
+      mountedRef.current = false;
       requestIdRef.current += 1;
     };
-  }, [authenticated, wallet, loadStatus]);
+  }, [
+    authenticated,
+    wallet,
+    loadStatus,
+  ]);
 
   // ==================================================
   // CLAIM DAILY REWARD
@@ -264,6 +300,7 @@ export function RewardsCheckIn({
       !authenticated ||
       !wallet ||
       claiming ||
+      loading ||
       !status ||
       status.todayClaimed
     ) {
@@ -318,10 +355,10 @@ export function RewardsCheckIn({
 
       setMessageType("success");
 
-      // Refresh check-in state.
-      await loadStatus();
+      // Refresh check-in data.
+      await loadStatus(false);
 
-      // Refresh XP/overview in parent.
+      // Refresh XP and overview in parent.
       onClaimed?.();
 
     } catch (error) {
@@ -352,8 +389,7 @@ export function RewardsCheckIn({
       <section
         className="
           rounded-xl
-          border
-          border-slate-200
+          border border-slate-200
           bg-white
           p-3
           dark:border-slate-800/60
@@ -369,16 +405,30 @@ export function RewardsCheckIn({
               bg-blue-500/10
             "
           >
-            <CalendarCheck className="h-4 w-4 text-blue-500" />
+            <CalendarCheck
+              className="h-4 w-4 text-blue-500"
+            />
           </div>
 
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <h2
+              className="
+                text-sm font-semibold
+                text-slate-900
+                dark:text-white
+              "
+            >
               Daily Check-in
             </h2>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Authenticate your wallet in Quest to claim daily XP.
+            <p
+              className="
+                text-xs text-slate-500
+                dark:text-slate-400
+              "
+            >
+              Authenticate your wallet in Quest
+              to claim daily XP.
             </p>
           </div>
         </div>
@@ -417,8 +467,7 @@ export function RewardsCheckIn({
       className="
         overflow-hidden
         rounded-xl
-        border
-        border-slate-200
+        border border-slate-200
         bg-white
         dark:border-slate-800/60
         dark:bg-[#131823]
@@ -452,15 +501,29 @@ export function RewardsCheckIn({
               bg-blue-500/10
             "
           >
-            <CalendarCheck className="h-4 w-4 text-blue-500" />
+            <CalendarCheck
+              className="h-4 w-4 text-blue-500"
+            />
           </div>
 
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h2
+              className="
+                text-sm font-bold
+                text-slate-900
+                dark:text-white
+              "
+            >
               Daily Check-in
             </h2>
 
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p
+              className="
+                truncate text-xs
+                text-slate-500
+                dark:text-slate-400
+              "
+            >
               {loading
                 ? "Loading daily reward..."
                 : todayClaimed
@@ -488,9 +551,15 @@ export function RewardsCheckIn({
           </span>
 
           <ChevronDown
-            className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
-              isOpen ? "rotate-180" : ""
-            }`}
+            className={`
+              h-4 w-4 text-slate-500
+              transition-transform duration-200
+              ${
+                isOpen
+                  ? "rotate-180"
+                  : ""
+              }
+            `}
           />
         </div>
       </button>
@@ -500,240 +569,416 @@ export function RewardsCheckIn({
       {isOpen && (
         <div
           className="
-            border-t
-            border-slate-200
+            border-t border-slate-200
             p-3
             dark:border-slate-800/60
           "
         >
-          {/* PROGRESS */}
+          {/* LOADING */}
 
-          <div className="mb-4">
-            <div className="mb-2 flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">
-                Cycle Progress
-              </span>
-
-              <span className="font-semibold text-slate-700 dark:text-slate-200">
-                {progress}/30 days
-              </span>
-            </div>
-
+          {loading && (
             <div
               className="
-                h-1.5 overflow-hidden
-                rounded-full
-                bg-slate-100
-                dark:bg-slate-800
+                flex items-center justify-center
+                gap-2 py-6
+                text-sm text-slate-500
               "
             >
-              <div
-                className="
-                  h-full rounded-full
-                  bg-gradient-to-r
-                  from-blue-500 to-cyan-400
-                  transition-all duration-500
-                "
-                style={{
-                  width: `${(progress / 30) * 100}%`,
-                }}
+              <Loader2
+                className="h-4 w-4 animate-spin"
               />
+
+              Loading check-in status...
             </div>
-          </div>
+          )}
 
-          {/* CALENDAR */}
+          {/* ERROR / EMPTY STATE */}
 
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-              30-Day Rewards
-            </p>
-
-            <span className="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400">
-              <Sparkles className="h-3 w-3 text-amber-500" />
-              Bonus milestones
-            </span>
-          </div>
-
-          <div
-            className="
-              grid grid-cols-5 gap-1.5
-              sm:grid-cols-6
-              md:grid-cols-10
-            "
-          >
-            {Array.from(
-              { length: 30 },
-              (_, index) => {
-                const day = index + 1;
-
-                const claimed =
-                  claimedDays.includes(day);
-
-                const isCurrent =
-                  !todayClaimed &&
-                  day === currentDay;
-
-                const isTodayClaimed =
-                  todayClaimed &&
-                  day === currentDay;
-
-                const milestone =
-                  milestoneDays.includes(day);
-
-                return (
-                  <div
-                    key={day}
-                    className={`
-                      relative flex
-                      min-h-[62px]
-                      flex-col
-                      items-center justify-center
-                      rounded-lg border
-                      p-1
-                      ${
-                        claimed ||
-                        isTodayClaimed
-                          ? "border-emerald-500/30 bg-emerald-500/10"
-                          : isCurrent
-                          ? "border-blue-500 bg-blue-500/10 ring-1 ring-blue-500/20"
-                          : "border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#0b0e14]"
-                      }
-                      ${
-                        milestone
-                          ? "ring-1 ring-amber-500/20"
-                          : ""
-                      }
-                    `}
-                  >
-                    {milestone && (
-                      <Gift
-                        className="
-                          absolute right-1 top-1
-                          h-2.5 w-2.5
-                          text-amber-500
-                        "
-                      />
-                    )}
-
-                    <span className="text-[9px] font-medium text-slate-500 dark:text-slate-400">
-                      DAY
-                    </span>
-
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">
-                      {day}
-                    </span>
-
-                    {claimed || isTodayClaimed ? (
-                      <Check className="h-3 w-3 text-emerald-500" />
-                    ) : isCurrent ? (
-                      <Sparkles className="h-3 w-3 text-blue-500" />
-                    ) : (
-                      <Lock className="h-2.5 w-2.5 text-slate-400" />
-                    )}
-
-                    <span
-                      className={`
-                        text-[9px] font-semibold
-                        ${
-                          milestone
-                            ? "text-amber-500"
-                            : "text-slate-500 dark:text-slate-400"
-                        }
-                      `}
-                    >
-                      {rewards[index]} XP
-                    </span>
-                  </div>
-                );
-              }
-            )}
-          </div>
-
-          {/* CLAIM */}
-
-          <div
-            className="
-              mt-4
-              flex flex-wrap
-              items-center justify-between
-              gap-3
-              rounded-lg
-              border border-blue-500/20
-              bg-blue-500/5
-              p-3
-              dark:bg-blue-500/[0.04]
-            "
-          >
-            <div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {todayClaimed
-                  ? "Today's reward"
-                  : `Day ${currentDay} Reward`}
+          {!loading && !status && (
+            <div
+              className="
+                rounded-lg
+                border border-red-500/20
+                bg-red-500/5
+                p-3
+              "
+            >
+              <p
+                className="
+                  text-xs text-red-500
+                  dark:text-red-400
+                "
+              >
+                {message ||
+                  "Unable to load check-in status."}
               </p>
 
-              <div className="mt-1 flex items-center gap-2">
-                <Gift className="h-4 w-4 text-amber-500" />
+              <button
+                type="button"
+                onClick={() => void loadStatus(true)}
+                className="
+                  mt-3 rounded-lg
+                  bg-blue-600
+                  px-3 py-2
+                  text-xs font-semibold
+                  text-white
+                  hover:bg-blue-700
+                "
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
-                <span className="text-xl font-bold text-slate-900 dark:text-white">
-                  +{currentReward} XP
+          {/* LOADED CONTENT */}
+
+          {!loading && status && (
+            <>
+              {/* PROGRESS */}
+
+              <div className="mb-4">
+                <div
+                  className="
+                    mb-2 flex items-center
+                    justify-between text-xs
+                  "
+                >
+                  <span
+                    className="
+                      text-slate-500
+                      dark:text-slate-400
+                    "
+                  >
+                    Cycle Progress
+                  </span>
+
+                  <span
+                    className="
+                      font-semibold
+                      text-slate-700
+                      dark:text-slate-200
+                    "
+                  >
+                    {progress}/30 days
+                  </span>
+                </div>
+
+                <div
+                  className="
+                    h-1.5 overflow-hidden
+                    rounded-full
+                    bg-slate-100
+                    dark:bg-slate-800
+                  "
+                >
+                  <div
+                    className="
+                      h-full rounded-full
+                      bg-gradient-to-r
+                      from-blue-500 to-cyan-400
+                      transition-all duration-500
+                    "
+                    style={{
+                      width: `${
+                        (progress / 30) * 100
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* CALENDAR */}
+
+              <div
+                className="
+                  mb-3 flex items-center
+                  justify-between gap-2
+                "
+              >
+                <p
+                  className="
+                    text-xs font-semibold
+                    text-slate-800
+                    dark:text-slate-200
+                  "
+                >
+                  30-Day Rewards
+                </p>
+
+                <span
+                  className="
+                    flex items-center gap-1
+                    text-[10px]
+                    text-slate-500
+                    dark:text-slate-400
+                  "
+                >
+                  <Sparkles
+                    className="h-3 w-3 text-amber-500"
+                  />
+
+                  Bonus milestones
                 </span>
               </div>
 
-              {milestoneDays.includes(currentDay) &&
-                !todayClaimed && (
-                  <p className="mt-1 text-[10px] font-medium text-amber-500">
-                    Milestone Bonus!
-                  </p>
+              <div
+                className="
+                  grid grid-cols-5 gap-1.5
+                  sm:grid-cols-6
+                  md:grid-cols-10
+                "
+              >
+                {Array.from(
+                  { length: 30 },
+                  (_, index) => {
+                    const day = index + 1;
+
+                    const claimed =
+                      claimedDays.includes(day);
+
+                    const isCurrent =
+                      !todayClaimed &&
+                      day === currentDay;
+
+                    const isTodayClaimed =
+                      todayClaimed &&
+                      day === currentDay;
+
+                    const milestone =
+                      milestoneDays.includes(day);
+
+                    return (
+                      <div
+                        key={day}
+                        className={`
+                          relative flex
+                          min-h-[62px]
+                          flex-col
+                          items-center
+                          justify-center
+                          rounded-lg
+                          border p-1
+                          ${
+                            claimed ||
+                            isTodayClaimed
+                              ? `
+                                border-emerald-500/30
+                                bg-emerald-500/10
+                              `
+                              : isCurrent
+                              ? `
+                                border-blue-500
+                                bg-blue-500/10
+                                ring-1 ring-blue-500/20
+                              `
+                              : `
+                                border-slate-200
+                                bg-slate-50
+                                dark:border-slate-800
+                                dark:bg-[#0b0e14]
+                              `
+                          }
+                          ${
+                            milestone
+                              ? "ring-1 ring-amber-500/20"
+                              : ""
+                          }
+                        `}
+                      >
+                        {milestone && (
+                          <Gift
+                            className="
+                              absolute right-1 top-1
+                              h-2.5 w-2.5
+                              text-amber-500
+                            "
+                          />
+                        )}
+
+                        <span
+                          className="
+                            text-[9px] font-medium
+                            text-slate-500
+                            dark:text-slate-400
+                          "
+                        >
+                          DAY
+                        </span>
+
+                        <span
+                          className="
+                            text-sm font-bold
+                            text-slate-900
+                            dark:text-white
+                          "
+                        >
+                          {day}
+                        </span>
+
+                        {claimed ||
+                        isTodayClaimed ? (
+                          <Check
+                            className="
+                              h-3 w-3
+                              text-emerald-500
+                            "
+                          />
+                        ) : isCurrent ? (
+                          <Sparkles
+                            className="
+                              h-3 w-3
+                              text-blue-500
+                            "
+                          />
+                        ) : (
+                          <Lock
+                            className="
+                              h-2.5 w-2.5
+                              text-slate-400
+                            "
+                          />
+                        )}
+
+                        <span
+                          className={`
+                            text-[9px]
+                            font-semibold
+                            ${
+                              milestone
+                                ? "text-amber-500"
+                                : `
+                                  text-slate-500
+                                  dark:text-slate-400
+                                `
+                            }
+                          `}
+                        >
+                          {rewards[index]} XP
+                        </span>
+                      </div>
+                    );
+                  }
                 )}
-            </div>
+              </div>
 
-            <button
-              type="button"
-              disabled={
-                loading ||
-                claiming ||
-                todayClaimed ||
-                !status
-              }
-              onClick={claimReward}
-              className="
-                inline-flex min-w-[130px]
-                items-center justify-center
-                gap-2
-                rounded-lg
-                bg-blue-600
-                px-4 py-2.5
-                text-xs font-semibold
-                text-white
-                transition
-                hover:bg-blue-700
-                disabled:cursor-not-allowed
-                disabled:opacity-50
-              "
-            >
-              {loading || claiming ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              {/* CLAIM */}
 
-                  {claiming
-                    ? "Claiming..."
-                    : "Loading..."}
-                </>
-              ) : todayClaimed ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
+              <div
+                className="
+                  mt-4 flex flex-col
+                  gap-3
+                  rounded-lg
+                  border border-blue-500/20
+                  bg-blue-500/5
+                  p-3
+                  sm:flex-row
+                  sm:items-center
+                  sm:justify-between
+                  dark:bg-blue-500/[0.04]
+                "
+              >
+                <div>
+                  <p
+                    className="
+                      text-xs text-slate-500
+                      dark:text-slate-400
+                    "
+                  >
+                    {todayClaimed
+                      ? "Today's reward"
+                      : `Day ${currentDay} Reward`}
+                  </p>
 
-                  Claimed Today
-                </>
-              ) : (
-                <>
-                  <Gift className="h-3.5 w-3.5" />
+                  <div
+                    className="
+                      mt-1 flex items-center gap-2
+                    "
+                  >
+                    <Gift
+                      className="h-4 w-4 text-amber-500"
+                    />
 
-                  Claim Reward
-                </>
-              )}
-            </button>
-          </div>
+                    <span
+                      className="
+                        text-xl font-bold
+                        text-slate-900
+                        dark:text-white
+                      "
+                    >
+                      +{currentReward} XP
+                    </span>
+                  </div>
+
+                  {milestoneDays.includes(
+                    currentDay
+                  ) &&
+                    !todayClaimed && (
+                      <p
+                        className="
+                          mt-1 text-[10px]
+                          font-medium text-amber-500
+                        "
+                      >
+                        Milestone Bonus!
+                      </p>
+                    )}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={
+                    loading ||
+                    claiming ||
+                    todayClaimed ||
+                    !status
+                  }
+                  onClick={claimReward}
+                  className="
+                    flex w-full
+                    min-h-[46px]
+                    items-center justify-center
+                    gap-2
+                    rounded-lg
+                    bg-blue-600
+                    px-4 py-3
+                    text-sm font-semibold
+                    text-white
+                    transition
+                    hover:bg-blue-700
+                    active:scale-[0.98]
+                    disabled:cursor-not-allowed
+                    disabled:opacity-50
+                    sm:w-auto
+                    sm:min-w-[150px]
+                  "
+                >
+                  {claiming ? (
+                    <>
+                      <Loader2
+                        className="
+                          h-4 w-4 animate-spin
+                        "
+                      />
+
+                      Claiming...
+                    </>
+                  ) : todayClaimed ? (
+                    <>
+                      <Check className="h-4 w-4" />
+
+                      Claimed Today
+                    </>
+                  ) : (
+                    <>
+                      <Gift className="h-4 w-4" />
+
+                      Claim Reward
+                    </>
+                  )}
+                </button>
+              </div>
+            </>
+          )}
 
           {/* MESSAGE */}
 
@@ -744,8 +989,18 @@ export function RewardsCheckIn({
                 border p-2.5 text-xs
                 ${
                   messageType === "success"
-                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400"
+                    ? `
+                      border-emerald-500/20
+                      bg-emerald-500/10
+                      text-emerald-600
+                      dark:text-emerald-400
+                    `
+                    : `
+                      border-red-500/20
+                      bg-red-500/10
+                      text-red-600
+                      dark:text-red-400
+                    `
                 }
               `}
             >
@@ -755,10 +1010,20 @@ export function RewardsCheckIn({
 
           {/* FOOTER */}
 
-          <p className="mt-3 text-center text-[10px] text-slate-500 dark:text-slate-400">
-            Miss a day? Your streak resets to Day 1.
-            Complete Day 30 to start a new cycle.
-          </p>
+          {!loading && status && (
+            <p
+              className="
+                mt-3 text-center
+                text-[10px]
+                text-slate-500
+                dark:text-slate-400
+              "
+            >
+              Miss a day? Your streak resets
+              to Day 1. Complete Day 30 to
+              start a new cycle.
+            </p>
+          )}
         </div>
       )}
     </section>

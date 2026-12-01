@@ -6,7 +6,7 @@ import { wagmiChains } from "@/app/configs/wagmiChains";
 export const config = getDefaultConfig({
   appName: "ESDS Swap",
   appDescription: "Cross-Chain Liquidity Made Simple",
-  appUrl: "https://esds-swaps.vercel.app",
+  appUrl: "https://www.esdsswaps.xyz",
   appIcon: "https://esds-swaps.vercel.app/logo/esdsNews.svg",
 
   projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
