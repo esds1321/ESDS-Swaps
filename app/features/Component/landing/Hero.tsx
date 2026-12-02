@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Orbitron } from "next/font/google";
 import { Button } from "@/app/features/Component/Swaps/ui/button";
+import { ArrowUpRight } from "lucide-react";
 
 const orbitron = Orbitron({
   subsets: ["latin"],
@@ -155,7 +156,9 @@ export default function Hero() {
                   "
                 >
                   Launch App
+                <ArrowUpRight size={17} />
                 </Button>
+               
               </Link>
 
               <Link href="#features" className="w-full sm:w-auto">

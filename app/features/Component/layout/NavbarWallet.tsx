@@ -33,6 +33,7 @@ export default function NavbarWallet() {
   const [copied, setCopied] = useState(false);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const previousAddressRef = useRef<string | undefined>(undefined);
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -42,11 +43,48 @@ export default function NavbarWallet() {
   const { disconnect } = useDisconnect();
 
   // --------------------------------------------------
-  // DROPDOWN
+  // SYNC WALLET ADDRESS CHANGE
   // --------------------------------------------------
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    const normalized = address?.toLowerCase();
+
+    if (
+      isConnected &&
+      normalized &&
+      previousAddressRef.current &&
+      previousAddressRef.current !== normalized
+    ) {
+      setOpen(false);
+      setCopied(false);
+
+      window.dispatchEvent(
+        new CustomEvent("esds:wallet-changed", {
+          detail: {
+            address,
+          },
+        })
+      );
+
+      window.dispatchEvent(
+        new CustomEvent("esds:rewards-auth-changed", {
+          detail: {
+            authenticated: false,
+            address,
+          },
+        })
+      );
+    }
+
+    previousAddressRef.current = isConnected ? normalized : undefined;
+  }, [address, isConnected]);
+
+  // --------------------------------------------------
+  // DROPDOWN (POINTER & ESCAPE SAFE FOR MOBILE)
+  // --------------------------------------------------
+
+  useEffect(() => {
+    function handlePointerDown(event: PointerEvent) {
       if (
         wrapperRef.current &&
         !wrapperRef.current.contains(event.target as Node)
@@ -61,11 +99,11 @@ export default function NavbarWallet() {
       }
     }
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleEscape);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleEscape);
     };
   }, []);
@@ -129,7 +167,6 @@ export default function NavbarWallet() {
     setOpen(false);
     setCopied(false);
 
-    // Notify other components that wallet has disconnected.
     window.dispatchEvent(
       new CustomEvent("esds:wallet-disconnected", {
         detail: {
@@ -138,7 +175,6 @@ export default function NavbarWallet() {
       })
     );
 
-    // Rewards authentication state is reset.
     window.dispatchEvent(
       new CustomEvent("esds:rewards-auth-changed", {
         detail: {
@@ -178,17 +214,19 @@ export default function NavbarWallet() {
         aria-expanded={open}
         aria-label="Wallet menu"
         className="
-          flex items-center gap-2 sm:gap-2.5
+          flex touch-manipulation select-none items-center gap-2 sm:gap-2.5
           rounded-xl border
           border-slate-200 dark:border-slate-800/60
           bg-slate-50 dark:bg-[#131823]
           px-2.5 sm:px-3.5 py-2
           text-slate-900 dark:text-white
           transition-all duration-200
-          hover:border-blue-500/40
-          hover:bg-slate-100
-          dark:hover:bg-[#1a2130]
           active:scale-[0.98]
+          active:bg-slate-100
+          dark:active:bg-[#1a2130]
+          sm:hover:border-blue-500/40
+          sm:hover:bg-slate-100
+          sm:dark:hover:bg-[#1a2130]
         "
       >
         {chain && (
@@ -214,102 +252,99 @@ export default function NavbarWallet() {
       </button>
 
       {/* DROPDOWN */}
-      <div
-        className={`
-          absolute right-0 mt-3
-          w-[260px] sm:w-64
-          overflow-hidden rounded-2xl border
-          border-slate-200 dark:border-slate-800/60
-          bg-white dark:bg-[#131823]
-          shadow-xl
-          transition-all duration-200
-          ${
-            open
-              ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-              : "pointer-events-none -translate-y-1 scale-[0.98] opacity-0"
-          }
-        `}
-      >
-        {/* WALLET INFORMATION */}
-        <div className="border-b border-slate-200 p-4 dark:border-slate-800/60">
-          <div className="flex items-center gap-3">
-            {chain && (
-              <div
-                className="
-                  flex h-9 w-9 shrink-0 items-center justify-center
-                  rounded-xl border
-                  border-slate-200 bg-slate-50
-                  dark:border-slate-800/60 dark:bg-[#0b0e14]
-                "
-              >
-                <Image
-                  src={getChainIcon(chain.id)}
-                  alt={chain.name}
-                  width={24}
-                  height={24}
-                  className="rounded-full"
-                />
-              </div>
-            )}
-
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold tracking-wide text-slate-900 dark:text-white">
-                {chain?.name || "Connected Wallet"}
-              </p>
-
-              <p className="mt-1 truncate text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
-                {shortAddress}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* COPY ADDRESS */}
-        <MenuButton
-          onClick={copyAddress}
-          icon={
-            copied ? (
-              <Check size={16} className="shrink-0 text-green-500" />
-            ) : (
-              <Copy size={16} className="shrink-0" />
-            )
-          }
-          label={copied ? "Copied!" : "Copy Address"}
-          className={
-            copied
-              ? "text-green-600 dark:text-green-400"
-              : ""
-          }
-        />
-
-        {/* EXPLORER */}
-        <MenuButton
-          onClick={openExplorer}
-          icon={<ExternalLink size={16} className="shrink-0" />}
-          label="View Explorer"
-        />
-
-        {/* DISCONNECT */}
-        <button
-          type="button"
-          onClick={handleDisconnect}
+      {open && (
+        <div
           className="
-            flex w-full items-center gap-3
-            border-t border-slate-200
-            px-4 py-3
-            text-xs font-semibold tracking-wide
-            text-red-600
-            transition-colors
-            hover:bg-red-500/5
-            dark:border-slate-800/60
-            dark:text-red-400
-            dark:hover:bg-red-500/10
+            absolute right-0 mt-3
+            w-[260px] sm:w-64
+            overflow-hidden rounded-2xl border
+            border-slate-200 dark:border-slate-800/60
+            bg-white dark:bg-[#131823]
+            shadow-xl
           "
         >
-          <LogOut size={16} className="shrink-0" />
-          Disconnect
-        </button>
-      </div>
+          {/* WALLET INFORMATION */}
+          <div className="border-b border-slate-200 p-4 dark:border-slate-800/60">
+            <div className="flex items-center gap-3">
+              {chain && (
+                <div
+                  className="
+                    flex h-9 w-9 shrink-0 items-center justify-center
+                    rounded-xl border
+                    border-slate-200 bg-slate-50
+                    dark:border-slate-800/60 dark:bg-[#0b0e14]
+                  "
+                >
+                  <Image
+                    src={getChainIcon(chain.id)}
+                    alt={chain.name}
+                    width={24}
+                    height={24}
+                    className="rounded-full"
+                  />
+                </div>
+              )}
+
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold tracking-wide text-slate-900 dark:text-white">
+                  {chain?.name || "Connected Wallet"}
+                </p>
+
+                <p className="mt-1 truncate text-[11px] font-medium tracking-wider text-slate-500 dark:text-slate-400">
+                  {shortAddress}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* COPY ADDRESS */}
+          <MenuButton
+            onClick={copyAddress}
+            icon={
+              copied ? (
+                <Check size={16} className="shrink-0 text-green-500" />
+              ) : (
+                <Copy size={16} className="shrink-0" />
+              )
+            }
+            label={copied ? "Copied!" : "Copy Address"}
+            className={
+              copied
+                ? "text-green-600 dark:text-green-400"
+                : ""
+            }
+          />
+
+          {/* EXPLORER */}
+          <MenuButton
+            onClick={openExplorer}
+            icon={<ExternalLink size={16} className="shrink-0" />}
+            label="View Explorer"
+          />
+
+          {/* DISCONNECT */}
+          <button
+            type="button"
+            onClick={handleDisconnect}
+            className="
+              flex w-full touch-manipulation items-center gap-3
+              border-t border-slate-200
+              px-4 py-3
+              text-xs font-semibold tracking-wide
+              text-red-600
+              transition-colors
+              active:bg-red-500/10
+              dark:border-slate-800/60
+              dark:text-red-400
+              sm:hover:bg-red-500/5
+              sm:dark:hover:bg-red-500/10
+            "
+          >
+            <LogOut size={16} className="shrink-0" />
+            Disconnect
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -334,14 +369,16 @@ function MenuButton({
       type="button"
       onClick={onClick}
       className={`
-        flex w-full items-center gap-3
+        flex w-full touch-manipulation items-center gap-3
         px-4 py-3
         text-xs font-semibold tracking-wide
         text-slate-700
         transition-colors
-        hover:bg-slate-100
+        active:bg-slate-100
         dark:text-slate-200
-        dark:hover:bg-[#1a2130]
+        dark:active:bg-[#1a2130]
+        sm:hover:bg-slate-100
+        sm:dark:hover:bg-[#1a2130]
         ${className}
       `}
     >

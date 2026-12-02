@@ -10,7 +10,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import Web3Provider from "./providers/Web3Provider";
 
 export const metadata: Metadata = {
-  title: "ESDS SWAP",
+  title: "ESDS SWAPS",
   description: "Decentralized Swaps All in one place",
 
   icons: {

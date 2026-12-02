@@ -17,6 +17,7 @@ import {
   Flame,
   Loader2,
   ChevronDown,
+  RefreshCw,
 } from "lucide-react";
 
 const orbitron = Orbitron({
@@ -130,22 +131,18 @@ export function RewardsCheckIn({
   const [messageType, setMessageType] =
     useState<"success" | "error" | "">("");
 
-  // Default open so mobile users immediately see check-in.
+  // Selalu terbuka secara default (tanpa hover) agar langsung muncul di mobile.
   const [isOpen, setIsOpen] = useState(true);
 
   const requestIdRef = useRef(0);
-  const previousWalletRef = useRef("");
-  const userToggledRef = useRef(false);
+  const previousAuthKeyRef = useRef("");
 
   // ==================================================
   // LOAD CHECK-IN STATUS
   // ==================================================
 
   const loadStatus = useCallback(
-    async (
-      showLoading = true,
-      autoOpenIfNotToggled = false
-    ) => {
+    async (showLoading = true) => {
       const requestId = ++requestIdRef.current;
 
       if (!authenticated || !wallet) {
@@ -200,20 +197,12 @@ export function RewardsCheckIn({
           setStatus(null);
 
           throw new Error(
-            "Rewards session expired. Please reconnect your wallet from Quest."
+            "Rewards session expired or nonce not yet verified. Tap Retry or reconnect in Quest."
           );
         }
 
         setStatus(result);
-
-        // Hanya buka otomatis saat pertama kali wallet terautentikasi
-        // dan pengguna belum menutup/membukanya secara manual.
-        if (
-          autoOpenIfNotToggled &&
-          !userToggledRef.current
-        ) {
-          setIsOpen(true);
-        }
+        setIsOpen(true);
       } catch (error) {
         if (requestId !== requestIdRef.current) {
           return;
@@ -243,21 +232,16 @@ export function RewardsCheckIn({
   );
 
   // ==================================================
-  // SYNC WALLET / AUTH STATUS
+  // SYNC WALLET / AUTH / NONCE STATE CHANGE
   // ==================================================
 
   useEffect(() => {
-    const normalizedWallet =
-      wallet?.toLowerCase() ?? "";
+    const authKey = `${authenticated ? "1" : "0"}:${
+      wallet?.toLowerCase() ?? ""
+    }`;
 
-    const walletChanged =
-      previousWalletRef.current !==
-      normalizedWallet;
-
-    if (walletChanged) {
-      previousWalletRef.current =
-        normalizedWallet;
-      userToggledRef.current = false;
+    if (previousAuthKeyRef.current !== authKey) {
+      previousAuthKeyRef.current = authKey;
       setStatus(null);
       setMessage("");
       setMessageType("");
@@ -272,19 +256,22 @@ export function RewardsCheckIn({
       return;
     }
 
-    void loadStatus(true, true);
+    // Beri jeda singkat agar cookie/session setelah sign nonce siap.
+    const timer = window.setTimeout(() => {
+      void loadStatus(true);
+    }, 150);
 
     return () => {
+      window.clearTimeout(timer);
       requestIdRef.current += 1;
     };
   }, [authenticated, wallet, loadStatus]);
 
   // ==================================================
-  // TOGGLE ACCORDION (MOBILE & DESKTOP SAFE)
+  // TOGGLE BY TAP / CLICK (NO HOVER)
   // ==================================================
 
   const handleToggleOpen = () => {
-    userToggledRef.current = true;
     setIsOpen((prev) => !prev);
   };
 
@@ -349,10 +336,7 @@ export function RewardsCheckIn({
 
       setMessageType("success");
 
-      // Refresh check-in data tanpa menimpa pilihan buka/tutup pengguna.
-      await loadStatus(false, false);
-
-      // Refresh XP and overview in parent.
+      await loadStatus(false);
       onClaimed?.();
     } catch (error) {
       console.error(
@@ -381,7 +365,7 @@ export function RewardsCheckIn({
       <section
         className={`
           ${orbitron.className}
-          relative z-10
+          relative
           rounded-xl
           border border-slate-200
           bg-white
@@ -419,8 +403,8 @@ export function RewardsCheckIn({
                 dark:text-slate-400
               "
             >
-              Authenticate your wallet in Quest
-              to claim daily XP.
+              Complete wallet signature in Quest
+              to unlock daily XP check-in.
             </p>
           </div>
         </div>
@@ -452,8 +436,7 @@ export function RewardsCheckIn({
     <section
       className={`
         ${orbitron.className}
-        relative z-10
-        overflow-hidden
+        relative
         rounded-xl
         border border-slate-200
         bg-white
@@ -461,7 +444,7 @@ export function RewardsCheckIn({
         dark:bg-[#131823]
       `}
     >
-      {/* HEADER */}
+      {/* HEADER — TAP / CLICK ONLY */}
 
       <button
         type="button"
@@ -469,19 +452,17 @@ export function RewardsCheckIn({
         aria-expanded={isOpen}
         className="
           flex w-full
-          min-h-[52px]
+          min-h-[54px]
           cursor-pointer
           touch-manipulation
           select-none
           items-center justify-between
           gap-3
+          rounded-xl
           p-3
           text-left
-          transition
-          hover:bg-slate-50
           active:bg-slate-100
-          dark:hover:bg-white/[0.02]
-          dark:active:bg-white/[0.04]
+          dark:active:bg-white/[0.05]
         "
       >
         <div className="flex min-w-0 items-center gap-3">
@@ -515,7 +496,7 @@ export function RewardsCheckIn({
               "
             >
               {loading
-                ? "Loading daily reward..."
+                ? "Syncing check-in after sign..."
                 : todayClaimed
                 ? "Today's reward claimed"
                 : `Day ${currentDay} · +${currentReward} XP available`}
@@ -597,19 +578,19 @@ export function RewardsCheckIn({
 
               <button
                 type="button"
-                onClick={() =>
-                  void loadStatus(true, false)
-                }
+                onClick={() => void loadStatus(true)}
                 className="
-                  mt-3 touch-manipulation rounded-lg
+                  mt-3 inline-flex touch-manipulation
+                  items-center gap-1.5 rounded-lg
                   bg-blue-600
                   px-3 py-2
                   text-xs font-semibold
                   text-white
-                  hover:bg-blue-700
+                  active:bg-blue-800
                 "
               >
-                Retry
+                <RefreshCw className="h-3.5 w-3.5" />
+                Retry Sync
               </button>
             </div>
           )}
@@ -897,8 +878,8 @@ export function RewardsCheckIn({
                     text-sm font-semibold
                     text-white
                     transition
-                    hover:bg-blue-700
                     active:scale-[0.98]
+                    active:bg-blue-800
                     disabled:cursor-not-allowed
                     disabled:opacity-50
                     sm:w-auto
