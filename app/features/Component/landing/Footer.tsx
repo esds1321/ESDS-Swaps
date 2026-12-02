@@ -16,16 +16,26 @@ const orbitron = Orbitron({
 
 const PRODUCT = [
   {
-    name: "Swap",
+    name: "Swaps",
     href: "/swap",
+  },
+  {
+    name: "Liquidity Pool",
+    href: "/pool",
   },
   {
     name: "AI Agency",
     href: "/ai",
   },
+
   {
-    name: "Pool",
-    href: "/pool",
+    name: "Prediction",
+    href: "/prediction",
+  },
+
+    {
+    name: "Pay",
+    href: "/pay",
   },
   {
     name: "Roadmap",
@@ -102,7 +112,7 @@ export default function Footer() {
             </Link>
 
             <p className="mt-4 max-w-md text-xs leading-6 tracking-normal text-slate-600 dark:text-slate-400 sm:mt-6 sm:text-sm sm:leading-7 lg:text-base lg:leading-8">
-              ESDS Swap is a next-generation cross-chain DEX aggregator powered
+              ESDS Swaps is a next-generation cross-chain DEX aggregator powered
               by Delora Protocol, connecting crypto and tokenized stock markets
               with optimized liquidity, competitive rates, and seamless swaps
               across multiple blockchains.

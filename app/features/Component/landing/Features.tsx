@@ -93,7 +93,7 @@ export default function Features() {
               sm:text-sm
             "
           >
-            Why ESDS Swap
+            Why ESDS Swaps
           </span>
 
           <h2 className="mt-5 text-2xl font-black tracking-wide text-slate-900 dark:text-white sm:mt-6 sm:text-4xl md:text-5xl">
