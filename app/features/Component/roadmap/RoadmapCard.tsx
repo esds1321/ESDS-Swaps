@@ -49,42 +49,50 @@ export default function RoadmapCard({
 }: RoadmapCardProps) {
   const config = statusConfig[item.status];
   const StatusIcon = config.icon;
+  const clampedProgress = Math.min(
+    100,
+    Math.max(0, Number(item.progress) || 0)
+  );
 
   return (
     <article
       className={`
         ${orbitron.className}
         group
-        rounded-3xl
+        min-w-0
+        rounded-2xl
         border
         border-slate-200
         bg-white
-        p-7
+        p-4
         shadow-sm
         transition-all
         duration-300
-        hover:-translate-y-1
-        hover:border-blue-500/40
-        hover:shadow-lg
-        hover:shadow-blue-500/10
+        active:scale-[0.99]
         dark:border-slate-800/60
         dark:bg-[#0b0e14]
         dark:shadow-none
-        dark:hover:border-blue-500/40
+        sm:rounded-3xl
+        sm:p-7
+        sm:hover:-translate-y-1
+        sm:hover:border-blue-500/40
+        sm:hover:shadow-lg
+        sm:hover:shadow-blue-500/10
+        sm:dark:hover:border-blue-500/40
       `}
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-5">
-        <div>
-          <p className="text-sm font-medium uppercase tracking-[0.25em] text-blue-600 transition-colors dark:text-blue-400">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-blue-600 transition-colors dark:text-blue-400 sm:text-sm sm:tracking-[0.25em]">
             {item.quarter} • {item.year}
           </p>
 
-          <h2 className="mt-3 text-2xl font-bold text-slate-900 transition-colors dark:text-white">
+          <h2 className="mt-2 text-lg font-bold leading-snug text-slate-900 transition-colors dark:text-white sm:mt-3 sm:text-2xl">
             {item.title}
           </h2>
 
-          <p className="mt-3 max-w-xl leading-7 text-slate-600 transition-colors dark:text-slate-400">
+          <p className="mt-2 max-w-xl text-xs leading-6 text-slate-600 transition-colors dark:text-slate-400 sm:mt-3 sm:text-base sm:leading-7">
             {item.subtitle}
           </p>
         </div>
@@ -92,35 +100,48 @@ export default function RoadmapCard({
         <div
           className={`
             inline-flex
+            w-fit
+            shrink-0
             items-center
-            gap-2
+            gap-1.5
             rounded-full
             border
-            px-4
-            py-2
-            text-xs
+            px-3
+            py-1.5
+            text-[11px]
             font-semibold
             transition-colors
+            sm:gap-2
+            sm:px-4
+            sm:py-2
+            sm:text-xs
             ${config.badge}
           `}
         >
-          <StatusIcon size={16} />
+          <StatusIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           <span>{config.label}</span>
         </div>
       </div>
 
       {/* Progress */}
-      <div className="mt-8">
+      <div className="mt-6 sm:mt-8">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm text-slate-500 transition-colors dark:text-slate-400">
+          <span className="text-xs text-slate-500 transition-colors dark:text-slate-400 sm:text-sm">
             Progress
           </span>
-          <span className="text-sm font-semibold text-blue-600 transition-colors dark:text-blue-400">
-            {item.progress}%
+          <span className="text-xs font-semibold text-blue-600 transition-colors dark:text-blue-400 sm:text-sm">
+            {clampedProgress}%
           </span>
         </div>
 
-        <div className="h-2 overflow-hidden rounded-full bg-slate-200 transition-colors dark:bg-[#131823]">
+        <div
+          className="h-2 overflow-hidden rounded-full bg-slate-200 transition-colors dark:bg-[#131823]"
+          role="progressbar"
+          aria-valuenow={clampedProgress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`${item.title} progress`}
+        >
           <div
             className={`
               h-full
@@ -131,65 +152,59 @@ export default function RoadmapCard({
               duration-700
             `}
             style={{
-              width: `${item.progress}%`,
+              width: `${clampedProgress}%`,
             }}
           />
         </div>
       </div>
 
       {/* Features */}
-      <div className="mt-8">
-        <h3 className="mb-5 text-lg font-semibold text-slate-900 transition-colors dark:text-white">
+      <div className="mt-6 sm:mt-8">
+        <h3 className="mb-3.5 text-sm font-semibold text-slate-900 transition-colors dark:text-white sm:mb-5 sm:text-lg">
           Features
         </h3>
 
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {item.features.map((feature) => (
             <div
               key={feature.title}
               className="
                 flex
-                gap-4
+                items-start
+                gap-3
                 rounded-xl
                 border
                 border-slate-200
                 bg-slate-50
-                p-4
+                p-3
                 transition
                 duration-300
-                hover:border-blue-500/30
-                hover:bg-blue-50/70
                 dark:border-slate-800/60
                 dark:bg-[#131823]
-                dark:hover:border-blue-500/40
-                dark:hover:bg-blue-500/15
+                sm:gap-4
+                sm:p-4
+                sm:hover:border-blue-500/30
+                sm:hover:bg-blue-50/70
+                sm:dark:hover:border-blue-500/40
+                sm:dark:hover:bg-blue-500/15
               "
             >
-              <div className="mt-1 transition-colors">
+              <div className="mt-0.5 shrink-0 transition-colors sm:mt-1">
                 {item.status === "completed" ? (
-                  <CheckCircle2
-                    size={18}
-                    className="text-blue-600 dark:text-blue-400"
-                  />
+                  <CheckCircle2 className="h-4 w-4 text-blue-600 dark:text-blue-400 sm:h-[18px] sm:w-[18px]" />
                 ) : item.status === "progress" ? (
-                  <Clock3
-                    size={18}
-                    className="text-sky-600 dark:text-sky-400"
-                  />
+                  <Clock3 className="h-4 w-4 text-sky-600 dark:text-sky-400 sm:h-[18px] sm:w-[18px]" />
                 ) : (
-                  <Circle
-                    size={18}
-                    className="text-slate-400 dark:text-slate-500"
-                  />
+                  <Circle className="h-4 w-4 text-slate-400 dark:text-slate-500 sm:h-[18px] sm:w-[18px]" />
                 )}
               </div>
 
-              <div>
-                <h4 className="font-semibold text-slate-900 transition-colors dark:text-white">
+              <div className="min-w-0 flex-1">
+                <h4 className="text-xs font-semibold leading-snug text-slate-900 transition-colors dark:text-white sm:text-base">
                   {feature.title}
                 </h4>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600 transition-colors dark:text-slate-400">
+                <p className="mt-1.5 text-xs leading-5 text-slate-600 transition-colors dark:text-slate-400 sm:mt-2 sm:text-sm sm:leading-6">
                   {feature.description}
                 </p>
               </div>
