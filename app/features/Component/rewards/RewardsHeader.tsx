@@ -41,7 +41,7 @@ export function RewardsHeader() {
             {/* TITLE */}
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-100 dark:bg-blue-500/10 px-3 py-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+               
 
                 <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-blue-700 dark:text-blue-400">
                   ESDS Rewards Program

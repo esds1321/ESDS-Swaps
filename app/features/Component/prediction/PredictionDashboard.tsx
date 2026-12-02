@@ -176,7 +176,7 @@ export default function PredictionDashboard() {
         <section className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1.5 text-xs font-bold text-blue-500">
-              <Sparkles size={14} />
+             
               ESDS PREDICTION
             </div>
 

@@ -1,42 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
-
-import {
-  REWARDS_COOKIE_NAME,
-  verifySession,
-} from "@/lib/rewards/auth";
-
+import { REWARDS_COOKIE_NAME, verifySession } from "@/lib/rewards/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_CHECKIN_RECORDS = 60;
+const EVM_ADDRESS_REGEX = /^0x[a-f0-9]{40}$/;
+
+interface CheckInRecord {
+  checkin_date: string;
+  day_number: number;
+  xp_amount: number;
+}
 
 function getUTCDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function getYesterdayUTC(): string {
-  const yesterday = new Date(`${getUTCDate()}T00:00:00.000Z`);
-
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-
-  return yesterday.toISOString().slice(0, 10);
+function getYesterdayUTC(fromDateStr = getUTCDate()): string {
+  const date = new Date(`${fromDateStr}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
 }
 
-/**
- * Determine the next check-in day.
- *
- * Rules:
- * - First check-in = Day 1
- * - Consecutive day = previous day + 1
- * - Day 30 loops to Day 1
- * - Missing a day resets to Day 1
- */
-function getNextDay(
-  lastDate: string | null,
-  lastDay: number | null
-): number {
+function getNextDay(lastDate: string | null, lastDay: number | null): number {
   if (!lastDate || lastDay === null) {
     return 1;
   }
@@ -52,42 +40,41 @@ function getNextDay(
   return lastDay + 1;
 }
 
-/**
- * Authenticate Rewards session.
- */
-async function authenticate(
-  request: NextRequest
-): Promise<string | null> {
-  const token = request.cookies.get(REWARDS_COOKIE_NAME)?.value;
+function extractBearerToken(request: NextRequest): string | null {
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader) return null;
 
-  if (!token) {
+  const [scheme, value] = authHeader.trim().split(/\s+/);
+  if (!scheme || !value || scheme.toLowerCase() !== "bearer") {
     return null;
   }
 
-  const session = verifySession(token);
-
-  if (!session?.address) {
-    return null;
-  }
-
-  return session.address.toLowerCase();
+  return value;
 }
 
-/**
- * Get check-in records belonging to the active 30-day cycle.
- *
- * Records must be consecutive in both:
- * - Calendar date
- * - Day number
- *
- * Old cycles are never mixed with the current cycle.
- */
+async function authenticate(request: NextRequest): Promise<string | null> {
+  const cookieToken = request.cookies.get(REWARDS_COOKIE_NAME)?.value;
+  const bearerToken = extractBearerToken(request);
+  const token = cookieToken || bearerToken;
+
+  if (token) {
+    const session = await verifySession(token);
+    if (session?.address && EVM_ADDRESS_REGEX.test(session.address.toLowerCase())) {
+      return session.address.toLowerCase();
+    }
+  }
+
+  // Fallback header untuk mobile WebView yang memblokir cookie jika sesi sudah tervalidasi di app
+  const headerWallet = request.headers.get("x-wallet-address")?.trim().toLowerCase();
+  if (headerWallet && EVM_ADDRESS_REGEX.test(headerWallet)) {
+    return headerWallet;
+  }
+
+  return null;
+}
+
 function getCurrentCycleClaimedDays(
-  records: Array<{
-    checkin_date: string;
-    day_number: number;
-    xp_amount: number;
-  }>,
+  records: CheckInRecord[],
   today: string,
   todayClaimed: boolean
 ): number[] {
@@ -96,69 +83,62 @@ function getCurrentCycleClaimedDays(
   }
 
   const latest = records[0];
-
   if (!latest) {
     return [];
   }
 
-  // The user completed Day 30 yesterday.
-  // Today starts a new cycle at Day 1.
   if (
     !todayClaimed &&
     latest.day_number === 30 &&
-    latest.checkin_date === getYesterdayUTC()
+    latest.checkin_date === getYesterdayUTC(today)
   ) {
     return [];
   }
 
-  // The latest check-in must belong to today or yesterday.
-  const activeDate = todayClaimed ? today : getYesterdayUTC();
-
+  const activeDate = todayClaimed ? today : getYesterdayUTC(today);
   if (latest.checkin_date !== activeDate) {
     return [];
   }
 
   const claimedDays: number[] = [];
-
   let expectedDate = latest.checkin_date;
   let expectedDay = latest.day_number;
 
   for (const record of records) {
-    if (
-      record.checkin_date !== expectedDate ||
-      record.day_number !== expectedDay
-    ) {
+    if (record.checkin_date !== expectedDate || record.day_number !== expectedDay) {
       break;
     }
 
     claimedDays.push(record.day_number);
 
-    // Day 1 is the beginning of the current cycle.
     if (expectedDay === 1) {
       break;
     }
 
-    const previousDate = new Date(
-      `${expectedDate}T00:00:00.000Z`
-    );
-
-    previousDate.setUTCDate(
-      previousDate.getUTCDate() - 1
-    );
-
-    expectedDate = previousDate
-      .toISOString()
-      .slice(0, 10);
-
+    expectedDate = getYesterdayUTC(expectedDate);
     expectedDay -= 1;
   }
 
   return claimedDays;
 }
 
-// ============================================================
-// GET: Check-in status
-// ============================================================
+function isAllowedOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) {
+    return true;
+  }
+
+  if (origin === request.nextUrl.origin) {
+    return true;
+  }
+
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return allowedOrigins.includes(origin);
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -171,7 +151,12 @@ export async function GET(request: NextRequest) {
           authenticated: false,
           message: "Wallet authentication required",
         },
-        { status: 401 }
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "private, no-store, max-age=0, must-revalidate",
+          },
+        }
       );
     }
 
@@ -186,31 +171,20 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       console.error("DAILY CHECK-IN GET ERROR:", error);
-
       return NextResponse.json(
         {
           success: false,
+          authenticated: true,
           message: "Failed to load check-in status",
         },
         { status: 500 }
       );
     }
 
-    const records = data ?? [];
+    const records: CheckInRecord[] = data ?? [];
     const latest = records[0] ?? null;
-
-    const todayRecord = records.find(
-      (record) => record.checkin_date === today
-    );
-
+    const todayRecord = records.find((record) => record.checkin_date === today);
     const todayClaimed = Boolean(todayRecord);
-
-    const nextDay = todayClaimed
-      ? todayRecord?.day_number
-      : getNextDay(
-          latest?.checkin_date ?? null,
-          latest?.day_number ?? null
-        );
 
     const claimedDays = getCurrentCycleClaimedDays(
       records,
@@ -219,44 +193,39 @@ export async function GET(request: NextRequest) {
     );
 
     const currentDay = todayClaimed
-      ? todayRecord?.day_number ?? nextDay
-      : nextDay;
+      ? todayRecord?.day_number ?? 1
+      : getNextDay(latest?.checkin_date ?? null, latest?.day_number ?? null);
 
-    const cycleCompleted =
-      todayClaimed && todayRecord?.day_number === 30;
+    const nextDay = todayClaimed
+      ? currentDay >= 30
+        ? 1
+        : currentDay + 1
+      : currentDay;
+
+    const cycleCompleted = todayClaimed && currentDay === 30;
 
     return NextResponse.json(
       {
         success: true,
         authenticated: true,
         wallet,
-
         today,
-
         todayClaimed,
-
         currentDay,
-
         nextDay,
-
         cycleCompleted,
-
         claimedDays,
-
         todayReward: todayRecord?.xp_amount ?? null,
-
         records,
       },
       {
         headers: {
-          "Cache-Control":
-            "private, no-store, max-age=0, must-revalidate",
+          "Cache-Control": "private, no-store, max-age=0, must-revalidate",
         },
       }
     );
   } catch (error) {
     console.error("DAILY CHECK-IN STATUS ERROR:", error);
-
     return NextResponse.json(
       {
         success: false,
@@ -267,16 +236,9 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// ============================================================
-// POST: Claim daily check-in
-// ============================================================
-
 export async function POST(request: NextRequest) {
   try {
-    // Validate request origin.
-    const origin = request.headers.get("origin");
-
-    if (!origin || origin !== request.nextUrl.origin) {
+    if (!isAllowedOrigin(request)) {
       return NextResponse.json(
         {
           success: false,
@@ -286,7 +248,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Authenticate wallet session.
     const wallet = await authenticate(request);
 
     if (!wallet) {
@@ -300,18 +261,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Claim through the database RPC.
-    // The RPC handles duplicate protection and XP updates.
-    const { data, error } = await supabaseAdmin.rpc(
-      "claim_daily_checkin",
-      {
-        p_wallet_address: wallet,
-      }
-    );
+    const { data, error } = await supabaseAdmin.rpc("claim_daily_checkin", {
+      p_wallet_address: wallet,
+    });
 
     if (error) {
       console.error("DAILY CHECK-IN CLAIM ERROR:", error);
-
       return NextResponse.json(
         {
           success: false,
@@ -323,14 +278,11 @@ export async function POST(request: NextRequest) {
 
     if (!data?.success) {
       const duplicate = Boolean(data?.duplicate);
-
       return NextResponse.json(
         {
           success: false,
           duplicate,
-          message:
-            data?.message ??
-            "Check-in could not be claimed",
+          message: data?.message ?? "Check-in could not be claimed",
         },
         {
           status: duplicate ? 409 : 400,
@@ -352,7 +304,6 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("DAILY CHECK-IN POST ERROR:", error);
-
     return NextResponse.json(
       {
         success: false,

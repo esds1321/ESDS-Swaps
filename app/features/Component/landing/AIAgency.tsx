@@ -24,25 +24,25 @@ const FEATURES = [
     icon: BrainCircuit,
     title: "AI Route Optimizer",
     description:
-      "AI mencari jalur swap terbaik di seluruh liquidity source.",
+      "AI searches for the best swap path across all liquidity sources.",
   },
   {
     icon: Route,
     title: "Smart Cross Chain",
     description:
-      "Memilih bridge tercepat dengan biaya paling rendah.",
+      "Selects the fastest bridge with the lowest cost.",
   },
   {
     icon: Gauge,
     title: "Gas Optimization",
     description:
-      "Prediksi gas fee sebelum transaksi dilakukan.",
+      "Predicts gas fees before the transaction is executed.",
   },
   {
     icon: Wallet,
     title: "Portfolio Assistant",
     description:
-      "Membantu mengelola aset lintas blockchain.",
+      "Assists in managing cross-chain assets.",
   },
 ];
 
@@ -167,7 +167,7 @@ export default function AIAgency() {
 
               {/* Sparkles Live Status Banner */}
               <div className="mt-4 flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3.5 transition-colors dark:border-blue-500/20 dark:bg-blue-500/10 sm:mt-6 sm:p-4 lg:rounded-2xl lg:p-5">
-                <Sparkles className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+                
                 <p className="text-xs font-medium leading-relaxed tracking-normal text-blue-900 dark:font-normal dark:text-blue-300 sm:text-sm">
                   AI continuously analyzes liquidity, slippage, gas prices, and
                   bridge performance in real time.

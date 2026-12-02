@@ -73,10 +73,14 @@ const COMPANY = [
   },
   {
     name: "Privacy Policy",
-    href: "#",
+    href: "/privacys",
   },
   {
     name: "Terms of Service",
+    href: "/terms",
+  },
+  {
+    name: "ESDS Pay Partners",
     href: "#",
   },
 ];

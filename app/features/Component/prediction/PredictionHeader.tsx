@@ -67,7 +67,7 @@ export default function PredictionHeader({
           {/* Badges */}
           <div className="mb-6 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1.5 text-xs font-bold text-blue-500">
-              <Sparkles size={14} />
+              
               ESDS PREDICTION
             </span>
 

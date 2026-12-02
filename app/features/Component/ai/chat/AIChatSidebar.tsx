@@ -255,10 +255,7 @@ export default function AIChatSidebar({
 
         <div className="mt-8">
           <h2 className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-            <Sparkles
-              size={13}
-              className="shrink-0 text-blue-600 dark:text-blue-400"
-            />
+          
 
             AI Agents
           </h2>
